@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Netball Shooting Practice</title>
 <style>
-  :root{--bg:#eaf3fb;--ink:#1b2733;--card:#fff;--accent:#e8791c;--accent2:#1c5fa8;--good:#2e7d32;--line:#d6e0ec}
+  :root{--bg0:#cfe4f7;--title:#12395f;--fl1:#5aa9e6;--fl2:#2d77b8;--circ:#7cc4a0;--bg:#eaf3fb;--ink:#1b2733;--card:#fff;--accent:#e8791c;--accent2:#1c5fa8;--good:#2e7d32;--line:#d6e0ec}
   *{box-sizing:border-box}
-  body{margin:0;background:linear-gradient(#cfe4f7,var(--bg) 260px);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:18px;line-height:1.4}
+  body{margin:0;background:linear-gradient(var(--bg0),var(--bg) 260px);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:18px;line-height:1.4}
   .wrap{max-width:640px;margin:0 auto;padding:16px}
   .hero{text-align:center;padding:6px 0 4px}
   .hero svg{filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
-  h1{font-size:30px;text-align:center;margin:6px 0 2px;color:#12395f;letter-spacing:.3px}
+  h1{font-size:30px;text-align:center;margin:6px 0 2px;color:var(--title);letter-spacing:.3px}
   .sub{text-align:center;color:#556;font-size:16px;margin-bottom:16px}
   .card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;margin-bottom:16px;box-shadow:0 3px 10px rgba(20,60,100,.08)}
   .card.done{border-color:var(--good)}
-  .card h2{margin:0 0 8px;font-size:21px;color:#12395f}
+  .card h2{margin:0 0 8px;font-size:21px;color:var(--title)}
   .card h2 span{display:inline-block;background:var(--accent);color:#fff;border-radius:50%;width:30px;height:30px;line-height:30px;text-align:center;font-size:17px;margin-right:8px}
   .card .how{color:#556;font-size:15px;margin:0 0 10px}
   label.f{display:block;font-weight:bold;margin-bottom:6px}
@@ -32,7 +32,7 @@
   .ok{color:var(--good)} .err{color:#b3541e}
   .hide{display:none}
   input[type=date]{font:inherit;width:100%;padding:12px;border:2px solid var(--line);border-radius:12px;background:#fff}
-  .stepinfo{text-align:center;color:#12395f;font-weight:bold;margin-bottom:8px}
+  .stepinfo{text-align:center;color:var(--title);font-weight:bold;margin-bottom:8px}
   .navrow{display:flex;gap:10px}
   .navrow button{margin-top:0}
   button.alt{font:inherit;padding:14px;border-radius:14px;border:2px solid var(--accent2);background:#fff;color:var(--accent2);font-weight:bold;cursor:pointer}
@@ -93,6 +93,14 @@ const CONFIG = {
   web3formsKey: "2e1d3de6-f101-4465-bf9f-840e9de848c5" // public, not secret
 };
 
+const THEMES = {
+  blue:   {},
+  pink:   {"--bg0":"#f8d3e6","--bg":"#fdeef5","--title":"#7a1650","--accent":"#d6247f","--accent2":"#8a2be2","--fl1":"#c77dff","--fl2":"#7b2cbf","--circ":"#ffb3d9","--line":"#ecd0df"},
+  green:  {"--bg0":"#cfeedd","--bg":"#eef8f2","--title":"#0f4d2e","--accent":"#f2a900","--accent2":"#1b7f4b","--fl1":"#3fae6e","--fl2":"#1b7f4b","--circ":"#ffe08a","--line":"#cfe3d6"},
+  navy:   {"--bg0":"#c9d4ec","--bg":"#e9eef8","--title":"#0b1f4d","--accent":"#e63946","--accent2":"#14327a","--fl1":"#3d5a9e","--fl2":"#14327a","--circ":"#9fb4e6","--line":"#d0d8ea"}
+};
+(function(){ const t = THEMES[new URLSearchParams(location.search).get("theme")]; if(t) for (const k in t) document.documentElement.style.setProperty(k,t[k]); })();
+
 (function(){
   const q = new URLSearchParams(location.search);
   const sh = parseInt(q.get("shots"),10);
@@ -111,9 +119,9 @@ const CONFIG = {
   function court(cur){
     const PX=19.7, cx=150, cy=22, R=4.9*PX;
     const pt = p => { const a=(isFinite(p.a)?p.a:90)*Math.PI/180, d=(isFinite(p.d)?p.d:3.5)*PX; return [cx+Math.cos(a)*d, cy+Math.sin(a)*d]; };
-    let o = '<svg class="court" viewBox="44 0 212 124" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="fl" cx="50%" cy="0%" r="110%"><stop offset="0" stop-color="#5aa9e6"/><stop offset="1" stop-color="#2d77b8"/></radialGradient><radialGradient id="bl" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#e8791c"/></radialGradient></defs>';
+    let o = '<svg class="court" viewBox="44 0 212 124" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="fl" cx="50%" cy="0%" r="110%"><stop offset="0" style="stop-color:var(--fl1)"/><stop offset="1" style="stop-color:var(--fl2)"/></radialGradient><radialGradient id="bl" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#e8791c"/></radialGradient></defs>';
     o += '<rect x="0" y="0" width="300" height="140" fill="url(#fl)"/>';
-    o += '<path d="M'+(cx-R)+' '+cy+' A'+R+' '+R+' 0 0 0 '+(cx+R)+' '+cy+'" fill="#7cc4a0" fill-opacity=".55" stroke="#fff" stroke-width="2.5"/>';
+    o += '<path d="M'+(cx-R)+' '+cy+' A'+R+' '+R+' 0 0 0 '+(cx+R)+' '+cy+'" style="fill:var(--circ)" fill-opacity=".55" stroke="#fff" stroke-width="2.5"/>';
     o += '<line x1="0" y1="'+cy+'" x2="300" y2="'+cy+'" stroke="#fff" stroke-width="3"/>';
     const [x,y]=pt(P[cur]);
     o += '<line x1="'+cx+'" y1="'+(cy+4)+'" x2="'+x+'" y2="'+y+'" stroke="#fff" stroke-width="1.6" stroke-dasharray="4 3" opacity=".9"/>';
