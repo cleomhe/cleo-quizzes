@@ -20,7 +20,7 @@
   .chips{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
   .chips button{font:inherit;padding:12px 0;border-radius:12px;border:2px solid var(--accent);background:#fff;color:var(--ink);cursor:pointer}
   .chips button.on{background:var(--accent);color:#fff;font-weight:bold}
-  svg.court{width:100%;max-width:340px;display:block;margin:0 auto 10px;border-radius:10px;background:#f7efe0}
+  svg.court{width:100%;max-width:420px;display:block;margin:0 auto 10px;border-radius:10px;background:#f7efe0}
   .res{margin-top:8px;font-weight:bold;color:var(--good);min-height:1.4em}
   .total{font-size:22px;text-align:center;font-weight:bold}
   button.main{font:inherit;width:100%;padding:16px;margin-top:8px;border-radius:12px;border:0;background:var(--accent);color:#fff;font-weight:bold;cursor:pointer}
@@ -89,7 +89,7 @@ const CONFIG = {
   function court(cur){
     const W=300, PX=19.7, cx=150, cy=22, R=4.9*PX;
     const pt = p => { const a=(isFinite(p.a)?p.a:90)*Math.PI/180, d=(isFinite(p.d)?p.d:3.5)*PX; return [cx+Math.cos(a)*d, cy+Math.sin(a)*d]; };
-    let o = '<svg class="court" viewBox="0 0 300 140" xmlns="http://www.w3.org/2000/svg">';
+    let o = '<svg class="court" viewBox="44 0 212 124" xmlns="http://www.w3.org/2000/svg">';
     o += '<rect x="2" y="2" width="296" height="136" fill="#f7efe0" stroke="#555" stroke-width="2"/>';
     o += '<path d="M'+(cx-R)+' '+cy+' A'+R+' '+R+' 0 0 0 '+(cx+R)+' '+cy+'" fill="#e6f0dc" stroke="#555" stroke-width="2"/>';
     o += '<line x1="2" y1="'+cy+'" x2="298" y2="'+cy+'" stroke="#555" stroke-width="2"/>';
