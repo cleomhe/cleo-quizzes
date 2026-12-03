@@ -67,7 +67,7 @@
     <h2><span class="num">1</span> Basiese sprong</h2>
     <span class="lvl easy">Maklik</span>
     <div class="demo" data-m="bounce"></div>
-    <div class="tm"><button type="button" data-s="30">Begin</button><span class="t">30s</span><span class="dur">30 sek</span></div>
+    <div class="tm"><button type="button" data-s="30">Begin</button><span class="t">0s</span><span class="dur">30 sek</span></div>
     <p>Albei voete saam, spring oor die tou elke keer as dit rondkom.</p>
     <ol>
       <li>Voete saam, tou agter jou.</li>
@@ -82,7 +82,7 @@
     <h2><span class="num">2</span> Draf-stap</h2>
     <span class="lvl easy">Maklik</span>
     <div class="demo" data-m="jog"></div>
-    <div class="tm"><button type="button" data-s="30">Begin</button><span class="t">30s</span><span class="dur">30 sek</span></div>
+    <div class="tm"><button type="button" data-s="30">Begin</button><span class="t">0s</span><span class="dur">30 sek</span></div>
     <p>Soos op die plek draf: linkervoet, regtervoet, linkervoet, regtervoet. Die tou gaan om die beurt onder elke voet deur.</p>
     <ol>
       <li>Begin met die basiese sprong om jou ritme te kry.</li>
@@ -97,7 +97,7 @@
     <h2><span class="num">3</span> Hoë knieë</h2>
     <span class="lvl med">Medium</span>
     <div class="demo" data-m="high"></div>
-    <div class="tm"><button type="button" data-s="30">Begin</button><span class="t">30s</span><span class="dur">30 sek</span></div>
+    <div class="tm"><button type="button" data-s="30">Begin</button><span class="t">0s</span><span class="dur">30 sek</span></div>
     <p>Die draf-stap, maar lig elke knie hoog op, tot by heuphoogte.</p>
     <ol>
       <li>Begin met die draf-stap.</li>
@@ -112,7 +112,7 @@
     <h2><span class="num">4</span> Eenbeen-hop</h2>
     <span class="lvl hard">Moeilik</span>
     <div class="demo" data-m="single"></div>
-    <div class="tm"><button type="button" data-s="30">Begin</button><span class="t">30s</span><span class="dur">30 sek</span></div>
+    <div class="tm"><button type="button" data-s="30">Begin</button><span class="t">0s</span><span class="dur">30 sek</span></div>
     <p>Hop 'n paar keer agtereenvolgens op <b>een</b> voet, ruil dan na die ander voet.</p>
     <ol>
       <li>Lig een voet van die vloer af en buig daardie knie.</li>
@@ -135,6 +135,15 @@
     <p class="why">Doen die hele rondte 2 of 3 keer. Bou stadig op. Spring die 30 sekondes met 'n bestendige ritme eerder as om te jaag en te struikel.</p>
   </div>
 
+  <div class="card" id="sendcard">
+    <h2>Stuur jou tye</h2>
+    <p class="why">Doen die oefeninge en druk op Stop wanneer jy klaar is. Die stopwatch hou by hoe lank jy gespring het (tot 30 sek). Druk dan Stuur.</p>
+    <p><input id="nm" type="text" placeholder="Jou naam" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:16px"></p>
+    <p><input id="dt" type="date" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:16px"></p>
+    <div id="sum" class="tip">Nog geen tye nie.</div>
+    <div class="tm"><button type="button" id="send">Stuur</button><span id="msg" class="dur"></span></div>
+  </div>
+
   <div class="foot">As iets seer maak, hou op en sê vir jou afrigter of ouer.</div>
 </div>
 <script>
@@ -151,16 +160,35 @@
     return '<svg viewBox="0 0 160 180" class="fig" aria-hidden="true"><g class="b"><circle cx="80" cy="36" r="14"/><line x1="80" y1="50" x2="80" y2="100"/>'+arms+legs+'</g>'+'<line x1="20" y1="154" x2="140" y2="154" stroke="#aab4d4" stroke-width="3"/></svg>';
   }
   document.querySelectorAll('.demo').forEach(function(d){d.innerHTML=fig(d.dataset.m)});
-  document.querySelectorAll('.tm button').forEach(function(b){
-    var t=b.parentNode.querySelector('.t'), tm=null;
+  var NAMES=['Basiese sprong','Draf-stap','Hoë knieë','Eenbeen-hop'], rec=[null,null,null,null];
+  var q=new URLSearchParams(location.search), qn=(q.get('name')||'').trim(), nm=document.getElementById('nm'), dt=document.getElementById('dt');
+  if(qn){nm.value=qn;nm.readOnly=true;nm.style.opacity='.75';}
+  var d=new Date();dt.value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  function sum(){var a=[];rec.forEach(function(r,i){if(r!=null)a.push(NAMES[i]+': '+r+' sek')});document.getElementById('sum').textContent=a.length?a.join(' · '):'Nog geen tye nie.'}
+  document.querySelectorAll('.tm button[data-s]').forEach(function(b,idx){
+    var t=b.parentNode.querySelector('.t'), tm=null, n=+b.dataset.s, el=0;
+    function stop(done){clearInterval(tm);tm=null;b.textContent='Begin';rec[idx]=el;t.textContent=done?'Klaar! '+el+'s':el+'s';sum();
+      if(done){try{navigator.vibrate&&navigator.vibrate(300)}catch(e){}}}
     b.addEventListener('click',function(){
-      var n=+b.dataset.s;
-      if(!n){ t.textContent='Gaan!'; return; }
-      if(tm){clearInterval(tm);tm=null;b.textContent='Begin';t.textContent=n+'s';return}
-      var left=n; b.textContent='Stop'; t.textContent=left+'s';
-      tm=setInterval(function(){left--; t.textContent=left+'s';
-        if(left<=0){clearInterval(tm);tm=null;b.textContent='Begin';t.textContent='Klaar!';try{navigator.vibrate&&navigator.vibrate(300)}catch(e){}}},1000);
+      if(tm){stop(false);return}
+      el=0;b.textContent='Stop';t.textContent='0s';
+      tm=setInterval(function(){el++;t.textContent=el+'s';if(el>=n)stop(true)},1000);
     });
+  });
+  var send=document.getElementById('send'),msg=document.getElementById('msg');
+  send.addEventListener('click',async function(){
+    var name=nm.value.trim();
+    if(!name){msg.textContent='Tik jou naam.';return}
+    if(rec.every(function(r){return r==null})){msg.textContent="Doen eers 'n oefening.";return}
+    send.disabled=true;msg.textContent='Stuur...';
+    var NL=String.fromCharCode(10);
+    var body='Touspring'+NL+'Naam: '+name+NL+'Datum: '+dt.value+NL+NL+NAMES.map(function(x,i){return x+': '+(rec[i]==null?'-':rec[i]+' sek')}).join(NL);
+    try{
+      var r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
+        body:JSON.stringify({access_key:'2e1d3de6-f101-4465-bf9f-840e9de848c5',subject:'Touspring - '+name,from_name:'Touspring',message:body})});
+      var j=await r.json();
+      if(j.success){msg.textContent='Gestuur! Goed gedoen!';}else{msg.textContent='Kon nie stuur nie, probeer weer.';send.disabled=false}
+    }catch(e){msg.textContent='Kon nie stuur nie, probeer weer.';send.disabled=false}
   });
 })();
 </script>
