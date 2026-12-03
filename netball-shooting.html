@@ -31,6 +31,8 @@
   .msg{text-align:center;margin-top:10px;font-weight:bold}
   .ok{color:var(--good)} .err{color:#b3541e}
   .hide{display:none}
+  .mot{margin-top:6px;font-size:17px;color:var(--title);font-style:italic;min-height:1.4em}
+  .hello{text-align:center;font-size:20px;font-weight:bold;color:var(--title);margin-bottom:8px}
   input[type=date]{font:inherit;width:100%;padding:12px;border:2px solid var(--line);border-radius:12px;background:#fff}
   .stepinfo{text-align:center;color:var(--title);font-weight:bold;margin-bottom:8px}
   .navrow{display:flex;gap:10px}
@@ -45,6 +47,7 @@
   <div class="hero"><svg viewBox="0 0 100 100" width="84" height="84" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="bg" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#e8791c"/></radialGradient></defs><circle cx="50" cy="50" r="46" fill="url(#bg)" stroke="#a8480b" stroke-width="3"/><g fill="none" stroke="#a8480b" stroke-width="2.6" stroke-linecap="round"><path d="M50 4 C30 30 30 70 50 96"/><path d="M50 4 C70 30 70 70 50 96"/><path d="M5 50 C30 38 70 38 95 50"/><path d="M5 50 C30 62 70 62 95 50"/></g></svg><h1>Shooting Practice</h1><div class="sub" id="sub"></div></div>
 
   <div id="form">
+    <div class="hello hide" id="hello"></div>
     <div class="card">
       <label class="f" for="nm">Your name</label>
       <input type="text" id="nm" autocomplete="name" placeholder="Name and surname">
@@ -60,6 +63,7 @@
     <div class="card hide" id="summary">
       <h2>Your results</h2>
       <div id="sumlist"></div>
+      <div class="mot" id="sumMot" style="text-align:center;font-size:19px"></div>
       <div class="total" id="total">Total: –</div>
       <button class="main" id="send">Send my results</button>
       <button class="alt" id="back2" style="width:100%;margin-top:8px">&larr; Change an answer</button>
@@ -101,6 +105,15 @@ const THEMES = {
 };
 (function(){ const t = THEMES[new URLSearchParams(location.search).get("theme")]; if(t) for (const k in t) document.documentElement.style.setProperty(k,t[k]); })();
 
+const MSG = {
+  low:  ["Every shot counts - keep going!","Practice makes progress, you've got this!","Good effort! Next one will be better.","Shake it off and focus on the ring!"],
+  mid:  ["Nice shooting!","That's solid - keep that focus!","Getting better with every shot!","Good work, stay calm and keep your eyes on the ring."],
+  high: ["Wow, what a shooter!","Brilliant! Keep it up!","Superstar shooting!","Amazing - the ring is scared of you!"]
+};
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+function motFor(g,n){ const r=g/n; return pick(r>=0.8?MSG.high:r>=0.5?MSG.mid:MSG.low); }
+function finalMot(pct){ return pct>=80 ? "Outstanding! You are a real goal machine. Well done!" : pct>=60 ? "Great job! Keep practising and you'll get even better." : pct>=40 ? "Good effort! Every practice makes you stronger - keep shooting!" : "Thank you for doing the work! Practice, patience and you will see it improve. Proud of you!"; }
+
 (function(){
   const q = new URLSearchParams(location.search);
   const sh = parseInt(q.get("shots"),10);
@@ -115,6 +128,8 @@ const THEMES = {
     P.length + " positions • " + N + " shots from each • tap how many went in";
   const nm = document.getElementById("nm");
   try { nm.value = localStorage.getItem("nbName") || ""; } catch(e){}
+  const qn = (q.get("name")||"").trim();
+  if (qn){ nm.value = qn; const h=document.getElementById("hello"); h.textContent="Hi "+qn.split(" ")[0]+"! Ready to shoot?"; h.classList.remove("hide"); }
 
   function court(cur){
     const PX=19.7, cx=150, cy=22, R=4.9*PX;
@@ -139,7 +154,7 @@ const THEMES = {
     const c = document.createElement("div"); c.className = "card hide"; c.id = "c"+i;
     let chips = "";
     for (let g=0; g<=N; g++) chips += '<button data-i="'+i+'" data-g="'+g+'">'+g+'</button>';
-    c.innerHTML = '<h2><span>'+(i+1)+'</span>'+esc(p.name)+'</h2>'+court(i)+'<p class="how">'+esc(p.how)+' – take '+N+' shots, then tap your goals:</p><div class="chips">'+chips+'</div><div class="res" id="r'+i+'"></div>';
+    c.innerHTML = '<h2><span>'+(i+1)+'</span>'+esc(p.name)+'</h2>'+court(i)+'<p class="how">'+esc(p.how)+' – take '+N+' shots, then tap your goals:</p><div class="chips">'+chips+'</div><div class="res" id="r'+i+'"></div><div class="mot" id="m'+i+'"></div>';
     host.appendChild(c);
   });
   host.addEventListener("click", e=>{
@@ -149,6 +164,7 @@ const THEMES = {
     document.querySelectorAll('#c'+i+' button').forEach(x=>x.classList.toggle("on", +x.dataset.g===g));
     document.getElementById("c"+i).classList.add("done");
     document.getElementById("r"+i).textContent = g+" / "+N+" ("+Math.round(g/N*100)+"%)";
+    document.getElementById("m"+i).textContent = motFor(g,N);
     upd();
   });
   function tot(){ return val.reduce((a,b)=>a+(b||0),0); }
@@ -169,6 +185,7 @@ const THEMES = {
     }
     if (step===P.length){
       $("sumlist").innerHTML = P.map((p,i)=>'<div class="srow"><span>'+(i+1)+'. '+esc(p.name)+'</span><b>'+val[i]+' / '+N+'</b></div>').join("");
+      $("sumMot").textContent = finalMot(Math.round(tot()/(N*P.length)*100));
       $("total").textContent = "Total: "+tot()+" / "+(N*P.length)+" ("+Math.round(tot()/(N*P.length)*100)+"%)";
     }
     window.scrollTo(0,0);
