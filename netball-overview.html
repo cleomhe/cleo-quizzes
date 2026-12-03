@@ -23,6 +23,20 @@
   .bar i{display:block;height:100%}
   .pill{display:inline-block;padding:2px 9px;border-radius:99px;color:#fff;font-weight:bold;font-size:13px}
   details{margin-top:10px}summary{cursor:pointer;color:var(--navy2);font-weight:bold}
+  .kpis{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+  .kpi{flex:1 1 90px;background:#f3f6fd;border-radius:12px;padding:8px 10px;text-align:center}
+  .kpi b{display:block;font-size:22px;color:var(--navy)}
+  .kpi span{font-size:12px;color:#667;text-transform:uppercase;letter-spacing:.03em}
+  .trend{font-weight:bold}.up{color:var(--ok)}.down{color:var(--low)}.flat{color:#667}
+  .chart{display:flex;align-items:flex-end;gap:5px;height:130px;margin:6px 0 4px;overflow-x:auto;padding-bottom:2px}
+  .col{flex:1 0 34px;max-width:60px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+  .col i{display:block;width:100%;border-radius:6px 6px 0 0;min-height:3px}
+  .col em{font-style:normal;font-size:11.5px;font-weight:bold;margin-bottom:2px}
+  .dates{display:flex;gap:5px;overflow-x:auto;margin-bottom:8px}
+  .dates span{flex:1 0 34px;max-width:60px;text-align:center;font-size:10.5px;color:#667}
+  h3{font-size:14px;color:var(--navy);margin:14px 0 4px}
+  .hint{font-size:13px;color:#445;background:#f3f6fd;border-radius:10px;padding:7px 10px;margin:8px 0}
+  .grp td:first-child{font-weight:bold}
   .fun{color:#667;font-size:13px;margin-top:8px}
   #err{color:var(--low);font-weight:bold}
   button{font:inherit;padding:8px 14px;border-radius:10px;border:2px solid var(--navy2);background:#fff;color:var(--navy2);font-weight:bold;cursor:pointer}
@@ -62,26 +76,63 @@ async function load(){
     render(j);
   }catch(e){ $("sub").textContent = ""; $("err").textContent = e.message || "Could not load the results."; }
 }
+function dkey(d){ const x=new Date(d); if(isNaN(x)) return String(d); return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0"); }
+function short(d){ const x=new Date(d); return isNaN(x)?String(d):x.toLocaleDateString("en-ZA",{day:"numeric",month:"short"}); }
+function mean(a){ return a.length ? a.reduce((x,y)=>x+y,0)/a.length : 0; }
+function trendOf(p){            // p = list of daily %, oldest first
+  if (p.length < 2) return {t:"–", c:"flat", txt:"first day"};
+  const last = p[p.length-1], before = mean(p.slice(Math.max(0,p.length-4),p.length-1)), d = Math.round(last-before);
+  return d>=3 ? {t:"▲ +"+d, c:"up"} : d<=-3 ? {t:"▼ "+d, c:"down"} : {t:"► steady", c:"flat"};
+}
+function summarise(rows){
+  const days = {};
+  rows.forEach(r=>{ (days[dkey(r.date)] = days[dkey(r.date)] || []).push(r); });
+  const list = Object.keys(days).sort().map(k=>{
+    const ss = days[k], pc = mean(ss.map(s=>pct(s.total,s.max)));
+    return {key:k, date:ss[0].date, ss, p:Math.round(pc), total:ss.reduce((a,s)=>a+s.total,0), max:ss.reduce((a,s)=>a+s.max,0)};
+  });
+  return list;                 // oldest first
+}
 function render(j){
   $("title").textContent = "Netball results – " + j.label;
   const by = {};
   j.rows.forEach(r=>{ (by[r.name] = by[r.name] || []).push(r); });
   const names = Object.keys(by).sort();
-  $("sub").textContent = names.length ? names.length + " player" + (names.length>1?"s":"") + " • " + j.rows.length + " session" + (j.rows.length>1?"s":"") : "No results yet.";
-  $("list").innerHTML = names.map(n=>{
-    const ss = by[n].slice().sort((a,b)=>new Date(b.date)-new Date(a.date) || new Date(b.time)-new Date(a.time));
-    const last = ss[0], lp = pct(last.total,last.max), best = Math.max(...ss.map(s=>pct(s.total,s.max)));
-    const lab = labels(last.scores, last.max);
-    const rows = lab.map((l,i)=>{
-      const all = ss.map(s=>s.scores[i]).filter(v=>v!=null && !isNaN(v));
-      const lastV = last.scores[i], bestV = Math.max(...all), avg = all.reduce((a,b)=>a+b,0)/all.length;
-      return '<tr><td>'+esc(l.n)+(l.fun?' <span class="fun">(fun)</span>':'')+'</td><td class="n"><b>'+lastV+'</b>/10</td><td class="n">'+bestV+'</td><td class="n">'+avg.toFixed(1)+'</td></tr>';
-    }).join("");
-    const hist = ss.map(s=>{ const p=pct(s.total,s.max); return '<tr><td>'+fdate(s.date)+'</td><td class="n">'+s.total+' / '+s.max+'</td><td style="width:34%"><div class="bar"><i style="width:'+p+'%;background:'+col(p)+'"></i></div></td><td class="n"><span class="pill" style="background:'+col(p)+'">'+p+'%</span></td></tr>'; }).join("");
-    return '<div class="card"><h2>'+esc(n)+'</h2><div class="meta">Latest: '+fdate(last.date)+' • <span class="pill" style="background:'+col(lp)+'">'+lp+'%</span> ('+last.total+' / '+last.max+') • best '+best+'% • '+ss.length+' session'+(ss.length>1?'s':'')+'</div>'
-      + '<table><tr><th>Position</th><th class="n">Latest</th><th class="n">Best</th><th class="n">Avg</th></tr>'+rows+'</table>'
-      + '<div class="fun">Fun shots are not counted in the total.</div>'
-      + (ss.length>1 ? '<details><summary>All sessions</summary><table>'+hist+'</table></details>' : '')
+  const sum = {}; names.forEach(n=>{ sum[n] = summarise(by[n]); });
+  const nDays = new Set(j.rows.map(r=>dkey(r.date))).size;
+  $("sub").textContent = names.length ? names.length + " player" + (names.length>1?"s":"") + " • " + nDays + " practice day" + (nDays>1?"s":"") + " • " + j.rows.length + " session" + (j.rows.length>1?"s":"") : "No results yet.";
+  let top = "";
+  if (names.length > 1){
+    top = '<div class="card"><h2>Group summary</h2><div class="meta">Average of all practice days. One row per player.</div><table class="grp"><tr><th>Player</th><th class="n">Days</th><th class="n">Average</th><th class="n">Latest</th><th class="n">Trend</th></tr>'
+      + names.map(n=>{ const d=sum[n], avg=Math.round(mean(d.map(x=>x.p))), lp=d[d.length-1].p, t=trendOf(d.map(x=>x.p));
+          return '<tr><td>'+esc(n)+'</td><td class="n">'+d.length+'</td><td class="n"><span class="pill" style="background:'+col(avg)+'">'+avg+'%</span></td><td class="n">'+lp+'%</td><td class="n trend '+t.c+'">'+t.t+'</td></tr>'; }).join("")
+      + '</table></div>';
+  }
+  $("list").innerHTML = top + names.map(n=>{
+    const days = sum[n], P = days.map(d=>d.p), avg = Math.round(mean(P)), best = Math.max(...P), last = days[days.length-1], t = trendOf(P);
+    const shown = days.slice(-14);
+    const chart = '<div class="chart">'+shown.map(d=>'<div class="col"><em style="color:'+col(d.p)+'">'+d.p+'%</em><i style="height:'+Math.max(d.p,3)*0.95+'px;background:'+col(d.p)+'"></i></div>').join("")+'</div>'
+      + '<div class="dates">'+shown.map(d=>'<span>'+short(d.date)+'</span>').join("")+'</div>';
+    // per position: average over every session that had that position
+    const acc = {};
+    by[n].forEach(r=>{ labels(r.scores, r.max).forEach((l,i)=>{ const v=r.scores[i]; if(v==null||isNaN(v)) return; (acc[l.n] = acc[l.n] || {fun:l.fun, v:[]}).v.push(v); }); });
+    const lastScores = {}; last.ss.forEach(r=>{ labels(r.scores, r.max).forEach((l,i)=>{ lastScores[l.n]=r.scores[i]; }); });
+    const order = BASE.concat(HELP,FUN).filter(x=>acc[x]);
+    const rows = order.map(x=>{ const a=acc[x], av=mean(a.v), p=Math.round(av*10);
+      return '<tr><td>'+esc(x)+(a.fun?' <span class="fun">(fun)</span>':'')+'</td><td style="width:30%"><div class="bar"><i style="width:'+p+'%;background:'+col(p)+'"></i></div></td><td class="n"><b>'+av.toFixed(1)+'</b>/10</td><td class="n">'+(lastScores[x]!=null?lastScores[x]:'–')+'</td></tr>'; }).join("");
+    const counted = order.filter(x=>!acc[x].fun);
+    const avgs = counted.map(x=>({x, v:mean(acc[x].v)})).sort((a,b)=>b.v-a.v);
+    const hint = avgs.length>2 ? '<div class="hint">Strongest: <b>'+esc(avgs[0].x)+'</b> ('+avgs[0].v.toFixed(1)+'/10). Needs most practice: <b>'+esc(avgs[avgs.length-1].x)+'</b> ('+avgs[avgs.length-1].v.toFixed(1)+'/10).</div>' : '';
+    const perDay = days.slice().reverse().map(d=>{
+      const det = d.ss.map(r=>labels(r.scores,r.max).map((l,i)=>l.n+': '+r.scores[i]+'/10'+(l.fun?' (fun)':'')).join(' • ')).join('<br><br>');
+      return '<tr><td>'+fdate(d.date)+(d.ss.length>1?' <span class="fun">('+d.ss.length+' sessions)</span>':'')+'</td><td class="n">'+d.total+' / '+d.max+'</td><td style="width:30%"><div class="bar"><i style="width:'+d.p+'%;background:'+col(d.p)+'"></i></div></td><td class="n"><span class="pill" style="background:'+col(d.p)+'">'+d.p+'%</span></td></tr><tr><td colspan="4" class="fun" style="border-bottom:1px solid var(--line)"><details><summary style="font-weight:normal;font-size:13px">Shots per position</summary>'+det+'</details></td></tr>'; }).join("");
+    return '<div class="card"><h2>'+esc(n)+'</h2><div class="meta">'+days.length+' practice day'+(days.length>1?'s':'')+' • last: '+fdate(last.date)+'</div>'
+      + '<div class="kpis"><div class="kpi"><b>'+avg+'%</b><span>Average</span></div><div class="kpi"><b>'+last.p+'%</b><span>Latest</span></div><div class="kpi"><b>'+best+'%</b><span>Best day</span></div><div class="kpi"><b class="trend '+t.c+'" style="font-size:17px;padding-top:4px">'+t.t+'</b><span>Trend</span></div></div>'
+      + '<h3>Score per day</h3>'+chart
+      + hint
+      + '<h3>Average per position (all days)</h3><table><tr><th>Position</th><th></th><th class="n">Average</th><th class="n">Last day</th></tr>'+rows+'</table>'
+      + '<div class="fun">Fun shots are not counted in the percentage. Trend compares the latest day with the few days before it.</div>'
+      + '<details><summary>Every day in detail</summary><table>'+perDay+'</table></details>'
       + '</div>';
   }).join("");
   $("refresh").style.display = "";
