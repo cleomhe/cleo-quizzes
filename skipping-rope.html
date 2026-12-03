@@ -25,6 +25,26 @@
   th,td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
   th{color:var(--navy);font-size:12.5px;text-transform:uppercase;letter-spacing:.03em}
   .foot{color:#667;font-size:13px;margin:18px 0}
+  .demo{display:flex;justify-content:center;background:#f3f6fd;border-radius:14px;margin:8px 0;padding:6px}
+  .demo svg{width:150px;height:170px;overflow:visible}
+  .tm{display:flex;align-items:center;gap:10px;margin:8px 0}
+  .tm button{border:0;background:var(--navy2);color:#fff;font-weight:bold;font-size:15px;border-radius:99px;padding:8px 18px;cursor:pointer}
+  .tm .t{font-size:26px;font-weight:bold;color:var(--navy);min-width:64px}
+  .tm .dur{color:#667;font-size:13.5px}
+  .fig *{stroke:#14306b;stroke-width:6;stroke-linecap:round;fill:none}
+  .fig circle{fill:#14306b;stroke:none}
+  .lg{transform-box:fill-box;transform-origin:50% 0}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+  @keyframes lift{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-12px) scaleY(.6)}}
+  @keyframes liftHigh{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-26px) scaleY(.35)}}
+  @keyframes rope{0%{transform:scaleY(1)}50%{transform:scaleY(-1)}100%{transform:scaleY(1)}}
+  .b{animation:bob .7s ease-in-out infinite}
+  .l1{animation:lift .7s ease-in-out infinite}
+  .l2{animation:lift .7s ease-in-out infinite;animation-delay:-.35s}
+  .h1{animation:liftHigh .8s ease-in-out infinite}
+  .h2{animation:liftHigh .8s ease-in-out infinite;animation-delay:-.4s}
+  .still{transform:translateY(-12px) scaleY(.35)}
+  @media (prefers-reduced-motion:reduce){.b,.l1,.l2,.h1,.h2{animation:none}}
   @media print{body{background:#fff}.card{box-shadow:none;border:1px solid var(--line);break-inside:avoid}}
 </style>
 </head>
@@ -46,6 +66,8 @@
   <div class="card">
     <h2><span class="num">1</span> Basic bounce</h2>
     <span class="lvl easy">Easy</span>
+    <div class="demo" data-m="bounce"></div>
+    <div class="tm"><button type="button" data-s="30">Start timer</button><span class="t">30s</span><span class="dur">30 sec</span></div>
     <p>Both feet together, jump over the rope every time it comes round.</p>
     <ol>
       <li>Feet together, rope behind you.</li>
@@ -59,6 +81,8 @@
   <div class="card">
     <h2><span class="num">2</span> Jog step</h2>
     <span class="lvl easy">Easy</span>
+    <div class="demo" data-m="jog"></div>
+    <div class="tm"><button type="button" data-s="30">Start timer</button><span class="t">30s</span><span class="dur">30 sec</span></div>
     <p>Like jogging on the spot: left foot, right foot, left foot, right foot. The rope passes under each foot in turn.</p>
     <ol>
       <li>Start with the basic bounce to find your rhythm.</li>
@@ -72,6 +96,8 @@
   <div class="card">
     <h2><span class="num">3</span> High knees</h2>
     <span class="lvl med">Medium</span>
+    <div class="demo" data-m="high"></div>
+    <div class="tm"><button type="button" data-s="30">Start timer</button><span class="t">30s</span><span class="dur">30 sec</span></div>
     <p>The jog step, but lift each knee up high, towards hip height.</p>
     <ol>
       <li>Start with the jog step.</li>
@@ -85,6 +111,8 @@
   <div class="card">
     <h2><span class="num">4</span> Single-leg hop</h2>
     <span class="lvl hard">Hard</span>
+    <div class="demo" data-m="single"></div>
+    <div class="tm"><button type="button" data-s="0">Start timer</button><span class="t"></span><span class="dur">10 hops each leg</span></div>
     <p>Hop on <b>one</b> foot a few times in a row, then swap to the other foot.</p>
     <ol>
       <li>Lift one foot off the floor and bend that knee.</li>
@@ -109,5 +137,32 @@
 
   <div class="foot">If something hurts, stop and tell your coach or parent.</div>
 </div>
+<script>
+(function(){
+  function fig(m){
+    var legs, body='b';
+    var leg=function(x,c){return '<g class="lg '+c+'"><line x1="'+x+'" y1="100" x2="'+x+'" y2="150"/></g>'};
+    if(m==='bounce') legs=leg(70,'')+leg(90,'');
+    if(m==='jog') legs=leg(70,'l1')+leg(90,'l2');
+    if(m==='high') legs=leg(70,'h1')+leg(90,'h2');
+    if(m==='single') legs=leg(70,'')+'<g class="lg still"><line x1="90" y1="100" x2="90" y2="150"/></g>';
+    var arms='<line x1="80" y1="68" x2="40" y2="92"/><line x1="80" y1="68" x2="120" y2="92"/>';
+    var rope='<path d="M36 96 Q80 160 124 96" stroke="#d98e04" stroke-width="3" stroke-dasharray="2 5"/>';
+    return '<svg viewBox="0 0 160 180" class="fig" aria-hidden="true"><g class="b"><circle cx="80" cy="36" r="14"/><line x1="80" y1="50" x2="80" y2="100"/>'+arms+legs+'</g>'+'<line x1="20" y1="154" x2="140" y2="154" stroke="#aab4d4" stroke-width="3"/></svg>';
+  }
+  document.querySelectorAll('.demo').forEach(function(d){d.innerHTML=fig(d.dataset.m)});
+  document.querySelectorAll('.tm button').forEach(function(b){
+    var t=b.parentNode.querySelector('.t'), tm=null;
+    b.addEventListener('click',function(){
+      var n=+b.dataset.s;
+      if(!n){ t.textContent='Go!'; return; }
+      if(tm){clearInterval(tm);tm=null;b.textContent='Start timer';t.textContent=n+'s';return}
+      var left=n; b.textContent='Stop'; t.textContent=left+'s';
+      tm=setInterval(function(){left--; t.textContent=left+'s';
+        if(left<=0){clearInterval(tm);tm=null;b.textContent='Start timer';t.textContent='Done!';try{navigator.vibrate&&navigator.vibrate(300)}catch(e){}}},1000);
+    });
+  });
+})();
+</script>
 </body>
 </html>
