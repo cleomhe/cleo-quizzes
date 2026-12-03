@@ -45,6 +45,16 @@
   .h2{animation:liftHigh .8s ease-in-out infinite;animation-delay:-.4s}
   .still{transform:translateY(-12px) scaleY(.35)}
   @media (prefers-reduced-motion:reduce){.b,.l1,.l2,.h1,.h2{animation:none}}
+  .step{display:none}.step.on{display:block;animation:fi .25s}
+  @keyframes fi{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+  .dots{display:flex;gap:6px;justify-content:center;margin:6px 0 2px}
+  .dots i{width:10px;height:10px;border-radius:50%;background:#c3cce6}.dots i.on{background:var(--navy);transform:scale(1.25)}.dots i.done{background:var(--ok)}
+  .nav{display:flex;gap:10px;margin:14px 0}
+  .nav button{flex:1;border:0;border-radius:99px;padding:14px;font-size:17px;font-weight:bold;cursor:pointer}
+  #prev{background:#fff;color:var(--navy);box-shadow:0 2px 8px rgba(20,48,107,.15)}#next{background:var(--navy);color:#fff}
+  .nav button:disabled{opacity:.35}
+  .demo svg{width:190px;height:215px}
+  .tm .t{font-size:34px}.tm button{font-size:17px;padding:12px 24px}
   @media print{body{background:#fff}.card{box-shadow:none;border:1px solid var(--line);break-inside:avoid}}
 </style>
 </head>
@@ -53,7 +63,7 @@
   <h1>Touspring-oefeninge</h1>
   <div class="sub">Netbal-fiksheid: voetwerk, ritme en uithouvermoë. Doen dit op 'n gelyk, nie-gladde oppervlak en dra sportskoene.</div>
 
-  <div class="card">
+  <div class="card step">
     <h2>Voor jy begin</h2>
     <ul>
       <li><b>Toulengte:</b> staan op die middel van die tou. Die handvatsels moet tot by jou oksels kom.</li>
@@ -63,7 +73,7 @@
     </ul>
   </div>
 
-  <div class="card">
+  <div class="card step">
     <h2><span class="num">1</span> Basiese sprong</h2>
     <span class="lvl easy">Maklik</span>
     <div class="demo" data-m="bounce"></div>
@@ -78,7 +88,7 @@
     <p class="why">Bou: ritme, kuitspierkrag en 'n ligte landing.</p>
   </div>
 
-  <div class="card">
+  <div class="card step">
     <h2><span class="num">2</span> Draf-stap</h2>
     <span class="lvl easy">Maklik</span>
     <div class="demo" data-m="jog"></div>
@@ -93,7 +103,7 @@
     <p class="why">Bou: spoed, uithouvermoë en vinnige voete vir die baan.</p>
   </div>
 
-  <div class="card">
+  <div class="card step">
     <h2><span class="num">3</span> Hoë knieë</h2>
     <span class="lvl med">Medium</span>
     <div class="demo" data-m="high"></div>
@@ -108,7 +118,7 @@
     <p class="why">Bou: been- en kernkrag en 'n vinnige opligting van die bene.</p>
   </div>
 
-  <div class="card">
+  <div class="card step">
     <h2><span class="num">4</span> Eenbeen-hop</h2>
     <span class="lvl hard">Moeilik</span>
     <div class="demo" data-m="single"></div>
@@ -123,7 +133,7 @@
     <p class="why">Bou: balans en enkelkrag, wat jy gebruik wanneer jy na 'n sprong in netbal land.</p>
   </div>
 
-  <div class="card">
+  <div class="card step">
     <h2>Voorgestelde plan</h2>
     <table>
       <tr><th>Oefening</th><th>Tyd</th><th>Rus</th></tr>
@@ -135,7 +145,7 @@
     <p class="why">Doen die hele rondte 2 of 3 keer. Bou stadig op. Spring die 30 sekondes met 'n bestendige ritme eerder as om te jaag en te struikel.</p>
   </div>
 
-  <div class="card" id="sendcard">
+  <div class="card step" id="sendcard">
     <h2>Stuur jou tye</h2>
     <p class="why">Doen die oefeninge en druk op Stop wanneer jy klaar is. Die stopwatch hou by hoe lank jy gespring het (tot 30 sek). Druk dan Stuur.</p>
     <p><input id="nm" type="text" placeholder="Jou naam" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:16px"></p>
@@ -144,6 +154,8 @@
     <div class="tm"><button type="button" id="send">Stuur</button><span id="msg" class="dur"></span></div>
   </div>
 
+  <div class="dots" id="dots"></div>
+  <div class="nav"><button type="button" id="prev">&larr; Terug</button><button type="button" id="next">Volgende &rarr;</button></div>
   <div class="foot">As iets seer maak, hou op en sê vir jou afrigter of ouer.</div>
 </div>
 <script>
@@ -175,6 +187,13 @@
       tm=setInterval(function(){el++;t.textContent=el+'s';if(el>=n)stop(true)},1000);
     });
   });
+  var steps=[].slice.call(document.querySelectorAll('.step')),cur=0,dots=document.getElementById('dots'),pv=document.getElementById('prev'),nx=document.getElementById('next');
+  steps.forEach(function(){dots.appendChild(document.createElement('i'))});
+  function go(n){cur=Math.max(0,Math.min(steps.length-1,n));steps.forEach(function(c,i){c.classList.toggle('on',i===cur)});
+    [].forEach.call(dots.children,function(d,i){d.className=i===cur?'on':(i<cur?'done':'')});
+    pv.disabled=cur===0;nx.style.display=cur===steps.length-1?'none':'';
+    nx.textContent=cur===0?'Begin →':(cur===steps.length-2?'Klaar → Stuur':'Volgende oefening →');window.scrollTo(0,0)}
+  pv.onclick=function(){go(cur-1)};nx.onclick=function(){go(cur+1)};go(0);
   var send=document.getElementById('send'),msg=document.getElementById('msg');
   send.addEventListener('click',async function(){
     var name=nm.value.trim();
