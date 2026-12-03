@@ -212,7 +212,7 @@ function iconFor(r){ const t = r>=0.8?TIERS.high:r>=0.5?TIERS.mid:TIERS.low; let
   const nm = document.getElementById("nm");
   try { nm.value = localStorage.getItem("nbName") || ""; } catch(e){}
   const qn = (q.get("name")||"").trim();
-  if (qn){ nm.value = qn; const h=document.getElementById("hello"); h.textContent="Hi "+qn.split(" ")[0]+"! Ready to shoot?"; h.classList.remove("hide"); }
+  if (qn){ nm.value = qn; nm.readOnly = true; nm.style.opacity = ".75"; nm.style.cursor = "default"; const h=document.getElementById("hello"); h.textContent="Hi "+qn.split(" ")[0]+"! Ready to shoot?"; h.classList.remove("hide"); }
 
   let decided = false, asking = false;
   function court(cur){
