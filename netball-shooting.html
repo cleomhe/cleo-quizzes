@@ -58,6 +58,9 @@
   .navrow button{margin-top:0}
   button.alt{font:inherit;padding:14px;border-radius:14px;border:2px solid var(--accent2);background:#fff;color:var(--accent2);font-weight:bold;cursor:pointer}
   .navrow .alt{flex:1}.navrow .main{flex:2}
+  .helpbox{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:12px;border:2px solid var(--line);border-radius:12px;background:#fff;font-size:15px;cursor:pointer}
+  .helpbox input{width:22px;height:22px;margin-top:2px;flex:none}
+  .helpnote{display:inline-block;margin:0 0 6px;padding:3px 10px;border-radius:99px;background:var(--accent2);color:#fff;font-size:13px;font-weight:bold}
   .srow{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}
 </style>
 </head>
@@ -72,6 +75,7 @@
       <input type="text" id="nm" autocomplete="name" placeholder="Name and surname">
       <label class="f" for="dt" style="margin-top:12px">Date you did the practice</label>
       <input type="date" id="dt">
+      <label class="helpbox"><input type="checkbox" id="helper"><span>Someone can throw the ball to me (mum, dad, brother or sister). Positions 8, 9 and 10 need a helper.</span></label>
       <button class="main" id="start" disabled>Start</button>
     </div>
     <div id="positions"></div>
@@ -117,7 +121,10 @@ const CONFIG = {
     {name: "Between 1 and 2", how: "Two steps from the post, between positions 1 and 2", a: 124, d: 3.6},
     {name: "Two steps, in front", how: "Two steps from the post, straight in front (one step behind position 2)", a: 90, d: 3.6},
     {name: "Between 2 and 3", how: "Two steps from the post, between positions 2 and 3", a: 56, d: 3.6},
-    {name: "Jump, catch and land (at 4)", how: "Same spot as position 4. Throw the ball up, jump to catch it, land correctly, then shoot", a: 124, d: 3.6}
+    {name: "Jump, catch and land (at 4)", how: "Same spot as position 4. Throw the ball up, jump to catch it, land correctly, then shoot", a: 124, d: 3.6},
+    {name: "Run to the left corner", helper: true, how: "Start in front of the post. Run to the LEFT corner of the circle and touch the line, run back to the post – your helper throws the ball to you – then shoot", a: 176, d: 4.4},
+    {name: "Run to the right corner", helper: true, how: "Start in front of the post. Run to the RIGHT corner of the circle and touch the line, run back to the post – your helper throws the ball to you – then shoot", a: 4, d: 4.4},
+    {name: "Run to the front of the circle", helper: true, how: "Start in front of the post. Run to the FRONT point of the circle and touch the line, run back to the post – your helper throws the ball to you – then shoot", a: 90, d: 4.4}
   ],
   web3formsKey: "2e1d3de6-f101-4465-bf9f-840e9de848c5" // public, not secret
 };
@@ -193,7 +200,7 @@ function iconFor(r){ const t = r>=0.8?TIERS.high:r>=0.5?TIERS.mid:TIERS.low; let
   const N = CONFIG.shots, P = CONFIG.positions;
   const val = P.map(()=>null);
   document.getElementById("sub").textContent =
-    P.length + " positions • " + N + " shots from each • tap how many went in";
+    P.length + " positions • " + N + " shots from each • tap how many went in" + (P.some(p=>p.helper) ? " • last " + P.filter(p=>p.helper).length + " need a helper" : "");
   const nm = document.getElementById("nm");
   try { nm.value = localStorage.getItem("nbName") || ""; } catch(e){}
   const qn = (q.get("name")||"").trim();
@@ -217,13 +224,17 @@ function iconFor(r){ const t = r>=0.8?TIERS.high:r>=0.5?TIERS.mid:TIERS.low; let
     return o + '</svg>';
   }
   const host = document.getElementById("positions");
-  P.forEach((p,i)=>{
-    const c = document.createElement("div"); c.className = "card hide"; c.id = "c"+i;
-    let chips = "";
-    for (let g=0; g<=N; g++) chips += '<button data-i="'+i+'" data-g="'+g+'">'+g+'</button>';
-    c.innerHTML = '<h2><span>'+(i+1)+'</span>'+esc(p.name)+'</h2>'+court(i)+'<p class="how">'+esc(p.how)+' – take '+N+' shots, then tap your goals:</p><div class="chips">'+chips+'</div><div class="res" id="r'+i+'"></div><div class="mot" id="m'+i+'"></div>';
-    host.appendChild(c);
-  });
+  function build(){
+    host.innerHTML = "";
+    P.forEach((p,i)=>{
+      const c = document.createElement("div"); c.className = "card hide"; c.id = "c"+i;
+      let chips = "";
+      for (let g=0; g<=N; g++) chips += '<button data-i="'+i+'" data-g="'+g+'">'+g+'</button>';
+      c.innerHTML = '<h2><span>'+(i+1)+'</span>'+esc(p.name)+'</h2>'+(p.helper?'<div class="helpnote">Helper throws the ball to you</div>':'')+court(i)+'<p class="how">'+esc(p.how)+' – take '+N+' shots, then tap your goals:</p><div class="chips">'+chips+'</div><div class="res" id="r'+i+'"></div><div class="mot" id="m'+i+'"></div>';
+      host.appendChild(c);
+    });
+  }
+  build();
   host.addEventListener("click", e=>{
     const b = e.target.closest("button[data-g]"); if(!b) return;
     const i = +b.dataset.i, g = +b.dataset.g;
@@ -265,7 +276,13 @@ function iconFor(r){ const t = r>=0.8?TIERS.high:r>=0.5?TIERS.mid:TIERS.low; let
   }
   nm.addEventListener("input", ()=>{ try{localStorage.setItem("nbName",nm.value)}catch(e){}; upd(); });
   dt.addEventListener("input", upd);
-  $("start").addEventListener("click", ()=>{ step=0; show(); });
+  $("start").addEventListener("click", ()=>{
+    if (!$("helper").checked){
+      for (let i=P.length-1;i>=0;i--) if (P[i].helper){ P.splice(i,1); val.splice(i,1); }
+      build();
+    }
+    step=0; show();
+  });
   $("back").addEventListener("click", ()=>{ step = step>0 ? step-1 : -1; show(); });
   $("next").addEventListener("click", ()=>{
     if (step===P.length-1){ step=P.length; show(); return; }
