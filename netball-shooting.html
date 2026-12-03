@@ -77,7 +77,7 @@
     <div id="positions"></div>
     <div id="nav" class="hide">
       <div class="stepinfo" id="stepinfo"></div>
-      <div class="navrow"><button class="alt" id="back">&larr; Back</button><button class="main" id="next" disabled>Next &rarr;</button></div>
+      <div class="navrow"><button class="main" id="next" disabled>Next &rarr;</button></div>
     </div>
     <div class="card hide" id="motpage" style="text-align:center">
       <div id="motpic"></div>
@@ -91,8 +91,7 @@
       <div id="sumlist"></div>
       <div class="mot" id="sumMot" style="text-align:center;font-size:19px"></div>
       <div class="total" id="total">Total: –</div>
-      <button class="main" id="send">Send my results</button>
-      <button class="alt" id="back2" style="width:100%;margin-top:8px">&larr; Change an answer</button>
+      <button class="main hide" id="send">Try sending again</button>
       <div class="msg" id="msg"></div>
     </div>
   </div>
@@ -257,6 +256,7 @@ function iconFor(r){ const t = r>=0.8?TIERS.high:r>=0.5?TIERS.mid:TIERS.low; let
       $("total").textContent = "Total: "+tot()+" / "+(N*P.length)+" ("+Math.round(tot()/(N*P.length)*100)+"%)";
     }
     document.body.classList.toggle("run", step>=0);
+    if (step===P.length && !inMot && typeof window.__doSend==="function") window.__doSend();
     window.scrollTo(0,0);
   }
   function upd(){
@@ -273,17 +273,19 @@ function iconFor(r){ const t = r>=0.8?TIERS.high:r>=0.5?TIERS.mid:TIERS.low; let
     inMot = true; show();
   });
   $("cont").addEventListener("click", ()=>{ inMot = false; step++; show(); });
-  $("back").addEventListener("click", ()=>{ step = step>0 ? step-1 : -1; show(); });
-  $("back2").addEventListener("click", ()=>{ step=P.length-1; show(); });
   function esc(s){ return String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
-  document.getElementById("send").addEventListener("click", async ()=>{
+  let sent = false, sending = false;
+  async function doSend(){
+    if (sent || sending) return;
+    sending = true;
     const btn = document.getElementById("send"), msg = document.getElementById("msg");
-    btn.disabled = true; msg.className="msg"; msg.textContent = "Sending...";
+    btn.classList.add("hide"); msg.className="msg"; msg.textContent = "Sending your results...";
     const name = nm.value.trim(), T = tot(), M = N*P.length, pct = Math.round(T/M*100);
     const date = dt.value;
-    const lines = P.map((p,i)=>p.name+": "+val[i]+" / "+N+" ("+Math.round(val[i]/N*100)+"%)").join("\n");
-    const body = "Name: "+name+"\nDate: "+date+"\nTotal: "+T+" / "+M+" ("+pct+"%)\n\n"+lines;
+    const NL = String.fromCharCode(10);
+    const lines = P.map((p,i)=>p.name+": "+val[i]+" / "+N+" ("+Math.round(val[i]/N*100)+"%)").join(NL);
+    const body = "Name: "+name+NL+"Date: "+date+NL+"Total: "+T+" / "+M+" ("+pct+"%)"+NL+NL+lines;
     const subject = "Netball shooting – "+name+" – "+T+"/"+M;
     try{
       const r = await fetch("https://api.web3forms.com/submit",{method:"POST",
@@ -292,15 +294,16 @@ function iconFor(r){ const t = r>=0.8?TIERS.high:r>=0.5?TIERS.mid:TIERS.low; let
           name:name,date:date,total:T+" / "+M+" ("+pct+"%)",results:lines})});
       const j = await r.json();
       if(!j.success) throw new Error(j.message||"failed");
-      document.getElementById("form").classList.add("hide"); document.getElementById("sub").classList.add("hide");
-      document.getElementById("thanks").classList.remove("hide");
-      document.getElementById("thanksTxt").textContent = "Well done "+name.split(" ")[0]+"! You scored "+T+" out of "+M+" ("+pct+"%). Your results have been sent.";
+      sent = true; msg.className="msg ok"; msg.textContent = "✓ Your results have been sent. Well done!";
     }catch(err){
       msg.className="msg err";
-      msg.innerHTML = 'Could not send. <a href="mailto:jolivier@mycleo.co.za?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body)+'">Tap here to send by email instead</a>';
-      btn.disabled = false;
+      msg.innerHTML = 'Could not send yet. <a href="mailto:jolivier@mycleo.co.za?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body)+'">Tap here to send by email instead</a>';
+      btn.classList.remove("hide");
     }
-  });
+    sending = false;
+  }
+  document.getElementById("send").addEventListener("click", doSend);
+  window.__doSend = doSend;
   upd();
 })();
 </script>
