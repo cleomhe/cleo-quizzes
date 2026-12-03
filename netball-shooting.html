@@ -45,6 +45,10 @@
   body.run button.main,body.run button.alt{padding:12px}
   body.run .srow{padding:3px 0;font-size:16px}
   body.run .total{font-size:20px;margin-top:4px}
+  .motbig{font-size:24px;font-weight:bold;color:var(--title);margin:6px 0}
+  .motsc{font-size:17px;color:#556;margin-bottom:6px}
+  #motpic svg,#sumpic svg{width:auto;height:34vh;max-height:240px;max-width:80%}
+  #sumpic{text-align:center}#sumpic svg{height:20vh}
   .hide{display:none}
   .mot{margin-top:6px;font-size:17px;color:var(--title);font-style:italic;min-height:1.4em}
   .hello{text-align:center;font-size:20px;font-weight:bold;color:var(--title);margin-bottom:8px}
@@ -75,7 +79,14 @@
       <div class="stepinfo" id="stepinfo"></div>
       <div class="navrow"><button class="alt" id="back">&larr; Back</button><button class="main" id="next" disabled>Next &rarr;</button></div>
     </div>
+    <div class="card hide" id="motpage" style="text-align:center">
+      <div id="motpic"></div>
+      <div class="motbig" id="motbig"></div>
+      <div class="motsc" id="motsc"></div>
+      <button class="main" id="cont">Continue &rarr;</button>
+    </div>
     <div class="card hide" id="summary">
+      <div id="sumpic"></div>
       <h2>Your results</h2>
       <div id="sumlist"></div>
       <div class="mot" id="sumMot" style="text-align:center;font-size:19px"></div>
@@ -127,6 +138,21 @@ const MSG = {
 };
 function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
 function motFor(g,n){ const r=g/n; return pick(r>=0.8?MSG.high:r>=0.5?MSG.mid:MSG.low); }
+
+const ICONS = {
+  trophy:'<svg viewBox="0 0 120 120"><path d="M30 14h60v26c0 22-14 36-30 36S30 62 30 40z" fill="#f5b800" stroke="#a87800" stroke-width="3"/><path d="M30 22H14c0 20 8 30 20 32M90 22h16c0 20-8 30-20 32" fill="none" stroke="#a87800" stroke-width="5"/><rect x="52" y="74" width="16" height="16" fill="#e0a400"/><rect x="36" y="90" width="48" height="12" rx="4" fill="#a87800"/><path d="M60 26l4 9 10 1-8 7 3 10-9-6-9 6 3-10-8-7 10-1z" fill="#fff6c8"/></svg>',
+  star:'<svg viewBox="0 0 120 120"><polygon points="60,8 74,42 111,45 83,69 92,105 60,86 28,105 37,69 9,45 46,42" fill="#ffd23f" stroke="#e09f00" stroke-width="4" stroke-linejoin="round"/><circle cx="48" cy="52" r="4" fill="#fff" opacity=".7"/></svg>',
+  medal:'<svg viewBox="0 0 120 120"><path d="M34 6l26 38 26-38" fill="none" stroke="#d62839" stroke-width="14"/><circle cx="60" cy="76" r="30" fill="#ffd23f" stroke="#e09f00" stroke-width="5"/><circle cx="60" cy="76" r="20" fill="none" stroke="#e09f00" stroke-width="3"/><polygon points="60,62 65,73 77,74 68,82 71,94 60,87 49,94 52,82 43,74 55,73" fill="#fff6c8"/></svg>',
+  flame:'<svg viewBox="0 0 120 120"><path d="M60 6c6 20 30 34 30 62a30 30 0 0 1-60 0c0-14 8-22 14-30 2 10 8 14 12 14C54 40 50 24 60 6z" fill="#ff6a1a"/><path d="M60 52c4 12 16 18 16 34a16 16 0 0 1-32 0c0-10 8-16 10-24 3 6 6 7 6 7 0-5-2-10 0-17z" fill="#ffd23f"/></svg>',
+  rocket:'<svg viewBox="0 0 120 120"><path d="M60 6c18 14 24 40 20 70H40C36 46 42 20 60 6z" fill="#eef2fb" stroke="#14327a" stroke-width="4"/><circle cx="60" cy="42" r="10" fill="#4cc9f0" stroke="#14327a" stroke-width="3"/><path d="M40 60L22 84l20-6zM80 60l18 24-20-6z" fill="#e63946"/><path d="M48 80h24l-12 30z" fill="#ff9f1c"/></svg>',
+  smiley:'<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="#ffd23f" stroke="#e09f00" stroke-width="4"/><circle cx="43" cy="48" r="6" fill="#4a3300"/><circle cx="77" cy="48" r="6" fill="#4a3300"/><path d="M34 70c6 18 46 18 52 0" fill="none" stroke="#4a3300" stroke-width="6" stroke-linecap="round"/></svg>',
+  heart:'<svg viewBox="0 0 120 120"><path d="M60 104C14 72 12 38 34 26c12-6 22 0 26 10 4-10 14-16 26-10 22 12 20 46-26 78z" fill="#ef476f" stroke="#b3203f" stroke-width="4" stroke-linejoin="round"/><ellipse cx="38" cy="40" rx="7" ry="5" fill="#fff" opacity=".5" transform="rotate(-30 38 40)"/></svg>',
+  sun:'<svg viewBox="0 0 120 120"><g stroke="#ffb703" stroke-width="7" stroke-linecap="round"><path d="M60 6v16M60 98v16M6 60h16M98 60h16M22 22l11 11M87 87l11 11M98 22L87 33M33 87L22 98"/></g><circle cx="60" cy="60" r="28" fill="#ffd23f" stroke="#ffb703" stroke-width="4"/><circle cx="50" cy="55" r="3.5" fill="#4a3300"/><circle cx="70" cy="55" r="3.5" fill="#4a3300"/><path d="M48 68c5 8 19 8 24 0" fill="none" stroke="#4a3300" stroke-width="4" stroke-linecap="round"/></svg>',
+  hoop:'<svg viewBox="0 0 120 120"><rect x="56" y="0" width="8" height="30" fill="#ddd" stroke="#777"/><ellipse cx="60" cy="34" rx="26" ry="8" fill="none" stroke="#ff7a1a" stroke-width="6"/><path d="M34 34l8 36M50 40l4 32M70 40l-4 32M86 34l-8 36" stroke="#999" stroke-width="2" fill="none"/><image href="netball-ball.png" x="36" y="62" width="48" height="48"/></svg>'
+};
+const TIERS = { low:["heart","sun","smiley"], mid:["flame","rocket","smiley","hoop"], high:["trophy","star","medal","hoop"] };
+let lastIcon = "";
+function iconFor(r){ const t = r>=0.8?TIERS.high:r>=0.5?TIERS.mid:TIERS.low; let k; do { k = pick(t); } while (k===lastIcon && t.length>1); lastIcon=k; return ICONS[k]; }
 function finalMot(pct){ return pct>=80 ? "Outstanding! You are a real goal machine. Well done!" : pct>=60 ? "Great job! Keep practising and you'll get even better." : pct>=40 ? "Good effort! Every practice makes you stronger - keep shooting!" : "Thank you for doing the work! Practice, patience and you will see it improve. Proud of you!"; }
 
 (function(){
@@ -178,19 +204,19 @@ function finalMot(pct){ return pct>=80 ? "Outstanding! You are a real goal machi
     document.querySelectorAll('#c'+i+' button').forEach(x=>x.classList.toggle("on", +x.dataset.g===g));
     document.getElementById("c"+i).classList.add("done");
     document.getElementById("r"+i).textContent = g+" / "+N+" ("+Math.round(g/N*100)+"%)";
-    document.getElementById("m"+i).textContent = motFor(g,N);
     upd();
   });
   function tot(){ return val.reduce((a,b)=>a+(b||0),0); }
   const dt = document.getElementById("dt");
   (function(){ const d=new Date(); dt.value = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); })();
-  let step = -1;
+  let step = -1, inMot = false;
   const $ = id => document.getElementById(id);
   function show(){
     $("start").parentElement.classList.toggle("hide", step!==-1);
-    P.forEach((p,i)=>$("c"+i).classList.toggle("hide", step!==i));
-    $("nav").classList.toggle("hide", !(step>=0 && step<P.length));
-    $("summary").classList.toggle("hide", step!==P.length);
+    P.forEach((p,i)=>$("c"+i).classList.toggle("hide", step!==i || inMot));
+    $("motpage").classList.toggle("hide", !inMot);
+    $("nav").classList.toggle("hide", !(step>=0 && step<P.length) || inMot);
+    $("summary").classList.toggle("hide", step!==P.length || inMot);
     $("sub").classList.toggle("hide", step!==-1);
     if (step>=0 && step<P.length){
       $("stepinfo").textContent = "Position "+(step+1)+" of "+P.length;
@@ -199,7 +225,7 @@ function finalMot(pct){ return pct>=80 ? "Outstanding! You are a real goal machi
     }
     if (step===P.length){
       $("sumlist").innerHTML = P.map((p,i)=>'<div class="srow"><span>'+(i+1)+'. '+esc(p.name)+'</span><b>'+val[i]+' / '+N+'</b></div>').join("");
-      $("sumMot").textContent = finalMot(Math.round(tot()/(N*P.length)*100));
+      $("sumpic").innerHTML = iconFor(tot()/(N*P.length)); $("sumMot").textContent = finalMot(Math.round(tot()/(N*P.length)*100));
       $("total").textContent = "Total: "+tot()+" / "+(N*P.length)+" ("+Math.round(tot()/(N*P.length)*100)+"%)";
     }
     document.body.classList.toggle("run", step>=0);
@@ -212,7 +238,13 @@ function finalMot(pct){ return pct>=80 ? "Outstanding! You are a real goal machi
   nm.addEventListener("input", ()=>{ try{localStorage.setItem("nbName",nm.value)}catch(e){}; upd(); });
   dt.addEventListener("input", upd);
   $("start").addEventListener("click", ()=>{ step=0; show(); });
-  $("next").addEventListener("click", ()=>{ step++; show(); });
+  $("next").addEventListener("click", ()=>{
+    const g = val[step], r = g/N;
+    $("motpic").innerHTML = iconFor(r); $("motbig").textContent = motFor(g,N);
+    $("motsc").textContent = "Position "+(step+1)+": "+g+" / "+N;
+    inMot = true; show();
+  });
+  $("cont").addEventListener("click", ()=>{ inMot = false; step++; show(); });
   $("back").addEventListener("click", ()=>{ step = step>0 ? step-1 : -1; show(); });
   $("back2").addEventListener("click", ()=>{ step=P.length-1; show(); });
   function esc(s){ return String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
