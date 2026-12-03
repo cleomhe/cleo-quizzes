@@ -68,7 +68,9 @@ const CONFIG = {
     {name: "Left of the post", how: "One step from the post, on the left", a: 158, d: 1.8},
     {name: "In front of the post", how: "One step from the post, straight in front", a: 90, d: 1.8},
     {name: "Right of the post", how: "One step from the post, on the right", a: 22, d: 1.8},
-    {name: "Edge of the circle", how: "On the edge of the circle, straight in front", a: 90, d: 4.6}
+    {name: "Between 1 and 2", how: "Two steps from the post, between positions 1 and 2", a: 124, d: 3.6},
+    {name: "Two steps, in front", how: "Two steps from the post, straight in front (one step behind position 2)", a: 90, d: 3.6},
+    {name: "Between 2 and 3", how: "Two steps from the post, between positions 2 and 3", a: 56, d: 3.6}
   ],
   web3formsKey: "2e1d3de6-f101-4465-bf9f-840e9de848c5" // public, not secret
 };
@@ -104,7 +106,6 @@ const CONFIG = {
     o += '<ellipse cx="'+x+'" cy="'+(y+13)+'" rx="12" ry="3.5" fill="#000" opacity=".2"/>';
     o += '<circle cx="'+x+'" cy="'+y+'" r="13" fill="url(#bl)" stroke="#a8480b" stroke-width="1.8"/>';
     o += '<g stroke="#a8480b" stroke-width="1" fill="none"><path d="M'+x+' '+(y-13)+' Q'+(x-7)+' '+y+' '+x+' '+(y+13)+'"/><path d="M'+x+' '+(y-13)+' Q'+(x+7)+' '+y+' '+x+' '+(y+13)+'"/><path d="M'+(x-13)+' '+y+' Q'+x+' '+(y-5)+' '+(x+13)+' '+y+'"/></g>';
-    o += '<text x="'+x+'" y="'+(y+30>118?y-17:y+27)+'" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff" stroke="#12395f" stroke-width=".4">Shoot from here</text>';
     return o + '</svg>';
   }
   const host = document.getElementById("positions");
