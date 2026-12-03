@@ -31,6 +31,13 @@
   .msg{text-align:center;margin-top:10px;font-weight:bold}
   .ok{color:var(--good)} .err{color:#b3541e}
   .hide{display:none}
+  input[type=date]{font:inherit;width:100%;padding:12px;border:2px solid var(--line);border-radius:12px;background:#fff}
+  .stepinfo{text-align:center;color:#12395f;font-weight:bold;margin-bottom:8px}
+  .navrow{display:flex;gap:10px}
+  .navrow button{margin-top:0}
+  button.alt{font:inherit;padding:14px;border-radius:14px;border:2px solid var(--accent2);background:#fff;color:var(--accent2);font-weight:bold;cursor:pointer}
+  .navrow .alt{flex:1}.navrow .main{flex:2}
+  .srow{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -41,11 +48,21 @@
     <div class="card">
       <label class="f" for="nm">Your name</label>
       <input type="text" id="nm" autocomplete="name" placeholder="Name and surname">
+      <label class="f" for="dt" style="margin-top:12px">Date you did the practice</label>
+      <input type="date" id="dt">
+      <button class="main" id="start" disabled>Start</button>
     </div>
     <div id="positions"></div>
-    <div class="card">
+    <div id="nav" class="hide">
+      <div class="stepinfo" id="stepinfo"></div>
+      <div class="navrow"><button class="alt" id="back">&larr; Back</button><button class="main" id="next" disabled>Next &rarr;</button></div>
+    </div>
+    <div class="card hide" id="summary">
+      <h2>Your results</h2>
+      <div id="sumlist"></div>
       <div class="total" id="total">Total: –</div>
-      <button class="main" id="send" disabled>Send my results</button>
+      <button class="main" id="send">Send my results</button>
+      <button class="alt" id="back2" style="width:100%;margin-top:8px">&larr; Change an answer</button>
       <div class="msg" id="msg"></div>
     </div>
   </div>
@@ -111,7 +128,7 @@ const CONFIG = {
   }
   const host = document.getElementById("positions");
   P.forEach((p,i)=>{
-    const c = document.createElement("div"); c.className = "card"; c.id = "c"+i;
+    const c = document.createElement("div"); c.className = "card hide"; c.id = "c"+i;
     let chips = "";
     for (let g=0; g<=N; g++) chips += '<button data-i="'+i+'" data-g="'+g+'">'+g+'</button>';
     c.innerHTML = '<h2><span>'+(i+1)+'</span>'+esc(p.name)+'</h2>'+court(i)+'<p class="how">'+esc(p.how)+' – take '+N+' shots, then tap your goals:</p><div class="chips">'+chips+'</div><div class="res" id="r'+i+'"></div>';
@@ -127,20 +144,44 @@ const CONFIG = {
     upd();
   });
   function tot(){ return val.reduce((a,b)=>a+(b||0),0); }
+  const dt = document.getElementById("dt");
+  (function(){ const d=new Date(); dt.value = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); })();
+  let step = -1;
+  const $ = id => document.getElementById(id);
+  function show(){
+    $("start").parentElement.classList.toggle("hide", step!==-1);
+    P.forEach((p,i)=>$("c"+i).classList.toggle("hide", step!==i));
+    $("nav").classList.toggle("hide", !(step>=0 && step<P.length));
+    $("summary").classList.toggle("hide", step!==P.length);
+    $("sub").classList.toggle("hide", step!==-1);
+    if (step>=0 && step<P.length){
+      $("stepinfo").textContent = "Position "+(step+1)+" of "+P.length;
+      $("next").disabled = val[step]===null;
+      $("next").innerHTML = step===P.length-1 ? "See my results" : "Next &rarr;";
+    }
+    if (step===P.length){
+      $("sumlist").innerHTML = P.map((p,i)=>'<div class="srow"><span>'+(i+1)+'. '+esc(p.name)+'</span><b>'+val[i]+' / '+N+'</b></div>').join("");
+      $("total").textContent = "Total: "+tot()+" / "+(N*P.length)+" ("+Math.round(tot()/(N*P.length)*100)+"%)";
+    }
+    window.scrollTo(0,0);
+  }
   function upd(){
-    const done = val.every(v=>v!==null);
-    const t = document.getElementById("total");
-    t.textContent = "Total: " + tot() + " / " + (N*P.length) + (done ? " ("+Math.round(tot()/(N*P.length)*100)+"%)" : "");
-    document.getElementById("send").disabled = !(done && nm.value.trim().length>=2);
+    $("start").disabled = !(nm.value.trim().length>=2 && dt.value);
+    if (step>=0 && step<P.length) $("next").disabled = val[step]===null;
   }
   nm.addEventListener("input", ()=>{ try{localStorage.setItem("nbName",nm.value)}catch(e){}; upd(); });
+  dt.addEventListener("input", upd);
+  $("start").addEventListener("click", ()=>{ step=0; show(); });
+  $("next").addEventListener("click", ()=>{ step++; show(); });
+  $("back").addEventListener("click", ()=>{ step = step>0 ? step-1 : -1; show(); });
+  $("back2").addEventListener("click", ()=>{ step=P.length-1; show(); });
   function esc(s){ return String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
   document.getElementById("send").addEventListener("click", async ()=>{
     const btn = document.getElementById("send"), msg = document.getElementById("msg");
     btn.disabled = true; msg.className="msg"; msg.textContent = "Sending...";
     const name = nm.value.trim(), T = tot(), M = N*P.length, pct = Math.round(T/M*100);
-    const d = new Date(), date = d.toLocaleDateString("en-ZA")+" "+d.toLocaleTimeString("en-ZA",{hour:"2-digit",minute:"2-digit"});
+    const date = dt.value;
     const lines = P.map((p,i)=>p.name+": "+val[i]+" / "+N+" ("+Math.round(val[i]/N*100)+"%)").join("\n");
     const body = "Name: "+name+"\nDate: "+date+"\nTotal: "+T+" / "+M+" ("+pct+"%)\n\n"+lines;
     const subject = "Netball shooting – "+name+" – "+T+"/"+M;
@@ -151,7 +192,7 @@ const CONFIG = {
           name:name,date:date,total:T+" / "+M+" ("+pct+"%)",results:lines})});
       const j = await r.json();
       if(!j.success) throw new Error(j.message||"failed");
-      document.getElementById("form").classList.add("hide");
+      document.getElementById("form").classList.add("hide"); document.getElementById("sub").classList.add("hide");
       document.getElementById("thanks").classList.remove("hide");
       document.getElementById("thanksTxt").textContent = "Well done "+name.split(" ")[0]+"! You scored "+T+" out of "+M+" ("+pct+"%). Your results have been sent.";
     }catch(err){
