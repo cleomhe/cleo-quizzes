@@ -77,7 +77,7 @@
     <div id="positions"></div>
     <div id="nav" class="hide">
       <div class="stepinfo" id="stepinfo"></div>
-      <div class="navrow"><button class="main" id="next" disabled>Next &rarr;</button></div>
+      <div class="navrow"><button class="alt" id="back">&larr; Back</button><button class="main" id="next" disabled>Next &rarr;</button></div>
     </div>
     <div class="card hide" id="motpage" style="text-align:center">
       <div id="motpic"></div>
@@ -266,7 +266,9 @@ function iconFor(r){ const t = r>=0.8?TIERS.high:r>=0.5?TIERS.mid:TIERS.low; let
   nm.addEventListener("input", ()=>{ try{localStorage.setItem("nbName",nm.value)}catch(e){}; upd(); });
   dt.addEventListener("input", upd);
   $("start").addEventListener("click", ()=>{ step=0; show(); });
+  $("back").addEventListener("click", ()=>{ step = step>0 ? step-1 : -1; show(); });
   $("next").addEventListener("click", ()=>{
+    if (step===P.length-1){ step=P.length; show(); return; }
     const g = val[step], r = g/N;
     $("motpic").innerHTML = iconFor(r); $("motbig").textContent = motFor(g,N);
     $("motsc").textContent = "Position "+(step+1)+": "+g+" / "+N;
