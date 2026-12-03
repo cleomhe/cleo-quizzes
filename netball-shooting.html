@@ -103,7 +103,7 @@ const THEMES = {
   green:  {"--bg0":"#cfeedd","--bg":"#eef8f2","--title":"#0f4d2e","--accent":"#f2a900","--accent2":"#1b7f4b","--fl1":"#3fae6e","--fl2":"#1b7f4b","--circ":"#ffe08a","--line":"#cfe3d6"},
   navy:   {"--bg0":"#c9d4ec","--bg":"#e9eef8","--title":"#0b1f4d","--accent":"#e63946","--accent2":"#14327a","--fl1":"#3d5a9e","--fl2":"#14327a","--circ":"#9fb4e6","--line":"#d0d8ea"}
 };
-(function(){ const t = THEMES[new URLSearchParams(location.search).get("theme")]; if(t) for (const k in t) document.documentElement.style.setProperty(k,t[k]); })();
+(function(){ const t = THEMES[new URLSearchParams(location.search).get("theme")] || THEMES.navy; if(t) for (const k in t) document.documentElement.style.setProperty(k,t[k]); })();
 
 const MSG = {
   low:  ["Every shot counts - keep going!","Practice makes progress, you've got this!","Good effort! Next one will be better.","Shake it off and focus on the ring!"],
