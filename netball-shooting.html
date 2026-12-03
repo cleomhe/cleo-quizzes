@@ -124,7 +124,9 @@ const CONFIG = {
     {name: "Jump, catch and land (at 4)", how: "Same spot as position 4. Throw the ball up, jump to catch it, land correctly, then shoot", a: 124, d: 3.6},
     {name: "Run to the left corner", helper: true, how: "Start in front of the post. Run to the LEFT corner of the circle and touch the line, run back to the post – your helper throws the ball to you – then shoot", a: 176, d: 4.4},
     {name: "Run to the right corner", helper: true, how: "Start in front of the post. Run to the RIGHT corner of the circle and touch the line, run back to the post – your helper throws the ball to you – then shoot", a: 4, d: 4.4},
-    {name: "Run to the front of the circle", helper: true, how: "Start in front of the post. Run to the FRONT point of the circle and touch the line, run back to the post – your helper throws the ball to you – then shoot", a: 90, d: 4.4}
+    {name: "Run to the front of the circle", helper: true, how: "Start in front of the post. Run to the FRONT point of the circle and touch the line, run back to the post – your helper throws the ball to you – then shoot", a: 90, d: 4.4},
+    {name: "Fun shots: your spot 1", bonus: true, free: true, how: "Just for fun, not counted in your score. Pick your own spot about 3 steps or more from the post", a: 90, d: 4.4},
+    {name: "Fun shots: your spot 2", bonus: true, free: true, how: "Just for fun, not counted in your score. Pick a different spot about 3 steps or more from the post", a: 90, d: 4.4}
   ],
   web3formsKey: "2e1d3de6-f101-4465-bf9f-840e9de848c5" // public, not secret
 };
@@ -200,7 +202,7 @@ function iconFor(r){ const t = r>=0.8?TIERS.high:r>=0.5?TIERS.mid:TIERS.low; let
   const N = CONFIG.shots, P = CONFIG.positions;
   const val = P.map(()=>null);
   document.getElementById("sub").textContent =
-    P.length + " positions • " + N + " shots from each • tap how many went in" + (P.some(p=>p.helper) ? " • last " + P.filter(p=>p.helper).length + " need a helper" : "");
+    P.filter(p=>!p.bonus).length + " positions + 2 fun shots • " + N + " shots from each • tap how many went in" + (P.some(p=>p.helper) ? " • 3 need a helper" : "");
   const nm = document.getElementById("nm");
   try { nm.value = localStorage.getItem("nbName") || ""; } catch(e){}
   const qn = (q.get("name")||"").trim();
@@ -214,11 +216,12 @@ function iconFor(r){ const t = r>=0.8?TIERS.high:r>=0.5?TIERS.mid:TIERS.low; let
     o += '<path d="M'+(cx-R)+' '+cy+' A'+R+' '+R+' 0 0 0 '+(cx+R)+' '+cy+'" style="fill:var(--circ)" fill-opacity=".55" stroke="#fff" stroke-width="2.5"/>';
     o += '<line x1="0" y1="'+cy+'" x2="300" y2="'+cy+'" stroke="#fff" stroke-width="3"/>';
     const [x,y]=pt(P[cur]);
-    o += '<line x1="'+cx+'" y1="'+(cy+4)+'" x2="'+x+'" y2="'+y+'" stroke="#fff" stroke-width="1.6" stroke-dasharray="4 3" opacity=".9"/>';
+    if(!P[cur].free) o += '<line x1="'+cx+'" y1="'+(cy+4)+'" x2="'+x+'" y2="'+y+'" stroke="#fff" stroke-width="1.6" stroke-dasharray="4 3" opacity=".9"/>';
     o += '<rect x="'+(cx-2.2)+'" y="2" width="4.4" height="'+(cy-2)+'" rx="2" fill="#e5e5e5" stroke="#777" stroke-width=".8"/>';
     o += '<ellipse cx="'+cx+'" cy="9" rx="9" ry="3.2" fill="none" stroke="#ff7a1a" stroke-width="2.8"/>';
     o += '<path d="M'+(cx-9)+' 9 L'+(cx-6)+' 20 M'+(cx-3)+' 11 L'+(cx-2)+' 21 M'+(cx+3)+' 11 L'+(cx+2)+' 21 M'+(cx+9)+' 9 L'+(cx+6)+' 20" stroke="#fff" stroke-width=".9" fill="none" opacity=".85"/>';
-    P.forEach((p,j)=>{ if(j===cur) return; const [gx,gy]=pt(p); o += '<circle cx="'+gx+'" cy="'+gy+'" r="8" fill="#fff" fill-opacity=".35" stroke="#fff" stroke-opacity=".7"/><text x="'+gx+'" y="'+(gy+4)+'" font-size="10" text-anchor="middle" fill="#fff" fill-opacity=".85">'+(j+1)+'</text>'; });
+    P.forEach((p,j)=>{ if(j===cur||p.free||P[cur].free) return; const [gx,gy]=pt(p); o += '<circle cx="'+gx+'" cy="'+gy+'" r="8" fill="#fff" fill-opacity=".35" stroke="#fff" stroke-opacity=".7"/><text x="'+gx+'" y="'+(gy+4)+'" font-size="10" text-anchor="middle" fill="#fff" fill-opacity=".85">'+(j+1)+'</text>'; });
+    if(P[cur].free){ o += '<text x="150" y="78" font-size="15" font-weight="bold" text-anchor="middle" fill="#fff">Pick your own spot</text><text x="150" y="98" font-size="11" text-anchor="middle" fill="#fff" fill-opacity=".85">about 3 steps or more from the post</text>'; return o + '</svg>'; }
     o += '<ellipse cx="'+x+'" cy="'+(y+13)+'" rx="12" ry="3.5" fill="#000" opacity=".2"/>';
     o += '<image href="netball-ball.png" x="'+(x-14)+'" y="'+(y-14)+'" width="28" height="28"/><circle cx="'+x+'" cy="'+y+'" r="14" fill="none" stroke="#fff" stroke-width="1.2"/>';
     return o + '</svg>';
@@ -244,7 +247,8 @@ function iconFor(r){ const t = r>=0.8?TIERS.high:r>=0.5?TIERS.mid:TIERS.low; let
     document.getElementById("r"+i).textContent = g+" / "+N+" ("+Math.round(g/N*100)+"%)";
     upd();
   });
-  function tot(){ return val.reduce((a,b)=>a+(b||0),0); }
+  function tot(){ return val.reduce((a,b,i)=>a+(P[i].bonus?0:(b||0)),0); }
+  function maxT(){ return N*P.filter(p=>!p.bonus).length; }
   const dt = document.getElementById("dt");
   (function(){ const d=new Date(); dt.value = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); })();
   let step = -1, inMot = false;
@@ -257,14 +261,15 @@ function iconFor(r){ const t = r>=0.8?TIERS.high:r>=0.5?TIERS.mid:TIERS.low; let
     $("summary").classList.toggle("hide", step!==P.length || inMot);
     $("sub").classList.toggle("hide", step!==-1);
     if (step>=0 && step<P.length){
-      $("stepinfo").textContent = "Position "+(step+1)+" of "+P.length;
+      $("stepinfo").textContent = (P[step].bonus ? "Fun shot " + (step+1-P.filter(p=>!p.bonus).length) + " of " + P.filter(p=>p.bonus).length : "Position "+(step+1)+" of "+P.filter(p=>!p.bonus).length);
       $("next").disabled = val[step]===null;
       $("next").innerHTML = step===P.length-1 ? "See my results" : "Next &rarr;";
     }
     if (step===P.length){
-      $("sumlist").innerHTML = P.map((p,i)=>'<div class="srow"><span>'+(i+1)+'. '+esc(p.name)+'</span><b>'+val[i]+' / '+N+'</b></div>').join("");
-      $("sumpic").innerHTML = iconFor(tot()/(N*P.length)); $("sumMot").textContent = finalMot(Math.round(tot()/(N*P.length)*100));
-      $("total").textContent = "Total: "+tot()+" / "+(N*P.length)+" ("+Math.round(tot()/(N*P.length)*100)+"%)";
+      $("sumlist").innerHTML = P.filter(p=>!p.bonus).map((p,i)=>'<div class="srow"><span>'+(i+1)+'. '+esc(p.name)+'</span><b>'+val[i]+' / '+N+'</b></div>').join("")
+        + (P.some(p=>p.bonus) ? '<div class="srow" style="margin-top:10px;border:0"><span><b>Just for fun (not counted)</b></span></div>' + P.map((p,i)=>p.bonus?'<div class="srow"><span>'+esc(p.name)+'</span><b>'+val[i]+' / '+N+'</b></div>':"").join("") : "");
+      $("sumpic").innerHTML = iconFor(tot()/maxT()); $("sumMot").textContent = finalMot(Math.round(tot()/maxT()*100));
+      $("total").textContent = "Total: "+tot()+" / "+maxT()+" ("+Math.round(tot()/maxT()*100)+"%)";
     }
     document.body.classList.toggle("run", step>=0);
     if (step===P.length && !inMot && typeof window.__doSend==="function") window.__doSend();
@@ -288,7 +293,7 @@ function iconFor(r){ const t = r>=0.8?TIERS.high:r>=0.5?TIERS.mid:TIERS.low; let
     if (step===P.length-1){ step=P.length; show(); return; }
     const g = val[step], r = g/N;
     $("motpic").innerHTML = iconFor(r); $("motbig").textContent = motFor(g,N);
-    $("motsc").textContent = "Position "+(step+1)+": "+g+" / "+N;
+    $("motsc").textContent = (P[step].bonus ? "Fun shot" : "Position "+(step+1))+": "+g+" / "+N;
     inMot = true; show();
   });
   $("cont").addEventListener("click", ()=>{ inMot = false; step++; show(); });
@@ -300,10 +305,11 @@ function iconFor(r){ const t = r>=0.8?TIERS.high:r>=0.5?TIERS.mid:TIERS.low; let
     sending = true;
     const btn = document.getElementById("send"), msg = document.getElementById("msg");
     btn.classList.add("hide"); msg.className="msg"; msg.textContent = "Sending your results...";
-    const name = nm.value.trim(), T = tot(), M = N*P.length, pct = Math.round(T/M*100);
+    const name = nm.value.trim(), T = tot(), M = maxT(), pct = Math.round(T/M*100);
     const date = dt.value;
     const NL = String.fromCharCode(10);
-    const lines = P.map((p,i)=>p.name+": "+val[i]+" / "+N+" ("+Math.round(val[i]/N*100)+"%)").join(NL);
+    const lines = P.filter(p=>!p.bonus).map((p,i)=>p.name+": "+val[i]+" / "+N+" ("+Math.round(val[i]/N*100)+"%)").join(NL)
+      + (P.some(p=>p.bonus) ? NL+NL+"Just for fun (not counted in total):"+NL+P.map((p,i)=>p.bonus?p.name+": "+val[i]+" / "+N:"").filter(Boolean).join(NL) : "");
     const body = "Name: "+name+NL+"Date: "+date+NL+"Total: "+T+" / "+M+" ("+pct+"%)"+NL+NL+lines;
     const subject = "Netball shooting – "+name+" – "+T+"/"+M;
     try{
