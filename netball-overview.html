@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Netball Results</title>
+<style>
+  :root{--navy:#14306b;--navy2:#1f4aa8;--bg:#e8ecf7;--card:#fff;--line:#d3daee;--ok:#1f9d55;--mid:#d98e04;--low:#c0392b;--txt:#1b2540}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:linear-gradient(#cdd6ee,var(--bg) 220px);color:var(--txt);min-height:100vh}
+  .wrap{max-width:760px;margin:0 auto;padding:16px}
+  h1{color:var(--navy);margin:8px 0 2px;font-size:26px}
+  .sub{color:#556;margin-bottom:14px}
+  .card{background:var(--card);border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 4px 14px rgba(20,48,107,.12)}
+  .card h2{margin:0 0 4px;color:var(--navy);font-size:21px}
+  .meta{color:#667;font-size:14px;margin-bottom:10px}
+  table{width:100%;border-collapse:collapse;font-size:14.5px}
+  th,td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+  th{color:var(--navy);font-size:12.5px;text-transform:uppercase;letter-spacing:.03em}
+  td.n,th.n{text-align:right;white-space:nowrap}
+  .bar{height:9px;border-radius:5px;background:#e6eaf6;overflow:hidden;min-width:60px}
+  .bar i{display:block;height:100%}
+  .pill{display:inline-block;padding:2px 9px;border-radius:99px;color:#fff;font-weight:bold;font-size:13px}
+  details{margin-top:10px}summary{cursor:pointer;color:var(--navy2);font-weight:bold}
+  .fun{color:#667;font-size:13px;margin-top:8px}
+  #err{color:var(--low);font-weight:bold}
+  button{font:inherit;padding:8px 14px;border-radius:10px;border:2px solid var(--navy2);background:#fff;color:var(--navy2);font-weight:bold;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="title">Netball results</h1>
+  <div class="sub" id="sub">Loading…</div>
+  <div id="err"></div>
+  <div id="list"></div>
+  <button id="refresh" style="display:none">Refresh</button>
+</div>
+<script>
+const API = "https://script.google.com/macros/s/AKfycbwyUHiDV48NtXZagsuHFMpcqI1RqaQIyYMtXaJO7ur--32_XB1guR7zN5L8tJve7F7u/exec";
+const BASE = ["Left of the post","In front of the post","Right of the post","Between 1 and 2","Two steps, in front","Between 2 and 3","Jump, catch and land (at 4)"];
+const HELP = ["Run to the left corner","Run to the right corner","Run to the front of the circle"];
+const FUN = ["Fun shot 1","Fun shot 2"];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const key = new URLSearchParams(location.search).get("key") || "";
+function labels(sc, max){            // work out which positions a score list covers
+  const scored = max/10;              // 7 or 10 counted positions
+  const out = BASE.slice();
+  if (scored === 10) out.push(...HELP);
+  return out.concat(FUN).slice(0, sc.length).map((n,i)=>({n, fun: i>=scored}));
+}
+function pct(a,b){ return b ? Math.round(a/b*100) : 0; }
+function col(p){ return p>=70 ? "var(--ok)" : p>=40 ? "var(--mid)" : "var(--low)"; }
+function fdate(d){ const x=new Date(d); return isNaN(x) ? String(d) : x.toLocaleDateString("en-ZA",{day:"numeric",month:"short",year:"numeric"}); }
+async function load(){
+  $("err").textContent = ""; $("sub").textContent = "Loading…";
+  try{
+    const r = await fetch(API + "?key=" + encodeURIComponent(key) + "&t=" + Date.now());
+    const j = await r.json();
+    if (j.error) throw new Error("This link does not have access.");
+    render(j);
+  }catch(e){ $("sub").textContent = ""; $("err").textContent = e.message || "Could not load the results."; }
+}
+function render(j){
+  $("title").textContent = "Netball results – " + j.label;
+  const by = {};
+  j.rows.forEach(r=>{ (by[r.name] = by[r.name] || []).push(r); });
+  const names = Object.keys(by).sort();
+  $("sub").textContent = names.length ? names.length + " player" + (names.length>1?"s":"") + " • " + j.rows.length + " session" + (j.rows.length>1?"s":"") : "No results yet.";
+  $("list").innerHTML = names.map(n=>{
+    const ss = by[n].slice().sort((a,b)=>new Date(b.date)-new Date(a.date) || new Date(b.time)-new Date(a.time));
+    const last = ss[0], lp = pct(last.total,last.max), best = Math.max(...ss.map(s=>pct(s.total,s.max)));
+    const lab = labels(last.scores, last.max);
+    const rows = lab.map((l,i)=>{
+      const all = ss.map(s=>s.scores[i]).filter(v=>v!=null && !isNaN(v));
+      const lastV = last.scores[i], bestV = Math.max(...all), avg = all.reduce((a,b)=>a+b,0)/all.length;
+      return '<tr><td>'+esc(l.n)+(l.fun?' <span class="fun">(fun)</span>':'')+'</td><td class="n"><b>'+lastV+'</b>/10</td><td class="n">'+bestV+'</td><td class="n">'+avg.toFixed(1)+'</td></tr>';
+    }).join("");
+    const hist = ss.map(s=>{ const p=pct(s.total,s.max); return '<tr><td>'+fdate(s.date)+'</td><td class="n">'+s.total+' / '+s.max+'</td><td style="width:34%"><div class="bar"><i style="width:'+p+'%;background:'+col(p)+'"></i></div></td><td class="n"><span class="pill" style="background:'+col(p)+'">'+p+'%</span></td></tr>'; }).join("");
+    return '<div class="card"><h2>'+esc(n)+'</h2><div class="meta">Latest: '+fdate(last.date)+' • <span class="pill" style="background:'+col(lp)+'">'+lp+'%</span> ('+last.total+' / '+last.max+') • best '+best+'% • '+ss.length+' session'+(ss.length>1?'s':'')+'</div>'
+      + '<table><tr><th>Position</th><th class="n">Latest</th><th class="n">Best</th><th class="n">Avg</th></tr>'+rows+'</table>'
+      + '<div class="fun">Fun shots are not counted in the total.</div>'
+      + (ss.length>1 ? '<details><summary>All sessions</summary><table>'+hist+'</table></details>' : '')
+      + '</div>';
+  }).join("");
+  $("refresh").style.display = "";
+}
+$("refresh").addEventListener("click", load);
+load();
+</script>
+</body>
+</html>

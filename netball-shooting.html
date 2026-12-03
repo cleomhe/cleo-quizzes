@@ -299,7 +299,16 @@ function iconFor(r){ const t = r>=0.8?TIERS.high:r>=0.5?TIERS.mid:TIERS.low; let
   $("cont").addEventListener("click", ()=>{ inMot = false; step++; show(); });
   function esc(s){ return String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
-  let sent = false, sending = false;
+  let sent = false, sending = false, posted = false;
+  const SHEET_URL = "https://script.google.com/macros/s/AKfycbwyUHiDV48NtXZagsuHFMpcqI1RqaQIyYMtXaJO7ur--32_XB1guR7zN5L8tJve7F7u/exec";
+  const SHEET_KEY = "CH48IVkIXa_R";
+  function postToSheet(name, date, T, M){
+    if (posted) return; posted = true;
+    try{
+      fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},
+        body:JSON.stringify({key:SHEET_KEY,name:name,date:date,total:T,max:M,scores:val.map(v=>v==null?0:v)})}).catch(function(){});
+    }catch(e){}
+  }
   async function doSend(){
     if (sent || sending) return;
     sending = true;
@@ -312,6 +321,7 @@ function iconFor(r){ const t = r>=0.8?TIERS.high:r>=0.5?TIERS.mid:TIERS.low; let
       + (P.some(p=>p.bonus) ? NL+NL+"Just for fun (not counted in total):"+NL+P.map((p,i)=>p.bonus?p.name+": "+val[i]+" / "+N:"").filter(Boolean).join(NL) : "");
     const body = "Name: "+name+NL+"Date: "+date+NL+"Total: "+T+" / "+M+" ("+pct+"%)"+NL+NL+lines;
     const subject = "Netball shooting – "+name+" – "+T+"/"+M;
+    postToSheet(name, date, T, M);
     try{
       const r = await fetch("https://api.web3forms.com/submit",{method:"POST",
         headers:{"Content-Type":"application/json",Accept:"application/json"},
