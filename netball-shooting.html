@@ -335,6 +335,7 @@ function iconFor(r){ const t = r>=0.8?TIERS.high:r>=0.5?TIERS.mid:TIERS.low; let
     if (sent || sending) return;
     sending = true;
     const btn = document.getElementById("send"), msg = document.getElementById("msg");
+    if (q.get("free")==="1"){ btn.classList.add("hide"); msg.className="msg ok"; msg.textContent="✓ Demo only: nothing was sent."; sending=false; return; }
     btn.classList.add("hide"); msg.className="msg"; msg.textContent = "Sending your results...";
     const name = nm.value.trim(), T = tot(), M = maxT(), pct = Math.round(T/M*100);
     const date = dt.value;
