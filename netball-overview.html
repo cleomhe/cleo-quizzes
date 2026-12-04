@@ -49,6 +49,7 @@
   <h1 id="title">Netball results</h1>
   <div class="sub" id="sub">Loading…</div>
   <div id="err"></div>
+  <div id="agebar" style="display:none;gap:8px;flex-wrap:wrap;margin:4px 0 8px"></div>
   <div id="list"></div>
   <button id="refresh" style="display:none">Refresh</button>
 </div>
@@ -95,7 +96,22 @@ function summarise(rows){
   });
   return list;                 // oldest first
 }
+const AGES = [["all","Almal",null],["u11","Onder 11",["Megan","Milahne"]],["u12","Onder 12",["Nienke","Lienke"]],["u13","Onder 13",["Cherike","Milé","Milan","Milan Huis"]],["other","Ander",false]];
+let AGE = "all", LAST = null;
+function inAge(name){
+  const a = AGES.find(x=>x[0]===AGE); if(!a || a[0]==="all") return true;
+  if(a[2]===false){ const known=[].concat(...AGES.filter(x=>Array.isArray(x[2])).map(x=>x[2])); return known.indexOf(name)<0; }
+  return a[2].indexOf(name)>=0;
+}
+function ageBar(){
+  const b=$("agebar"); if(key!=="Nl_ULESh5ex_"){return}
+  b.style.display="flex";
+  b.innerHTML=AGES.map(a=>'<button type="button" data-a="'+a[0]+'" style="padding:7px 14px;border-radius:99px;font-size:14px;'+(a[0]===AGE?'background:var(--navy2);color:#fff':'')+'">'+a[1]+'</button>').join("");
+  b.querySelectorAll("button").forEach(x=>x.onclick=()=>{AGE=x.dataset.a;render(LAST)});
+}
 function render(j){
+  LAST = j; ageBar();
+  j = Object.assign({}, j, {rows: j.rows.filter(r=>inAge(r.name))});
   $("title").textContent = "Netball results – " + j.label;
   const by = {};
   j.rows.forEach(r=>{ (by[r.name] = by[r.name] || []).push(r); });
