@@ -11,7 +11,7 @@
 .lvl{display:inline-block;padding:2px 10px;border-radius:99px;color:#fff;font-weight:bold;font-size:12.5px;margin:4px 0 8px}.easy{background:var(--ok)}.med{background:var(--mid)}.hard{background:var(--low)}
 .age{font-size:12.5px;color:#556;margin-left:6px}
 p{margin:6px 0;line-height:1.45}ol{margin:6px 0 6px 20px;padding:0;line-height:1.5}.tip{font-size:14px;color:#445;background:#f3f6fd;border-radius:10px;padding:8px 11px;margin:8px 0}.why{font-size:14px;color:#556}
-.demo{display:flex;justify-content:center;background:#f3f6fd;border-radius:14px;margin:8px 0;padding:6px}.demo svg{width:100%;max-width:320px;height:190px;overflow:visible}
+.demo{display:flex;justify-content:center;background:#f3f6fd;border-radius:14px;margin:8px 0;padding:6px}.demo svg{width:100%;max-width:320px;height:200px;overflow:visible}
 .tm{display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}.tm button{border:0;background:var(--navy2);color:#fff;font-weight:bold;font-size:16px;border-radius:99px;padding:10px 20px;cursor:pointer}
 .tm .vang{background:#fff;color:var(--navy);box-shadow:0 2px 8px rgba(20,48,107,.2)}.tm .t{font-size:30px;font-weight:bold;color:var(--navy);min-width:64px}.cnt{font-size:22px;font-weight:bold;color:var(--ok)}.dur{color:#667;font-size:13.5px}
 .step{display:none}.step.on{display:block;animation:fi .25s}@keyframes fi{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
@@ -73,7 +73,34 @@ p{margin:6px 0;line-height:1.45}ol{margin:6px 0 6px 20px;padding:0;line-height:1
 <div class="foot">As iets seer maak, hou op en sê vir jou afrigter of ouer.</div>
 </div><script>
 (function(){
+ function stepSvg(){
+  var D='4.5s', KT='0;0.15;0.3;0.7;0.9;1';
+  function an(attr,vals,kt,extra){return '<animate attributeName="'+attr+'" values="'+vals+'" keyTimes="'+(kt||KT)+'" dur="'+D+'" repeatCount="indefinite"'+(extra||'')+'/>'}
+  var P='style="stroke:#14306b;stroke-width:6;stroke-linecap:round;fill:none"';
+  var lab=function(t,kt,vals){return '<text x="110" y="184" text-anchor="middle" style="font-size:15px;font-weight:bold;fill:#c76a00;stroke:none" opacity="0">'+t+'<animate attributeName="opacity" values="'+vals+'" keyTimes="'+kt+'" dur="'+D+'" repeatCount="indefinite"/></text>'};
+  return '<svg viewBox="0 0 220 192" class="fig" aria-hidden="true">'
+   +'<rect x="30" y="6" width="160" height="70" rx="4" style="fill:#b8c1db;stroke:none"/>'
+   +'<circle cx="110" cy="42" r="12" style="fill:none;stroke:#fff;stroke-width:4"/><circle cx="110" cy="42" r="3" style="fill:#fff;stroke:none"/>'
+   +'<line x1="30" y1="160" x2="190" y2="160" style="stroke:#aab4d4;stroke-width:3"/>'
+   // legs
+   +'<line x1="110" y1="132" x2="120" y2="160" '+P+'>'+an('x1','110;110;100;100;110;110')+'</line>'
+   +'<line x1="110" y1="132" x2="100" y2="160" '+P+'>'+an('x1','110;110;100;100;110;110')+an('x2','100;100;76;76;100;100')+'</line>'
+   // upper body
+   +'<g><animateTransform attributeName="transform" type="translate" values="0 0;0 0;-10 0;-10 0;0 0;0 0" keyTimes="'+KT+'" dur="'+D+'" repeatCount="indefinite"/>'
+   +'<circle cx="110" cy="92" r="11" style="fill:#14306b;stroke:none"/><line x1="110" y1="104" x2="110" y2="132" '+P+'/>'
+   +'<line x1="110" y1="110" x2="95" y2="124" '+P+'/><line x1="110" y1="110" x2="125" y2="124" '+P+'/></g>'
+   // ball
+   +'<circle class="ball" cx="110" cy="124" r="8">'
+   +an('cx','110;110;100;100;100;100;110;110','0;0.15;0.3;0.55;0.65;0.75;0.9;1')
+   +an('cy','124;124;124;124;46;124;124;124','0;0.15;0.3;0.55;0.65;0.75;0.9;1')
+   +an('r','8;8;8;8;5;8;8;8','0;0.15;0.3;0.55;0.65;0.75;0.9;1')+'</circle>'
+   +lab('1. Tree met een voet','0;0.14;0.15;0.3;0.31;1','0;0;1;1;0;0')
+   +lab('2. Hou balans','0;0.3;0.31;0.55;0.56;1','0;0;1;1;0;0')
+   +lab('3. Gooi teen die muur','0;0.55;0.56;0.78;0.79;1','0;0;1;1;0;0')
+   +'</svg>';
+}
  function fig(m){
+  if(m==='step') return stepSvg();
   var armY={chest:72,over:34,one:66,tap:60,step:72,turn:74}[m], x=60, wallx=186, body='';
   var sx=0;
   if(m==='tap'){sx=76}
