@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="af"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Muurbal-oefeninge</title>
+<style>
+:root{--navy:#14306b;--navy2:#1f4aa8;--bg:#e8ecf7;--ok:#1f9d55;--mid:#d98e04;--low:#c0392b}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:linear-gradient(#cdd6ee,var(--bg) 220px);color:#1b2540;min-height:100vh}
+.wrap{max-width:760px;margin:0 auto;padding:16px}h1{color:var(--navy);margin:8px 0 2px;font-size:26px}.sub{color:#556;margin-bottom:12px}
+.card{background:#fff;border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 4px 14px rgba(20,48,107,.12)}
+.card h2{margin:0 0 2px;color:var(--navy);font-size:21px;display:flex;align-items:center;gap:10px}
+.num{flex:none;width:32px;height:32px;border-radius:50%;background:var(--navy);color:#fff;display:inline-flex;align-items:center;justify-content:center}
+.lvl{display:inline-block;padding:2px 10px;border-radius:99px;color:#fff;font-weight:bold;font-size:12.5px;margin:4px 0 8px}.easy{background:var(--ok)}.med{background:var(--mid)}.hard{background:var(--low)}
+.age{font-size:12.5px;color:#556;margin-left:6px}
+p{margin:6px 0;line-height:1.45}ol{margin:6px 0 6px 20px;padding:0;line-height:1.5}.tip{font-size:14px;color:#445;background:#f3f6fd;border-radius:10px;padding:8px 11px;margin:8px 0}.why{font-size:14px;color:#556}
+.demo{display:flex;justify-content:center;background:#f3f6fd;border-radius:14px;margin:8px 0;padding:6px}.demo svg{width:100%;max-width:320px;height:190px;overflow:visible}
+.tm{display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}.tm button{border:0;background:var(--navy2);color:#fff;font-weight:bold;font-size:16px;border-radius:99px;padding:10px 20px;cursor:pointer}
+.tm .vang{background:#fff;color:var(--navy);box-shadow:0 2px 8px rgba(20,48,107,.2)}.tm .t{font-size:30px;font-weight:bold;color:var(--navy);min-width:64px}.cnt{font-size:22px;font-weight:bold;color:var(--ok)}.dur{color:#667;font-size:13.5px}
+.step{display:none}.step.on{display:block;animation:fi .25s}@keyframes fi{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+.dots{display:flex;gap:6px;justify-content:center;margin:6px 0}.dots i{width:10px;height:10px;border-radius:50%;background:#c3cce6}.dots i.on{background:var(--navy);transform:scale(1.25)}.dots i.done{background:var(--ok)}
+.nav{display:flex;gap:10px;margin:14px 0}.nav button{flex:1;border:0;border-radius:99px;padding:14px;font-size:17px;font-weight:bold;cursor:pointer}#prev{background:#fff;color:var(--navy)}#next{background:var(--navy);color:#fff}.nav button:disabled{opacity:.35}
+.fig *{stroke:#14306b;stroke-width:6;stroke-linecap:round;fill:none}.fig circle.h{fill:#14306b;stroke:none}
+.ball{fill:#ff9d2e;stroke:#c76a00;stroke-width:2}
+.fl{transform-box:view-box;animation:fly 1.5s ease-in-out infinite}
+@keyframes fly{0%,100%{transform:translateX(0)}50%{transform:translateX(62px)}}
+@keyframes tap{0%{transform:translate(0,-34px)}20%{transform:translate(12px,-34px)}40%{transform:translate(0,-12px)}60%{transform:translate(12px,-12px)}80%{transform:translate(0,14px)}100%{transform:translate(0,-34px)}}
+.tp{animation:tap 1.8s ease-in-out infinite}
+@keyframes stp{0%,100%{transform:translateX(0)}50%{transform:translateX(-18px)}}.sm{animation:stp 1.5s ease-in-out infinite}
+@keyframes turn{0%,35%{transform:scaleX(-1)}45%,100%{transform:scaleX(1)}}.tn{transform-origin:60px 90px;transform-box:view-box;animation:turn 3s steps(1) infinite}
+@keyframes up{0%{transform:translate(0,0)}25%{transform:translate(-4px,-56px)}40%{transform:translate(0,0)}55%{transform:translateX(0)}80%{transform:translateX(62px)}100%{transform:translateX(0)}}.bt{animation:up 3s ease-in-out infinite}
+.foot{color:#667;font-size:13px;margin:18px 0}
+</style></head><body><div class="wrap">
+<h1>Muurbal-oefeninge</h1>
+<div class="sub">Voorbeeld vir die afrigters. Een bal en 'n gladde muur. Teken 'n kruisie op die muur as teiken.</div>
+<div class="card step"><h2>Voor jy begin</h2><ul style="line-height:1.5"><li><b>Plek:</b> staan op 'n gelyk, skoon oppervlak, voor 'n muur wat nie kan seerkry nie.</li><li><b>Afstand:</b> 2 m van die muur af, tensy die oefening iets anders sê.</li><li><b>Teiken:</b> teken 'n kryt-kruisie op skouerhoogte.</li><li><b>Tel:</b> druk "Vang +1" elke keer as jy die bal vang sonder om dit te laat val.</li></ul></div>
+  <div class="card step"><h2><span class="num">1</span> Borspas teen die muur</h2>
+    <span class="lvl easy">Maklik</span> <span class="age">U11 + U12</span>
+    <div class="demo" data-m="chest"></div>
+    <div class="tm"><button type="button" class="go">Begin</button><span class="t">0s</span><span class="dur">30 sek</span>
+      <button type="button" class="vang">Vang +1</button><span class="cnt">0</span></div>
+    <p>Gooi 'n borspas teen die kruisie op die muur en vang die bal met albei hande.</p><ol><li>Staan 2 m van die muur af, voete 'n bietjie oop.</li><li>Hou die bal by jou bors en gooi dit reguit teen die kruisie.</li><li>Vang die bal met albei hande en gooi dit dadelik weer.</li></ol><div class="tip">Wenk: Wys jou vingers na die muur wanneer jy gooi, en 'sag' met jou hande wanneer jy vang.</div><p class="why">Bou: akkuraatheid en 'sagte' hande.</p></div>
+  <div class="card step"><h2><span class="num">2</span> Oorhoofse pas</h2>
+    <span class="lvl easy">Maklik</span> <span class="age">U11 + U12</span>
+    <div class="demo" data-m="over"></div>
+    <div class="tm"><button type="button" class="go">Begin</button><span class="t">0s</span><span class="dur">30 sek</span>
+      <button type="button" class="vang">Vang +1</button><span class="cnt">0</span></div>
+    <p>Dieselfde, maar die bal begin bokant jou kop.</p><ol><li>Staan 2 m van die muur af.</li><li>Hou die bal met albei hande bokant jou kop.</li><li>Gooi dit hoog teen die muur en vang dit weer bokant jou kop.</li></ol><div class="tip">Wenk: Strek jou arms heeltemal en laat jou polse die bal stuur.</div><p class="why">Bou: arm- en skouerkrag, 'n hoë vangpunt.</p></div>
+  <div class="card step"><h2><span class="num">3</span> Eenhand-pas</h2>
+    <span class="lvl med">Medium</span> <span class="age">U11 + U12</span>
+    <div class="demo" data-m="one"></div>
+    <div class="tm"><button type="button" class="go">Begin</button><span class="t">0s</span><span class="dur">30 sek</span>
+      <button type="button" class="vang">Vang +1</button><span class="cnt">0</span></div>
+    <p>Gooi en vang met een hand, en ruil na 15 sekondes na die ander hand.</p><ol><li>Staan 2 m van die muur af, bal in jou regterhand.</li><li>Gooi die bal teen die muur en vang dit met dieselfde hand.</li><li>Na 15 sek: ruil na die linkerhand.</li></ol><div class="tip">Wenk: Moenie opgee as dit eers moeilik is nie. Begin dadelik met 'n kleiner afstand van 1,5 m as jy gedurig laat val.</div><p class="why">Bou: handkoördinasie en sterk vingers.</p></div>
+  <div class="card step"><h2><span class="num">4</span> Naby-klopies</h2>
+    <span class="lvl med">Medium</span> <span class="age">U11 + U12</span>
+    <div class="demo" data-m="tap"></div>
+    <div class="tm"><button type="button" class="go">Begin</button><span class="t">0s</span><span class="dur">30 sek</span>
+      <button type="button" class="vang">Vang +1</button><span class="cnt">0</span></div>
+    <p>Staan baie naby en klop die bal vinnig teen die muur, van bokant jou kop tot by jou middel.</p><ol><li>Staan 'n halwe meter van die muur af.</li><li>Klop die bal met een hand teen die muur en vang dit.</li><li>Beweeg die klopies stadig van bokant die kop tot by die middel.</li></ol><div class="tip">Wenk: Hou jou oë op die bal en jou elmboog naby jou lyf.</div><p class="why">Bou: vinnige reaksie en 'n sagte vang.</p></div>
+  <div class="card step"><h2><span class="num">5</span> Tree en gooi</h2>
+    <span class="lvl hard">Moeilik</span> <span class="age">Meer vir U12</span>
+    <div class="demo" data-m="step"></div>
+    <div class="tm"><button type="button" class="go">Begin</button><span class="t">0s</span><span class="dur">30 sek</span>
+      <button type="button" class="vang">Vang +1</button><span class="cnt">0</span></div>
+    <p>Tree sywaarts, spring, gooi teen die muur en vang die rebound.</p><ol><li>Staan 2 m van die muur af.</li><li>Tree links of regs, laat jou voete bymekaar kom en spring.</li><li>Gooi teen die muur en vang die bal voor jy land.</li></ol><div class="tip">Wenk: Doen dit stadig eers. Spoed kom later.</div><p class="why">Bou: voetwerk en balans soos in 'n wedstryd.</p></div>
+  <div class="card step"><h2><span class="num">6</span> Draai en pas</h2>
+    <span class="lvl hard">Moeilik</span> <span class="age">Meer vir U12</span>
+    <div class="demo" data-m="turn"></div>
+    <div class="tm"><button type="button" class="go">Begin</button><span class="t">0s</span><span class="dur">30 sek</span>
+      <button type="button" class="vang">Vang +1</button><span class="cnt">0</span></div>
+    <p>Gooi die bal vir jouself, draai vinnig na die muur en gooi die bal teen die teiken.</p><ol><li>Staan met jou rug na die muur.</li><li>Gooi die bal bokant jou kop en draai na die muur.</li><li>Gooi die bal vinnig teen die teiken en vang die rebound.</li></ol><div class="tip">Wenk: Kyk eers na die teiken voor jy gooi.</div><p class="why">Bou: vinnige draaie en akkuraatheid onder druk.</p></div>
+  <div class="card step"><h2>Voorgestelde plan</h2><p>Kies 2 tot 4 oefeninge en doen elkeen 30 sekondes met 15 sekondes rus. Doen die rondte 2 of 3 keer.</p><p class="why"><b>Onder 11:</b> oefening 1 tot 4. <b>Onder 12:</b> alles, met 5 en 6 as die moeilike een. Tel hoeveel vangs sonder laat val.</p></div>
+<div class="dots" id="dots"></div>
+<div class="nav"><button type="button" id="prev">&larr; Terug</button><button type="button" id="next">Volgende &rarr;</button></div>
+<div class="foot">As iets seer maak, hou op en sê vir jou afrigter of ouer.</div>
+</div><script>
+(function(){
+ function fig(m){
+  var armY={chest:92,over:36,one:74,tap:60,step:92,turn:74}[m], x=60, wallx=186, body='';
+  var sx=0;
+  if(m==='tap'){sx=76}
+  var X=x+sx;
+  var armsEnd=X+46;
+  var arms = m==='one'||m==='tap' ? '<line x1="'+X+'" y1="62" x2="'+armsEnd+'" y2="'+armY+'"/>' : '<line x1="'+X+'" y1="62" x2="'+armsEnd+'" y2="'+armY+'"/><line x1="'+X+'" y1="66" x2="'+(armsEnd-4)+'" y2="'+(armY+6)+'"/>';
+  var person='<circle class="h" cx="'+X+'" cy="36" r="14"/><line x1="'+X+'" y1="50" x2="'+X+'" y2="100"/>'+arms+'<line x1="'+X+'" y1="100" x2="'+(X-9)+'" y2="150"/><line x1="'+X+'" y1="100" x2="'+(X+9)+'" y2="150"/>';
+  if(m==='turn') person='<g class="tn">'+person+'</g>';
+  if(m==='step') person='<g class="sm">'+person+'</g>';
+  var bx=armsEnd+8, ballY=armY;
+  var ball;
+  if(m==='tap') ball='<g class="tp"><circle class="ball" cx="'+(armsEnd+6)+'" cy="'+armY+'" r="8"/></g>';
+  else if(m==='turn') ball='<g class="bt"><circle class="ball" cx="'+(armsEnd+6)+'" cy="'+armY+'" r="8"/></g>';
+  else ball='<g class="fl"><circle class="ball" cx="'+bx+'" cy="'+ballY+'" r="8"/></g>';
+  var wall='<rect x="'+wallx+'" y="10" width="14" height="146" fill="#b8c1db" stroke="none"/><text x="'+(wallx+7)+'" y="30" font-size="12" fill="#556" text-anchor="middle" stroke="none">X</text>';
+  return '<svg viewBox="0 0 220 180" class="fig" aria-hidden="true">'+wall+'<line x1="10" y1="154" x2="210" y2="154" stroke="#aab4d4" stroke-width="3"/>'+person+ball+'</svg>';
+ }
+ document.querySelectorAll('.demo').forEach(function(d){d.innerHTML=fig(d.dataset.m)});
+ document.querySelectorAll('.card.step').forEach(function(c){
+  var g=c.querySelector('.go'); if(!g) return;
+  var t=c.querySelector('.t'), v=c.querySelector('.vang'), n=c.querySelector('.cnt'), tm=null, el=0, k=0;
+  v.addEventListener('click',function(){k++;n.textContent=k});
+  g.addEventListener('click',function(){
+   if(tm){clearInterval(tm);tm=null;g.textContent='Begin';return}
+   el=0;k=0;n.textContent=0;g.textContent='Stop';t.textContent='0s';
+   tm=setInterval(function(){el++;t.textContent=el+'s';if(el>=30){clearInterval(tm);tm=null;g.textContent='Begin';t.textContent='Klaar! 30s';try{navigator.vibrate&&navigator.vibrate(300)}catch(e){}}},1000);
+  });
+ });
+ var steps=[].slice.call(document.querySelectorAll('.step')),cur=0,dots=document.getElementById('dots'),pv=document.getElementById('prev'),nx=document.getElementById('next');
+ steps.forEach(function(){dots.appendChild(document.createElement('i'))});
+ function go(n){cur=Math.max(0,Math.min(steps.length-1,n));steps.forEach(function(c,i){c.classList.toggle('on',i===cur)});
+  [].forEach.call(dots.children,function(d,i){d.className=i===cur?'on':(i<cur?'done':'')});
+  pv.disabled=cur===0;nx.style.display=cur===steps.length-1?'none':'';nx.textContent=cur===0?'Begin \u2192':'Volgende oefening \u2192';window.scrollTo(0,0)}
+ pv.onclick=function(){go(cur-1)};nx.onclick=function(){go(cur+1)};go(0);
+})();
+</script></body></html>
