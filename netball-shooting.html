@@ -70,7 +70,7 @@
 
   <div id="form">
     <div class="hello hide" id="hello"></div>
-    <div style="text-align:center;margin:4px 0 10px;font-size:14px"><a id="tlink" href="touspring.html" target="_blank" rel="noopener" style="color:#1f4aa8;font-weight:bold">Touspring-oefeninge &rarr;</a></div>
+    <div style="text-align:center;margin:4px 0 10px;font-size:14px"><a id="tlink" href="touspring.html" target="_blank" rel="noopener" style="display:none;color:#1f4aa8;font-weight:bold">Touspring-oefeninge &rarr;</a></div>
     <div class="card">
       <label class="f" for="nm">Your name</label>
       <input type="text" id="nm" autocomplete="name" placeholder="Name and surname">
@@ -213,7 +213,7 @@ function iconFor(r){ const t = r>=0.8?TIERS.high:r>=0.5?TIERS.mid:TIERS.low; let
   const nm = document.getElementById("nm");
   try { nm.value = localStorage.getItem("nbName") || ""; } catch(e){}
   const qn = (q.get("name")||"").trim();
-  if(qn){ const tl=document.getElementById("tlink"); if(tl) tl.href="touspring.html?name="+encodeURIComponent(qn); }
+  { const tl=document.getElementById("tlink"); if(tl && ["megan","milahne","milahné","milahéné"].indexOf(qn.toLowerCase())>=0){ tl.style.display=""; tl.href="touspring.html?name="+encodeURIComponent(qn); } }
   if (qn){ nm.value = qn; nm.readOnly = true; nm.style.opacity = ".75"; nm.style.cursor = "default"; const h=document.getElementById("hello"); h.textContent="Hi "+qn.split(" ")[0]+"! Ready to shoot?"; h.classList.remove("hide"); }
 
   let decided = false, asking = false;
