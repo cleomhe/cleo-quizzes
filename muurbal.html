@@ -82,6 +82,7 @@ p{margin:6px 0;line-height:1.45}ol{margin:6px 0 6px 20px;padding:0;line-height:1
  var q=new URLSearchParams(location.search), qn=(q.get('name')||'').trim(), span=(q.get('span')||'').trim().toLowerCase();
  var u11=span==='michelle'||['megan','milahne','milahné','milahéné'].indexOf(qn.toLowerCase())>=0;
  if(u11){document.querySelectorAll('.card.step').forEach(function(c){var nm=c.querySelector('.num');if(nm&&parseInt(nm.textContent,10)>4)c.remove()})}
+ if(q.get('free')==='1'){var sc=document.getElementById('sendcard');sc.classList.remove('step');sc.style.display='none'}
  var dd=new Date(); if(dd>=new Date(2026,11,28)){document.querySelectorAll('.dist').forEach(function(x){x.textContent='3 m'})}
  var rec=[null,null,null,null,null,null], NAMES=['Borspas','Oorhoofse pas','Eenhand-pas','Naby-klopies','Tree en gooi','Draai en vang'];
  var nmI=document.getElementById('nm'),dt=document.getElementById('dt');

@@ -173,6 +173,8 @@
     return '<svg viewBox="0 0 160 180" class="fig" aria-hidden="true"><g class="b"><circle cx="80" cy="36" r="14"/><line x1="80" y1="50" x2="80" y2="100"/>'+arms+legs+rope+'</g>'+'<line x1="20" y1="154" x2="140" y2="154" stroke="#aab4d4" stroke-width="3"/></svg>';
   }
   document.querySelectorAll('.demo').forEach(function(d){d.innerHTML=fig(d.dataset.m)});
+  var FREE=new URLSearchParams(location.search).get('free')==='1';
+  if(FREE){var sc=document.getElementById('sendcard');sc.classList.remove('step');sc.style.display='none'}
   var NAMES=['Basiese sprong','Draf-stap','Hoë knieë','Eenbeen-hop'], rec=[null,null,null,null];
   var q=new URLSearchParams(location.search), qn=(q.get('name')||'').trim(), nm=document.getElementById('nm'), dt=document.getElementById('dt');
   if(qn){nm.value=qn;nm.readOnly=true;nm.style.opacity='.75';}
@@ -193,7 +195,7 @@
   function go(n){cur=Math.max(0,Math.min(steps.length-1,n));steps.forEach(function(c,i){c.classList.toggle('on',i===cur)});
     [].forEach.call(dots.children,function(d,i){d.className=i===cur?'on':(i<cur?'done':'')});
     pv.disabled=cur===0;nx.style.display=cur===steps.length-1?'none':'';
-    nx.textContent=cur===0?'Begin →':(cur===steps.length-2?'Klaar → Stuur':'Volgende oefening →');window.scrollTo(0,0)}
+    nx.textContent=cur===0?'Begin →':(cur===steps.length-2&&!FREE?'Klaar → Stuur':'Volgende oefening →');window.scrollTo(0,0)}
   pv.onclick=function(){go(cur-1)};nx.onclick=function(){go(cur+1)};go(0);
   var send=document.getElementById('send'),msg=document.getElementById('msg');
   send.addEventListener('click',async function(){
