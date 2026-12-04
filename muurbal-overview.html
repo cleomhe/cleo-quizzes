@@ -15,9 +15,16 @@ fetch(URL_+"?type=muurbal&key="+encodeURIComponent(k)).then(function(r){return r
  if(d.error){document.getElementById("out").textContent="Geen toegang.";return}
  document.getElementById("h").textContent="Balle teen die muur – "+d.label;
  var rows=d.rows.slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date))||String(b.time).localeCompare(String(a.time))});
- if(!rows.length){document.getElementById("out").textContent="Nog geen tye nie.";return}
- var h="<table><tr><th>Datum</th><th>Naam</th><th>Borspas</th><th>Oorhoofse pas</th><th>Eenhand-pas</th><th>Naby-klopies</th><th>Tree en gooi</th><th>Draai en vang</th></tr>";
- rows.forEach(function(r){h+="<tr><td>"+String(r.date).slice(0,10)+"</td><td>"+r.name+"</td>"+r.c.map(function(t){return "<td>"+(t===""||t==null?"-":t+" vangs")+"</td>"}).join("")+"</tr>"});
- document.getElementById("out").innerHTML=h+"</table><p style='color:#667;font-size:13px'>Aantal vangs in 30 sekondes. Die jonger groep doen net oefening 1 tot 4.</p>";
+ if(!rows.length){document.getElementById("out").textContent="Nog geen oefeninge nie.";return}
+
+ var FIX={"Milahéné":"Milahne","Milahné":"Milahne"},U11=["megan","milahne"],g={},ord=[];
+ rows.forEach(function(r){var n=FIX[r.name]||r.name,dk=String(r.date).slice(0,10),id=dk+"|"+n;
+  if(!g[id]){g[id]={date:dk,name:n,done:[],u11:(r.span==="michelle")||U11.indexOf(n.toLowerCase())>=0};ord.push(id)}
+  (r.c).forEach(function(t,i){if(t!==""&&t!=null)g[id].done[i]=1})});
+ var h="<table><tr><th>Datum</th><th>Naam</th><th>Oefeninge gedoen</th><th></th></tr>";
+ ord.forEach(function(id){var x=g[id],tot=(x.u11?4:6),c=0,dots="";
+  for(var i=0;i<tot;i++){var on=x.done[i]?1:0;c+=on;dots+="<span style='display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:4px;background:"+(on?"#1f9d55":"#d3daee")+"'></span>"}
+  h+="<tr><td>"+x.date+"</td><td>"+x.name+"</td><td><b>"+c+" van "+tot+"</b></td><td>"+dots+"</td></tr>"});
+ document.getElementById("out").innerHTML=h+"</table><p style='color:#667;font-size:13px'>Groen kolletjie = daardie oefening is gedoen. Die jonger groep (onder 11) doen net oefening 1 tot 4.</p>";
 }).catch(function(){document.getElementById("out").textContent="Kon nie laai nie."});
 </script></body></html>

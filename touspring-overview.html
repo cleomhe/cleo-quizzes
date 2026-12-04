@@ -15,9 +15,16 @@ fetch(URL_+"?type=touspring&key="+encodeURIComponent(k)).then(function(r){return
  if(d.error){document.getElementById("out").textContent="Geen toegang.";return}
  document.getElementById("h").textContent="Touspring – "+d.label;
  var rows=d.rows.slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date))||String(b.time).localeCompare(String(a.time))});
- if(!rows.length){document.getElementById("out").textContent="Nog geen tye nie.";return}
- var h="<table><tr><th>Datum</th><th>Naam</th><th>Basiese sprong</th><th>Draf-stap</th><th>Hoë knieë</th><th>Eenbeen-hop</th></tr>";
- rows.forEach(function(r){h+="<tr><td>"+String(r.date).slice(0,10)+"</td><td>"+r.name+"</td>"+r.times.map(function(t){return "<td>"+(t===""||t==null?"-":(t>=30?"<span class='mx'>"+t+" s</span>":t+" s"))+"</td>"}).join("")+"</tr>"});
- document.getElementById("out").innerHTML=h+"</table><p style='color:#667;font-size:13px'>Groen = die volle 30 sekondes gehaal.</p>";
+ if(!rows.length){document.getElementById("out").textContent="Nog geen oefeninge nie.";return}
+
+ var FIX={"Milahéné":"Milahne","Milahné":"Milahne"},U11=["megan","milahne"],g={},ord=[];
+ rows.forEach(function(r){var n=FIX[r.name]||r.name,dk=String(r.date).slice(0,10),id=dk+"|"+n;
+  if(!g[id]){g[id]={date:dk,name:n,done:[],u11:(r.span==="michelle")||U11.indexOf(n.toLowerCase())>=0};ord.push(id)}
+  (r.times).forEach(function(t,i){if(t!==""&&t!=null)g[id].done[i]=1})});
+ var h="<table><tr><th>Datum</th><th>Naam</th><th>Oefeninge gedoen</th><th></th></tr>";
+ ord.forEach(function(id){var x=g[id],tot=4,c=0,dots="";
+  for(var i=0;i<tot;i++){var on=x.done[i]?1:0;c+=on;dots+="<span style='display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:4px;background:"+(on?"#1f9d55":"#d3daee")+"'></span>"}
+  h+="<tr><td>"+x.date+"</td><td>"+x.name+"</td><td><b>"+c+" van "+tot+"</b></td><td>"+dots+"</td></tr>"});
+ document.getElementById("out").innerHTML=h+"</table><p style='color:#667;font-size:13px'>Groen kolletjie = daardie oefening is gedoen.</p>";
 }).catch(function(){document.getElementById("out").textContent="Kon nie laai nie."});
 </script></body></html>
