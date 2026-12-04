@@ -147,7 +147,7 @@
 
   <div class="card step" id="sendcard">
     <h2>Stuur jou tye</h2>
-    <p class="why">Doen die oefeninge en druk op Stop wanneer jy klaar is. Die stopwatch hou by hoe lank jy gespring het (tot 30 sek). Druk dan Stuur.</p>
+    <p class="why">Doen die oefeninge en druk op Stop wanneer jy klaar is. Die stopwatch hou by hoe lank jy gespring het (tot 30 sek). Druk dan Stuur, dan sien jou afrigter jou tye.</p>
     <p><input id="nm" type="text" placeholder="Jou naam" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:16px"></p>
     <p><input id="dt" type="date" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:16px"></p>
     <div id="sum" class="tip">Nog geen tye nie.</div>
@@ -200,13 +200,11 @@
     if(!name){msg.textContent='Tik jou naam.';return}
     if(rec.every(function(r){return r==null})){msg.textContent="Doen eers 'n oefening.";return}
     send.disabled=true;msg.textContent='Stuur...';
-    var NL=String.fromCharCode(10);
-    var body='Touspring'+NL+'Naam: '+name+NL+'Datum: '+dt.value+NL+NL+NAMES.map(function(x,i){return x+': '+(rec[i]==null?'-':rec[i]+' sek')}).join(NL);
+    var span=(q.get('span')||'').trim();
     try{
-      var r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
-        body:JSON.stringify({access_key:'2e1d3de6-f101-4465-bf9f-840e9de848c5',subject:'Touspring - '+name,from_name:'Touspring',message:body})});
-      var j=await r.json();
-      if(j.success){msg.textContent='Gestuur! Goed gedoen!';}else{msg.textContent='Kon nie stuur nie, probeer weer.';send.disabled=false}
+      await fetch('https://script.google.com/macros/s/AKfycbwyUHiDV48NtXZagsuHFMpcqI1RqaQIyYMtXaJO7ur--32_XB1guR7zN5L8tJve7F7u/exec',{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body:JSON.stringify({key:'CH48IVkIXa_R',type:'touspring',name:name,date:dt.value,span:span,times:rec.map(function(r){return r==null?'':r})})});
+      msg.textContent='Gestuur! Goed gedoen!';
     }catch(e){msg.textContent='Kon nie stuur nie, probeer weer.';send.disabled=false}
   });
 })();

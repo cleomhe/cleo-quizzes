@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="af"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Touspring-oorsig</title>
+<style>
+body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:#e8ecf7;color:#1b2540}
+.wrap{max-width:820px;margin:0 auto;padding:16px}h1{color:#14306b;margin:8px 0}
+.card{background:#fff;border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 4px 14px rgba(20,48,107,.12);overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;border-bottom:1px solid #d3daee;text-align:left}th{color:#14306b;font-size:12.5px;text-transform:uppercase}
+.mx{color:#1f9d55;font-weight:bold}</style></head><body><div class="wrap">
+<h1 id="h">Touspring-oorsig</h1><div class="card"><div id="out">Laai...</div></div></div>
+<script>
+var URL_="https://script.google.com/macros/s/AKfycbwyUHiDV48NtXZagsuHFMpcqI1RqaQIyYMtXaJO7ur--32_XB1guR7zN5L8tJve7F7u/exec";
+var k=new URLSearchParams(location.search).get("key")||"";
+fetch(URL_+"?type=touspring&key="+encodeURIComponent(k)).then(function(r){return r.json()}).then(function(d){
+ if(d.error){document.getElementById("out").textContent="Geen toegang.";return}
+ document.getElementById("h").textContent="Touspring – "+d.label;
+ var rows=d.rows.slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date))||String(b.time).localeCompare(String(a.time))});
+ if(!rows.length){document.getElementById("out").textContent="Nog geen tye nie.";return}
+ var h="<table><tr><th>Datum</th><th>Naam</th><th>Basiese sprong</th><th>Draf-stap</th><th>Hoë knieë</th><th>Eenbeen-hop</th></tr>";
+ rows.forEach(function(r){h+="<tr><td>"+String(r.date).slice(0,10)+"</td><td>"+r.name+"</td>"+r.times.map(function(t){return "<td>"+(t===""||t==null?"-":(t>=30?"<span class='mx'>"+t+" s</span>":t+" s"))+"</td>"}).join("")+"</tr>"});
+ document.getElementById("out").innerHTML=h+"</table><p style='color:#667;font-size:13px'>Groen = die volle 30 sekondes gehaal.</p>";
+}).catch(function(){document.getElementById("out").textContent="Kon nie laai nie."});
+</script></body></html>

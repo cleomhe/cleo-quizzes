@@ -26,6 +26,8 @@ a.b:active{transform:scale(.97)}
 <a class="b" id="a2" href="touspring.html"><div class="ic i2"><svg viewBox="0 0 40 40" fill="none" stroke="#1f9d55" stroke-width="3" stroke-linecap="round"><path d="M8 8q-4 24 12 26q16-2 12-26"/><circle cx="8" cy="7" r="3" fill="#1f9d55"/><circle cx="32" cy="7" r="3" fill="#1f9d55"/></svg></div><div class="t">Touspring<small>4 oefeninge met 'n stopwatch</small></div><div class="go">&rsaquo;</div></a>
 </div><script>
 var n=(new URLSearchParams(location.search).get("name")||"").trim();
-if(n){document.getElementById("h").textContent="Hi "+n.split(" ")[0]+"!";var e="?name="+encodeURIComponent(n);
+var sp=(new URLSearchParams(location.search).get("span")||"").trim();var e="";if(n)e="?name="+encodeURIComponent(n);if(sp)e+=(e?"&":"?")+"span="+encodeURIComponent(sp);
+if(n){document.getElementById("h").textContent="Hi "+n.split(" ")[0]+"!";}
+if(e){
 document.getElementById("a1").href+=e;document.getElementById("a2").href+=e;}
 </script></body></html>
