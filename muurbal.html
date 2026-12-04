@@ -60,7 +60,7 @@ p{margin:6px 0;line-height:1.45}ol{margin:6px 0 6px 20px;padding:0;line-height:1
     <div class="demo" data-m="step"></div>
     <div class="tm"><button type="button" class="go">Begin</button><span class="t">0s</span><span class="dur">30 sek</span>
       <button type="button" class="vang">Vang +1</button><span class="cnt">0</span></div>
-    <p>Tree met net een voet links of regs, gooi die bal vinnig teen die muur en vang die rebound, sonder om jou balans te verloor.</p><ol><li>Staan 2 m van die muur af.</li><li>Tree met een voet links of regs. Die ander voet bly staan. Moenie spring nie.</li><li>Gooi die bal dadelik teen die muur, vang die rebound en kom terug na die middel.</li></ol><div class="tip">Wenk: Hou jou lyf regop en jou knieë effens gebuig. As jy wankel, tree kleiner en stadiger.</div><p class="why">Bou: voetwerk en balans, soos in 'n wedstryd.</p></div>
+    <p>Tree met een voet links of regs en staan dan op daardie been. Hou jou balans, gooi die bal teen die muur en vang die rebound.</p><ol><li>Staan 2 m van die muur af.</li><li>Tree met een voet links of regs en skuif jou gewig op daardie been.</li><li>Lig die ander voet effens op en staan 'n oomblik stil op een been. Gooi dan die bal teen die muur en vang die rebound.</li></ol><div class="tip">Wenk: Hou jou lyf regop en jou oë op die muur. As jy wankel, tree kleiner en sit die ander voet gouer neer.</div><p class="why">Bou: voetwerk en balans, soos in 'n wedstryd.</p></div>
   <div class="card step"><h2><span class="num">6</span> Draai en vang</h2>
     <span class="lvl hard">Moeilik</span> <span class="age">Meer vir U12</span>
     <div class="demo" data-m="turn"></div>
@@ -74,29 +74,26 @@ p{margin:6px 0;line-height:1.45}ol{margin:6px 0 6px 20px;padding:0;line-height:1
 </div><script>
 (function(){
  function stepSvg(){
-  var D='4.5s', KT='0;0.15;0.3;0.7;0.9;1';
-  function an(attr,vals,kt,extra){return '<animate attributeName="'+attr+'" values="'+vals+'" keyTimes="'+(kt||KT)+'" dur="'+D+'" repeatCount="indefinite"'+(extra||'')+'/>'}
+  var D='5s', K='0;0.15;0.3;0.45;0.75;0.9;1', B='0;0.15;0.3;0.45;0.6;0.7;0.78;0.9;1';
+  function an(attr,vals,kt){return '<animate attributeName="'+attr+'" values="'+vals+'" keyTimes="'+kt+'" dur="'+D+'" repeatCount="indefinite"/>'}
   var P='style="stroke:#14306b;stroke-width:6;stroke-linecap:round;fill:none"';
-  var lab=function(t,kt,vals){return '<text x="110" y="184" text-anchor="middle" style="font-size:15px;font-weight:bold;fill:#c76a00;stroke:none" opacity="0">'+t+'<animate attributeName="opacity" values="'+vals+'" keyTimes="'+kt+'" dur="'+D+'" repeatCount="indefinite"/></text>'};
+  var lab=function(t,kt,vals){return '<text x="110" y="184" text-anchor="middle" style="font-size:14px;font-weight:bold;fill:#c76a00;stroke:none" opacity="0">'+t+'<animate attributeName="opacity" values="'+vals+'" keyTimes="'+kt+'" dur="'+D+'" repeatCount="indefinite"/></text>'};
   return '<svg viewBox="0 0 220 192" class="fig" aria-hidden="true">'
    +'<rect x="30" y="6" width="160" height="70" rx="4" style="fill:#b8c1db;stroke:none"/>'
    +'<circle cx="110" cy="42" r="12" style="fill:none;stroke:#fff;stroke-width:4"/><circle cx="110" cy="42" r="3" style="fill:#fff;stroke:none"/>'
    +'<line x1="30" y1="160" x2="190" y2="160" style="stroke:#aab4d4;stroke-width:3"/>'
-   // legs
-   +'<line x1="110" y1="132" x2="120" y2="160" '+P+'>'+an('x1','110;110;100;100;110;110')+'</line>'
-   +'<line x1="110" y1="132" x2="100" y2="160" '+P+'>'+an('x1','110;110;100;100;110;110')+an('x2','100;100;76;76;100;100')+'</line>'
-   // upper body
-   +'<g><animateTransform attributeName="transform" type="translate" values="0 0;0 0;-10 0;-10 0;0 0;0 0" keyTimes="'+KT+'" dur="'+D+'" repeatCount="indefinite"/>'
+   // right leg: lifts off the floor while she balances on the left leg
+   +'<line x1="110" y1="132" x2="120" y2="160" '+P+'>'+an('x1','110;110;106;88;88;110;110',K)+an('x2','120;120;120;102;102;120;120',K)+an('y2','160;160;160;146;146;160;160',K)+'</line>'
+   // left leg: the one that steps out and carries her weight
+   +'<line x1="110" y1="132" x2="100" y2="160" '+P+'>'+an('x1','110;110;106;88;88;110;110',K)+an('x2','100;100;76;76;76;100;100',K)+'</line>'
+   +'<g><animateTransform attributeName="transform" type="translate" values="0 0;0 0;-4 0;-22 0;-22 0;0 0;0 0" keyTimes="'+K+'" dur="'+D+'" repeatCount="indefinite"/>'
    +'<circle cx="110" cy="92" r="11" style="fill:#14306b;stroke:none"/><line x1="110" y1="104" x2="110" y2="132" '+P+'/>'
    +'<line x1="110" y1="110" x2="97" y2="126" '+P+'/><line x1="110" y1="110" x2="130" y2="122" '+P+'/></g>'
-   // ball
    +'<circle class="ball" cx="134" cy="120" r="8">'
-   +an('cx','134;134;124;124;112;124;134;134','0;0.15;0.3;0.55;0.65;0.75;0.9;1')
-   +an('cy','120;120;120;120;46;120;120;120','0;0.15;0.3;0.55;0.65;0.75;0.9;1')
-   +an('r','8;8;8;8;5;8;8;8','0;0.15;0.3;0.55;0.65;0.75;0.9;1')+'</circle>'
+   +an('cx','134;134;130;112;112;108;112;134;134',B)+an('cy','120;120;120;120;120;46;120;120;120',B)+an('r','8;8;8;8;8;5;8;8;8',B)+'</circle>'
    +lab('1. Tree met een voet','0;0.14;0.15;0.3;0.31;1','0;0;1;1;0;0')
-   +lab('2. Hou balans','0;0.3;0.31;0.55;0.56;1','0;0;1;1;0;0')
-   +lab('3. Gooi teen die muur','0;0.55;0.56;0.78;0.79;1','0;0;1;1;0;0')
+   +lab('2. Staan op een been, hou balans','0;0.3;0.31;0.6;0.61;1','0;0;1;1;0;0')
+   +lab('3. Gooi teen die muur','0;0.6;0.61;0.8;0.81;1','0;0;1;1;0;0')
    +'</svg>';
 }
  function turnSvg(){
