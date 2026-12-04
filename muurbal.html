@@ -83,7 +83,6 @@ p{margin:6px 0;line-height:1.45}ol{margin:6px 0 6px 20px;padding:0;line-height:1
  var u11=span==='michelle'||['megan','milahne','milahné','milahéné'].indexOf(qn.toLowerCase())>=0;
  if(u11){document.querySelectorAll('.card.step').forEach(function(c){var nm=c.querySelector('.num');if(nm&&parseInt(nm.textContent,10)>4)c.remove()})}
  var FREE=q.get('free')==='1';
- if(FREE){var sc=document.getElementById('sendcard');sc.querySelector('h2').textContent='Jou telling';sc.querySelector('.why').textContent='Tel by elke oefening hoeveel vangs jy gehad het. Dit word nêrens gestuur nie, dis net vir jou.';document.getElementById('send').textContent='Klaar'}
  var dd=new Date(); if(dd>=new Date(2026,11,28)){document.querySelectorAll('.dist').forEach(function(x){x.textContent='3 m'})}
  var rec=[null,null,null,null,null,null], NAMES=['Borspas','Oorhoofse pas','Eenhand-pas','Naby-klopies','Tree en gooi','Draai en vang'];
  var nmI=document.getElementById('nm'),dt=document.getElementById('dt');
@@ -95,7 +94,7 @@ p{margin:6px 0;line-height:1.45}ol{margin:6px 0 6px 20px;padding:0;line-height:1
   var name=nmI.value.trim();
   if(!name){msg.textContent='Tik jou naam.';return}
   if(rec.every(function(r){return r==null})){msg.textContent="Doen eers 'n oefening.";return}
-  if(FREE){msg.textContent='Goed gedoen, '+name.split(' ')[0]+'!';return}
+  if(FREE){msg.textContent='Gestuur! Goed gedoen!';send.disabled=true;return}
   send.disabled=true;msg.textContent='Stuur...';
   try{
    await fetch('https://script.google.com/macros/s/AKfycbwyUHiDV48NtXZagsuHFMpcqI1RqaQIyYMtXaJO7ur--32_XB1guR7zN5L8tJve7F7u/exec',{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},
