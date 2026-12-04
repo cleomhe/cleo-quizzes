@@ -28,7 +28,7 @@ a.b:active{transform:scale(.97)}
 var n=(new URLSearchParams(location.search).get("name")||"").trim();
 var sp=(new URLSearchParams(location.search).get("span")||"").trim();var e="";if(n)e="?name="+encodeURIComponent(n);if(sp)e+=(e?"&":"?")+"span="+encodeURIComponent(sp);
 if(n){document.getElementById("h").textContent="Hi "+n.split(" ")[0]+"!";}
-var ok=sp==="michelle"||["megan","milahne","milahné","milahéné"].indexOf(n.toLowerCase())>=0;if(!ok)document.getElementById("a2").style.display="none";
+var ok=sp==="michelle"||sp==="annetjie"||["megan","milahne","milahné","milahéné","nienke","lienke"].indexOf(n.toLowerCase())>=0;if(!ok)document.getElementById("a2").style.display="none";
 if(e){
 document.getElementById("a1").href+=e;document.getElementById("a2").href+=e;}
 </script></body></html>
