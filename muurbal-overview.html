@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="af"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Muurbal-oorsig</title>
+<style>
+body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:#e8ecf7;color:#1b2540}
+.wrap{max-width:820px;margin:0 auto;padding:16px}h1{color:#14306b;margin:8px 0}
+.card{background:#fff;border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 4px 14px rgba(20,48,107,.12);overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;border-bottom:1px solid #d3daee;text-align:left}th{color:#14306b;font-size:12.5px;text-transform:uppercase}
+.mx{color:#1f9d55;font-weight:bold}</style></head><body><div class="wrap">
+<div id="tabs" style="display:flex;gap:8px;margin:6px 0 10px"><a id="t1" style="padding:8px 16px;border-radius:99px;text-decoration:none;font-weight:bold;font-size:15px"></a><a id="t2" style="padding:8px 16px;border-radius:99px;text-decoration:none;font-weight:bold;font-size:15px"></a><a id="t3" style="padding:8px 16px;border-radius:99px;text-decoration:none;font-weight:bold;font-size:15px"></a></div><script>(function(){var k=new URLSearchParams(location.search).get("key")||"";var a=document.getElementById("t1"),b=document.getElementById("t2");if(k!=="TehPw0ti5skO"&&k!=="Nl_ULESh5ex_"&&k!=="3pG9aJ7LwCHm"){document.getElementById("tabs").style.display="none"}var c=document.getElementById("t3");a.textContent="Doele";b.textContent="Touspring";c.textContent="Muurbal";c.href="muurbal-overview.html?key="+encodeURIComponent(k);a.href="netball-overview.html?key="+encodeURIComponent(k);b.href="touspring-overview.html?key="+encodeURIComponent(k);a.style.cssText+=";background:#fff;color:#14306b";b.style.cssText+=";background:#fff;color:#14306b";c.style.cssText+=";background:#14306b;color:#fff"})();</script><h1 id="h">Muurbal-oorsig</h1><div class="card"><div id="out">Laai...</div></div></div>
+<script>
+var URL_="https://script.google.com/macros/s/AKfycbwyUHiDV48NtXZagsuHFMpcqI1RqaQIyYMtXaJO7ur--32_XB1guR7zN5L8tJve7F7u/exec";
+var k=new URLSearchParams(location.search).get("key")||"";
+fetch(URL_+"?type=muurbal&key="+encodeURIComponent(k)).then(function(r){return r.json()}).then(function(d){
+ if(d.error){document.getElementById("out").textContent="Geen toegang.";return}
+ document.getElementById("h").textContent="Muurbal – "+d.label;
+ var rows=d.rows.slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date))||String(b.time).localeCompare(String(a.time))});
+ if(!rows.length){document.getElementById("out").textContent="Nog geen tye nie.";return}
+ var h="<table><tr><th>Datum</th><th>Naam</th><th>Borspas</th><th>Oorhoofse pas</th><th>Eenhand-pas</th><th>Naby-klopies</th><th>Tree en gooi</th><th>Draai en vang</th></tr>";
+ rows.forEach(function(r){h+="<tr><td>"+String(r.date).slice(0,10)+"</td><td>"+r.name+"</td>"+r.c.map(function(t){return "<td>"+(t===""||t==null?"-":t+" vangs")+"</td>"}).join("")+"</tr>"});
+ document.getElementById("out").innerHTML=h+"</table><p style='color:#667;font-size:13px'>Aantal vangs in 30 sekondes. Die jonger groep doen net oefening 1 tot 4.</p>";
+}).catch(function(){document.getElementById("out").textContent="Kon nie laai nie."});
+</script></body></html>

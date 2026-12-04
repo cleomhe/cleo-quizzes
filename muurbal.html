@@ -29,7 +29,7 @@ p{margin:6px 0;line-height:1.45}ol{margin:6px 0 6px 20px;padding:0;line-height:1
 .foot{color:#667;font-size:13px;margin:18px 0}
 </style></head><body><div class="wrap">
 <h1>Muurbal-oefeninge</h1>
-<div class="sub">Voorbeeld vir die afrigters. Oefening 5 is van agter gewys en oefening 6 van bo af. Een bal en 'n gladde muur. Teken 'n kruisie op die muur as teiken (vir oefening 1 tot 5).</div>
+<div class="sub">Een bal en 'n gladde muur. Teken 'n kruisie op die muur as teiken (vir oefening 1 tot 5).</div>
 <div class="card step"><h2>Voor jy begin</h2><ul style="line-height:1.5"><li><b>Plek:</b> staan op 'n gelyk, skoon oppervlak, voor 'n muur wat nie kan seerkry nie.</li><li><b>Afstand:</b> 2 m van die muur af, tensy die oefening iets anders sê.</li><li><b>Teiken:</b> teken 'n kryt-kruisie op skouerhoogte.</li><li><b>Tel:</b> druk "Vang +1" elke keer as jy die bal vang sonder om dit te laat val.</li></ul></div>
   <div class="card step"><h2><span class="num">1</span> Borspas teen die muur</h2>
     <span class="lvl easy">Maklik</span> <span class="age">U11 + U12</span>
@@ -68,11 +68,37 @@ p{margin:6px 0;line-height:1.45}ol{margin:6px 0 6px 20px;padding:0;line-height:1
       <button type="button" class="vang">Vang +1</button><span class="cnt">0</span></div>
     <p>Staan met jou rug na die muur, gooi die bal agtertoe teen die muur, draai vinnig om en vang die rebound.</p><ol><li>Staan 2 m van die muur af met jou rug na die muur.</li><li>Gooi die bal agtertoe oor jou kop (of onderhands tussen jou bene deur) teen die muur.</li><li>Draai vinnig om en vang die bal voor dit op die grond val.</li></ol><div class="tip">Wenk: Gooi sag en nie te hard nie, sodat die bal reguit terugkom. Vang met albei hande.</div><p class="why">Bou: vinnige draaie, reaksie en 'n sterk vang.</p></div>
   <div class="card step"><h2>Voorgestelde plan</h2><p>Kies 2 tot 4 oefeninge en doen elkeen 30 sekondes met 15 sekondes rus. Doen die rondte 2 of 3 keer.</p><p class="why"><b>Onder 11:</b> oefening 1 tot 4. <b>Onder 12:</b> alles, met 5 en 6 as die moeilike een. Tel hoeveel vangs sonder laat val.</p></div>
+<div class="card step" id="sendcard"><h2>Stuur jou telling</h2>
+  <p class="why">Tel by elke oefening hoeveel vangs jy gehad het, dan stuur jy dit na jou afrigter.</p>
+  <p><input id="nm" type="text" placeholder="Jou naam" style="width:100%;padding:10px;border:1px solid #d3daee;border-radius:10px;font-size:16px"></p>
+  <p><input id="dt" type="date" style="width:100%;padding:10px;border:1px solid #d3daee;border-radius:10px;font-size:16px"></p>
+  <div id="sum" class="tip">Nog geen vangs getel nie.</div>
+  <div class="tm"><button type="button" id="send">Stuur</button><span id="msg" class="dur"></span></div></div>
 <div class="dots" id="dots"></div>
 <div class="nav"><button type="button" id="prev">&larr; Terug</button><button type="button" id="next">Volgende &rarr;</button></div>
 <div class="foot">As iets seer maak, hou op en sê vir jou afrigter of ouer.</div>
 </div><script>
 (function(){
+ var q=new URLSearchParams(location.search), qn=(q.get('name')||'').trim(), span=(q.get('span')||'').trim().toLowerCase();
+ var u11=span==='michelle'||['megan','milahne','milahné','milahéné'].indexOf(qn.toLowerCase())>=0;
+ if(u11){document.querySelectorAll('.card.step').forEach(function(c){var nm=c.querySelector('.num');if(nm&&parseInt(nm.textContent,10)>4)c.remove()})}
+ var rec=[null,null,null,null,null,null], NAMES=['Borspas','Oorhoofse pas','Eenhand-pas','Naby-klopies','Tree en gooi','Draai en vang'];
+ var nmI=document.getElementById('nm'),dt=document.getElementById('dt');
+ if(qn){nmI.value=qn;nmI.readOnly=true;nmI.style.opacity='.75'}
+ var d0=new Date();dt.value=d0.getFullYear()+'-'+String(d0.getMonth()+1).padStart(2,'0')+'-'+String(d0.getDate()).padStart(2,'0');
+ function sum(){var a=[];rec.forEach(function(r,i){if(r!=null)a.push(NAMES[i]+': '+r+' vangs')});document.getElementById('sum').textContent=a.length?a.join(' · '):'Nog geen vangs getel nie.'}
+ var send=document.getElementById('send'),msg=document.getElementById('msg');
+ send.addEventListener('click',async function(){
+  var name=nmI.value.trim();
+  if(!name){msg.textContent='Tik jou naam.';return}
+  if(rec.every(function(r){return r==null})){msg.textContent="Doen eers 'n oefening.";return}
+  send.disabled=true;msg.textContent='Stuur...';
+  try{
+   await fetch('https://script.google.com/macros/s/AKfycbwyUHiDV48NtXZagsuHFMpcqI1RqaQIyYMtXaJO7ur--32_XB1guR7zN5L8tJve7F7u/exec',{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify({key:'CH48IVkIXa_R',type:'muurbal',name:name,date:dt.value,span:span,catches:rec.map(function(r){return r==null?'':r})})});
+   msg.textContent='Gestuur! Goed gedoen!';
+  }catch(e){msg.textContent='Kon nie stuur nie, probeer weer.';send.disabled=false}
+ });
  function stepSvg(){
   var D='5s', K='0;0.15;0.3;0.45;0.75;0.9;1', B='0;0.15;0.3;0.45;0.6;0.7;0.78;0.9;1';
   function an(attr,vals,kt){return '<animate attributeName="'+attr+'" values="'+vals+'" keyTimes="'+kt+'" dur="'+D+'" repeatCount="indefinite"/>'}
@@ -136,11 +162,12 @@ p{margin:6px 0;line-height:1.45}ol{margin:6px 0 6px 20px;padding:0;line-height:1
  document.querySelectorAll('.demo').forEach(function(d){d.innerHTML=fig(d.dataset.m)});
  document.querySelectorAll('.card.step').forEach(function(c){
   var g=c.querySelector('.go'); if(!g) return;
+  var idx=parseInt(c.querySelector('.num').textContent,10)-1;
   var t=c.querySelector('.t'), v=c.querySelector('.vang'), n=c.querySelector('.cnt'), tm=null, el=0, k=0;
-  v.addEventListener('click',function(){k++;n.textContent=k});
+  v.addEventListener('click',function(){k++;n.textContent=k;rec[idx]=k;sum()});
   g.addEventListener('click',function(){
    if(tm){clearInterval(tm);tm=null;g.textContent='Begin';return}
-   el=0;k=0;n.textContent=0;g.textContent='Stop';t.textContent='0s';
+   el=0;k=0;n.textContent=0;rec[idx]=null;sum();g.textContent='Stop';t.textContent='0s';
    tm=setInterval(function(){el++;t.textContent=el+'s';if(el>=30){clearInterval(tm);tm=null;g.textContent='Begin';t.textContent='Klaar! 30s';try{navigator.vibrate&&navigator.vibrate(300)}catch(e){}}},1000);
   });
  });
