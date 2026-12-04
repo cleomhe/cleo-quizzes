@@ -33,17 +33,18 @@
   .tm .dur{color:#667;font-size:13.5px}
   .fig *{stroke:#14306b;stroke-width:6;stroke-linecap:round;fill:none}
   .fig circle{fill:#14306b;stroke:none}
+  .fig path.rp{stroke:#d98e04;stroke-width:4;stroke-linecap:round;fill:none}
   .lg{transform-box:fill-box;transform-origin:50% 0}
   @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
-  @keyframes lift{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-12px) scaleY(.6)}}
-  @keyframes liftHigh{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-26px) scaleY(.35)}}
+  @keyframes lift{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.7)}}
+  @keyframes liftHigh{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.4)}}
   @keyframes rope{0%{transform:scaleY(1)}50%{transform:scaleY(-1)}100%{transform:scaleY(1)}}
   .b{animation:bob .7s ease-in-out infinite}
   .l1{animation:lift .7s ease-in-out infinite}
   .l2{animation:lift .7s ease-in-out infinite;animation-delay:-.35s}
   .h1{animation:liftHigh .8s ease-in-out infinite}
   .h2{animation:liftHigh .8s ease-in-out infinite;animation-delay:-.4s}
-  .still{transform:translateY(-12px) scaleY(.35)}
+  .still{transform:scaleY(.4)}
   @media (prefers-reduced-motion:reduce){.b,.l1,.l2,.h1,.h2{animation:none}}
   .step{display:none}.step.on{display:block;animation:fi .25s}
   @keyframes fi{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
@@ -168,8 +169,8 @@
     if(m==='high') legs=leg(70,'h1')+leg(90,'h2');
     if(m==='single') legs=leg(70,'')+'<g class="lg still"><line x1="90" y1="100" x2="90" y2="150"/></g>';
     var arms='<line x1="80" y1="68" x2="40" y2="92"/><line x1="80" y1="68" x2="120" y2="92"/>';
-    var rope='<path d="M36 96 Q80 160 124 96" stroke="#d98e04" stroke-width="3" stroke-dasharray="2 5"/>';
-    return '<svg viewBox="0 0 160 180" class="fig" aria-hidden="true"><g class="b"><circle cx="80" cy="36" r="14"/><line x1="80" y1="50" x2="80" y2="100"/>'+arms+legs+'</g>'+'<line x1="20" y1="154" x2="140" y2="154" stroke="#aab4d4" stroke-width="3"/></svg>';
+    var rope='<path class="rp" d="M40 92 Q80 -80 120 92"><animate attributeName="d" dur="'+(m==='high'?'0.8s':'0.7s')+'" repeatCount="indefinite" keyTimes="0;0.25;0.5;0.75;1" values="M40 92 Q80 -80 120 92;M40 92 Q80 92 120 92;M40 92 Q80 232 120 92;M40 92 Q80 92 120 92;M40 92 Q80 -80 120 92"/></path>';
+    return '<svg viewBox="0 0 160 180" class="fig" aria-hidden="true"><g class="b"><circle cx="80" cy="36" r="14"/><line x1="80" y1="50" x2="80" y2="100"/>'+arms+legs+rope+'</g>'+'<line x1="20" y1="154" x2="140" y2="154" stroke="#aab4d4" stroke-width="3"/></svg>';
   }
   document.querySelectorAll('.demo').forEach(function(d){d.innerHTML=fig(d.dataset.m)});
   var NAMES=['Basiese sprong','Draf-stap','Hoë knieë','Eenbeen-hop'], rec=[null,null,null,null];
