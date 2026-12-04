@@ -29,7 +29,7 @@ p{margin:6px 0;line-height:1.45}ol{margin:6px 0 6px 20px;padding:0;line-height:1
 .foot{color:#667;font-size:13px;margin:18px 0}
 </style></head><body><div class="wrap">
 <h1>Muurbal-oefeninge</h1>
-<div class="sub">Voorbeeld vir die afrigters. Een bal en 'n gladde muur. Teken 'n kruisie op die muur as teiken (vir oefening 1 tot 5).</div>
+<div class="sub">Voorbeeld vir die afrigters. Oefening 5 is van agter gewys en oefening 6 van bo af. Een bal en 'n gladde muur. Teken 'n kruisie op die muur as teiken (vir oefening 1 tot 5).</div>
 <div class="card step"><h2>Voor jy begin</h2><ul style="line-height:1.5"><li><b>Plek:</b> staan op 'n gelyk, skoon oppervlak, voor 'n muur wat nie kan seerkry nie.</li><li><b>Afstand:</b> 2 m van die muur af, tensy die oefening iets anders sê.</li><li><b>Teiken:</b> teken 'n kryt-kruisie op skouerhoogte.</li><li><b>Tel:</b> druk "Vang +1" elke keer as jy die bal vang sonder om dit te laat val.</li></ul></div>
   <div class="card step"><h2><span class="num">1</span> Borspas teen die muur</h2>
     <span class="lvl easy">Maklik</span> <span class="age">U11 + U12</span>
@@ -88,18 +88,36 @@ p{margin:6px 0;line-height:1.45}ol{margin:6px 0 6px 20px;padding:0;line-height:1
    // upper body
    +'<g><animateTransform attributeName="transform" type="translate" values="0 0;0 0;-10 0;-10 0;0 0;0 0" keyTimes="'+KT+'" dur="'+D+'" repeatCount="indefinite"/>'
    +'<circle cx="110" cy="92" r="11" style="fill:#14306b;stroke:none"/><line x1="110" y1="104" x2="110" y2="132" '+P+'/>'
-   +'<line x1="110" y1="110" x2="95" y2="124" '+P+'/><line x1="110" y1="110" x2="125" y2="124" '+P+'/></g>'
+   +'<line x1="110" y1="110" x2="97" y2="126" '+P+'/><line x1="110" y1="110" x2="130" y2="122" '+P+'/></g>'
    // ball
-   +'<circle class="ball" cx="110" cy="124" r="8">'
-   +an('cx','110;110;100;100;100;100;110;110','0;0.15;0.3;0.55;0.65;0.75;0.9;1')
-   +an('cy','124;124;124;124;46;124;124;124','0;0.15;0.3;0.55;0.65;0.75;0.9;1')
+   +'<circle class="ball" cx="134" cy="120" r="8">'
+   +an('cx','134;134;124;124;112;124;134;134','0;0.15;0.3;0.55;0.65;0.75;0.9;1')
+   +an('cy','120;120;120;120;46;120;120;120','0;0.15;0.3;0.55;0.65;0.75;0.9;1')
    +an('r','8;8;8;8;5;8;8;8','0;0.15;0.3;0.55;0.65;0.75;0.9;1')+'</circle>'
    +lab('1. Tree met een voet','0;0.14;0.15;0.3;0.31;1','0;0;1;1;0;0')
    +lab('2. Hou balans','0;0.3;0.31;0.55;0.56;1','0;0;1;1;0;0')
    +lab('3. Gooi teen die muur','0;0.55;0.56;0.78;0.79;1','0;0;1;1;0;0')
    +'</svg>';
 }
+ function turnSvg(){
+  var D='5s', P='style="stroke:#14306b;stroke-width:6;stroke-linecap:round;fill:none"';
+  function an(attr,vals,kt){return '<animate attributeName="'+attr+'" values="'+vals+'" keyTimes="'+kt+'" dur="'+D+'" repeatCount="indefinite"/>'}
+  var lab=function(t,kt,vals){return '<text x="110" y="186" text-anchor="middle" style="font-size:15px;font-weight:bold;fill:#c76a00;stroke:none" opacity="0">'+t+'<animate attributeName="opacity" values="'+vals+'" keyTimes="'+kt+'" dur="'+D+'" repeatCount="indefinite"/></text>'};
+  return '<svg viewBox="0 0 220 192" class="fig" aria-hidden="true">'
+   +'<text x="110" y="10" text-anchor="middle" style="font-size:10px;fill:#556;stroke:none">muur</text>'
+   +'<rect x="30" y="14" width="160" height="12" rx="3" style="fill:#b8c1db;stroke:none"/>'
+   +'<g><animateTransform attributeName="transform" type="rotate" values="0 110 112;0 110 112;180 110 112;180 110 112;0 110 112" keyTimes="0;0.3;0.45;0.85;1" dur="'+D+'" repeatCount="indefinite"/>'
+   +'<line x1="86" y1="112" x2="134" y2="112" '+P+'/><circle cx="110" cy="112" r="11" style="fill:#14306b;stroke:none"/>'
+   +'<polygon points="104,122 116,122 110,131" style="fill:#14306b;stroke:none"/>'
+   +'<line x1="88" y1="112" x2="98" y2="136" '+P+'/><line x1="132" y1="112" x2="122" y2="136" '+P+'/></g>'
+   +'<circle class="ball" cx="110" cy="140" r="7">'+an('cy','140;140;40;92;92;140','0;0.15;0.25;0.45;0.85;1')+'</circle>'
+   +lab('1. Rug na die muur','0;0.0;0.01;0.15;0.16;1','0;0;1;1;0;0')
+   +lab('2. Gooi die bal agtertoe','0;0.15;0.16;0.3;0.31;1','0;0;1;1;0;0')
+   +lab('3. Draai om en vang','0;0.3;0.31;0.85;0.86;1','0;0;1;1;0;0')
+   +'</svg>';
+}
  function fig(m){
+  if(m==='turn') return turnSvg();
   if(m==='step') return stepSvg();
   var armY={chest:72,over:34,one:66,tap:60,step:72,turn:74}[m], x=60, wallx=186, body='';
   var sx=0;
