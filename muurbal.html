@@ -27,6 +27,7 @@ p{margin:6px 0;line-height:1.45}ol{margin:6px 0 6px 20px;padding:0;line-height:1
 @keyframes turn{0%,36%{transform:scaleX(-1)}40%,100%{transform:scaleX(1)}}.tn{transform-origin:60px 90px;transform-box:view-box;animation:turn 3.4s steps(1) infinite}
 @keyframes up{0%{transform:translate(0,0)}18%{transform:translate(28px,-56px)}34%{transform:translate(116px,-30px)}52%{transform:translate(70px,-10px)}68%,92%{transform:translate(46px,0)}100%{transform:translate(0,0)}}.bt{animation:up 3.4s ease-in-out infinite}
 .foot{color:#667;font-size:13px;margin:18px 0}
+.pn.anim{width:100%;max-width:320px}.pn.anim svg{width:100%;height:auto!important;display:block}
 </style></head><body><div class="wrap">
 <h1>Balle teen die muur</h1>
 <div class="sub">Een bal en 'n gladde muur. Teken 'n kruisie op die muur as teiken (vir oefening 1 tot 5).</div>
@@ -102,66 +103,85 @@ p{margin:6px 0;line-height:1.45}ol{margin:6px 0 6px 20px;padding:0;line-height:1
    msg.textContent='Gestuur! Goed gedoen!';
   }catch(e){msg.textContent='Kon nie stuur nie, probeer weer.';send.disabled=false}
  });
- function stepSvg(){
-  var D='5s', K='0;0.15;0.3;0.45;0.75;0.9;1', B='0;0.15;0.3;0.45;0.6;0.7;0.78;0.9;1';
-  function an(attr,vals,kt){return '<animate attributeName="'+attr+'" values="'+vals+'" keyTimes="'+kt+'" dur="'+D+'" repeatCount="indefinite"/>'}
-  var P='style="stroke:#14306b;stroke-width:6;stroke-linecap:round;fill:none"';
-  var lab=function(t,kt,vals){return '<text x="110" y="184" text-anchor="middle" style="font-size:14px;font-weight:bold;fill:#c76a00;stroke:none" opacity="0">'+t+'<animate attributeName="opacity" values="'+vals+'" keyTimes="'+kt+'" dur="'+D+'" repeatCount="indefinite"/></text>'};
-  return '<svg viewBox="0 0 220 192" class="fig" aria-hidden="true">'
-   +'<rect x="30" y="6" width="160" height="70" rx="4" style="fill:#b8c1db;stroke:none"/>'
-   +'<circle cx="110" cy="42" r="12" style="fill:none;stroke:#fff;stroke-width:4"/><circle cx="110" cy="42" r="3" style="fill:#fff;stroke:none"/>'
-   +'<line x1="30" y1="160" x2="190" y2="160" style="stroke:#aab4d4;stroke-width:3"/>'
-   // right leg: lifts off the floor while she balances on the left leg
-   +'<line x1="110" y1="132" x2="120" y2="160" '+P+'>'+an('x1','110;110;106;88;88;110;110',K)+an('x2','120;120;120;102;102;120;120',K)+an('y2','160;160;160;146;146;160;160',K)+'</line>'
-   // left leg: the one that steps out and carries her weight
-   +'<line x1="110" y1="132" x2="100" y2="160" '+P+'>'+an('x1','110;110;106;88;88;110;110',K)+an('x2','100;100;76;76;76;100;100',K)+'</line>'
-   +'<g><animateTransform attributeName="transform" type="translate" values="0 0;0 0;-4 0;-22 0;-22 0;0 0;0 0" keyTimes="'+K+'" dur="'+D+'" repeatCount="indefinite"/>'
-   +'<circle cx="110" cy="92" r="11" style="fill:#14306b;stroke:none"/><line x1="110" y1="104" x2="110" y2="132" '+P+'/>'
-   +'<line x1="110" y1="110" x2="97" y2="126" '+P+'/><line x1="110" y1="110" x2="130" y2="122" '+P+'/></g>'
-   +'<circle class="ball" cx="134" cy="120" r="8">'
-   +an('cx','134;134;130;112;112;108;112;134;134',B)+an('cy','120;120;120;120;120;46;120;120;120',B)+an('r','8;8;8;8;8;5;8;8;8',B)+'</circle>'
-   +lab('1. Tree met een voet','0;0.14;0.15;0.3;0.31;1','0;0;1;1;0;0')
-   +lab('2. Staan op een been, hou balans','0;0.3;0.31;0.6;0.61;1','0;0;1;1;0;0')
-   +lab('3. Gooi teen die muur','0;0.6;0.61;0.8;0.81;1','0;0;1;1;0;0')
-   +'</svg>';
-}
- function turnSvg(){
-  var D='5s', P='style="stroke:#14306b;stroke-width:6;stroke-linecap:round;fill:none"';
-  function an(attr,vals,kt){return '<animate attributeName="'+attr+'" values="'+vals+'" keyTimes="'+kt+'" dur="'+D+'" repeatCount="indefinite"/>'}
-  var lab=function(t,kt,vals){return '<text x="110" y="186" text-anchor="middle" style="font-size:15px;font-weight:bold;fill:#c76a00;stroke:none" opacity="0">'+t+'<animate attributeName="opacity" values="'+vals+'" keyTimes="'+kt+'" dur="'+D+'" repeatCount="indefinite"/></text>'};
-  return '<svg viewBox="0 0 220 192" class="fig" aria-hidden="true">'
-   +'<text x="110" y="10" text-anchor="middle" style="font-size:10px;fill:#556;stroke:none">muur</text>'
-   +'<rect x="30" y="14" width="160" height="12" rx="3" style="fill:#b8c1db;stroke:none"/>'
-   +'<g><animateTransform attributeName="transform" type="rotate" values="0 110 112;0 110 112;180 110 112;180 110 112;0 110 112" keyTimes="0;0.3;0.45;0.85;1" dur="'+D+'" repeatCount="indefinite"/>'
-   +'<line x1="86" y1="112" x2="134" y2="112" '+P+'/><circle cx="110" cy="112" r="11" style="fill:#14306b;stroke:none"/>'
-   +'<polygon points="104,122 116,122 110,131" style="fill:#14306b;stroke:none"/>'
-   +'<line x1="88" y1="112" x2="98" y2="136" '+P+'/><line x1="132" y1="112" x2="122" y2="136" '+P+'/></g>'
-   +'<circle class="ball" cx="110" cy="140" r="7">'+an('cy','140;140;40;92;92;140','0;0.15;0.25;0.45;0.85;1')+'</circle>'
-   +lab('1. Rug na die muur','0;0.0;0.01;0.15;0.16;1','0;0;1;1;0;0')
-   +lab('2. Gooi die bal agtertoe','0;0.15;0.16;0.3;0.31;1','0;0;1;1;0;0')
-   +lab('3. Draai om en vang','0;0.3;0.31;0.85;0.86;1','0;0;1;1;0;0')
-   +'</svg>';
-}
- function fig(m){
-  if(m==='turn') return turnSvg();
-  if(m==='step') return stepSvg();
-  var armY={chest:72,over:34,one:66,tap:60,step:72,turn:74}[m], x=60, wallx=186, body='';
-  var sx=0;
-  if(m==='tap'){sx=76}
-  var X=x+sx;
-  var armsEnd=X+46;
-  var arms = m==='one'||m==='tap' ? '<line x1="'+X+'" y1="62" x2="'+armsEnd+'" y2="'+armY+'"/>' : '<line x1="'+X+'" y1="62" x2="'+armsEnd+'" y2="'+armY+'"/><line x1="'+X+'" y1="66" x2="'+(armsEnd-4)+'" y2="'+(armY+6)+'"/>';
-  var person='<circle class="h" cx="'+X+'" cy="36" r="14"/><line x1="'+X+'" y1="50" x2="'+X+'" y2="100"/>'+arms+'<line x1="'+X+'" y1="100" x2="'+(X-9)+'" y2="150"/><line x1="'+X+'" y1="100" x2="'+(X+9)+'" y2="150"/>';
-  if(m==='turn') person='<g class="tn">'+person+'</g>';
-  if(m==='step') person='<g class="sm">'+person+'</g>';
-  var bx=armsEnd+8, ballY=armY;
-  var ball;
-  if(m==='tap') ball='<g class="tp"><circle class="ball" cx="'+(armsEnd+6)+'" cy="'+armY+'" r="8"/></g>';
-  else if(m==='turn') ball='<g class="bt"><circle class="ball" cx="'+X+'" cy="'+armY+'" r="8"/></g>';
-  else ball='<g class="fl"><circle class="ball" cx="'+bx+'" cy="'+ballY+'" r="8"/></g>';
-  var wall='<rect x="'+wallx+'" y="10" width="14" height="146" fill="#b8c1db" stroke="none"/><text x="'+(wallx+7)+'" y="30" font-size="12" fill="#556" text-anchor="middle" stroke="none">X</text>';
-  return '<svg viewBox="0 0 220 180" class="fig" aria-hidden="true">'+wall+'<line x1="10" y1="154" x2="210" y2="154" stroke="#aab4d4" stroke-width="3"/>'+person+ball+'</svg>';
- }
+
+var LOOK={chest:['#e8a87c','#3b2314','#e63946','#1d3557'],over:['#f1c9a5','#d9a441','#2a9d8f','#14306b'],one:['#c68642','#1a1a1a','#f4a261','#6a4c93'],tap:['#ffdbb4','#a0522d','#7b2cbf','#14306b'],step:['#e0ac69','#2b1b12','#e63946','#14306b'],turn:['#8d5524','#111','#ffb703','#023047']};
+function ik(s,t,l1,l2,bend){var dx=t[0]-s[0],dy=t[1]-s[1],D=Math.hypot(dx,dy)||1,d=Math.min(D,l1+l2-0.5),ux=dx/D,uy=dy/D;var e=[s[0]+ux*d,s[1]+uy*d];var a=(l1*l1-l2*l2+d*d)/(2*d),h=Math.sqrt(Math.max(l1*l1-a*a,0));return [s,[s[0]+ux*a+(-uy)*h*bend,s[1]+uy*a+ux*h*bend],e]}
+function dark(c){var n=parseInt(c.slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;return '#'+[r,g,b].map(function(v){return ('0'+Math.round(v*.82).toString(16)).slice(-2)}).join('')}
+var WALL='<rect x="184" y="8" width="12" height="159" rx="2" fill="#b8c1db"/><circle cx="184" cy="64" r="6" fill="#fff" stroke="#e63946" stroke-width="2"/>';
+function ball(x,y){return '<circle cx="'+x+'" cy="'+y+'" r="8" fill="#ff9d2e" stroke="#c76a00" stroke-width="2"/><path d="M'+(x-8)+' '+y+'h16M'+x+' '+(y-8)+'v16M'+(x-5.5)+' '+(y-5.5)+'l11 11M'+(x+5.5)+' '+(y-5.5)+'l-11 11" stroke="#c76a00" stroke-width="1" fill="none"/>'}
+function pl(p,w,c){return '<polyline points="'+p.map(function(q){return q[0].toFixed(1)+' '+q[1].toFixed(1)}).join(' ')+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>'}
+function shoe(f,c){return '<path d="M'+(f[0]-6)+' '+(f[1]-4)+' L'+(f[0]+4)+' '+(f[1]-4)+' L'+(f[0]+12)+' '+(f[1]+2)+' L'+(f[0]+12)+' '+(f[1]+5)+' L'+(f[0]-6)+' '+(f[1]+5)+'Z" fill="'+c+'" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>'}
+function tp(p0,p1,w0,w1,c){var dx=p1[0]-p0[0],dy=p1[1]-p0[1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;return '<polygon points="'+[(p0[0]+nx*w0/2).toFixed(1)+','+(p0[1]+ny*w0/2).toFixed(1),(p1[0]+nx*w1/2).toFixed(1)+','+(p1[1]+ny*w1/2).toFixed(1),(p1[0]-nx*w1/2).toFixed(1)+','+(p1[1]-ny*w1/2).toFixed(1),(p0[0]-nx*w0/2).toFixed(1)+','+(p0[1]-ny*w0/2).toFixed(1)].join(' ')+'" fill="'+c+'"/><circle cx="'+p1[0].toFixed(1)+'" cy="'+p1[1].toFixed(1)+'" r="'+(w1/2).toFixed(1)+'" fill="'+c+'"/>'}
+function leg(J,c){return tp(J[0],J[1],14,11,c)+tp(J[1],J[2],11,7.5,c)}
+function arm(J,c){return tp(J[0],J[1],8.5,6.5,c)+tp(J[1],J[2],6.5,5,c)+'<circle cx="'+J[2][0].toFixed(1)+'" cy="'+J[2][1].toFixed(1)+'" r="4.3" fill="'+c+'"/>'}
+function body(m,f){
+ var L=LOOK[m],sk=L[0],hr=L[1],sh=L[2],sr=L[3],sd=dark(sk);
+ var S=f.s||[100,68],H=f.hip||[100,106],g='';
+ var hn=f.hn,hf=f.hf||[hn[0]+2,hn[1]-2];
+ var an=ik(S,hn,22,22,f.eb==null?1:f.eb),af=ik(S,hf,22,22,f.eb==null?1:f.eb);
+ var ln=f.ln||[H,[H[0]+8,H[1]+29],[H[0]+4,165]],lf=f.lf||[H,[H[0],H[1]+29],[H[0]-6,165]];
+ g+=leg(lf,sd)+shoe(lf[2],sr)+leg(ln,sk)+shoe(ln[2],sr)+arm(af,sd);
+ g+='<path d="M'+(H[0]-11)+' '+(H[1]-8)+' L'+(H[0]+11)+' '+(H[1]-8)+' L'+(H[0]+15)+' '+(H[1]+13)+' Q'+H[0]+' '+(H[1]+17)+' '+(H[0]-15)+' '+(H[1]+13)+'Z" fill="'+sr+'"/>';
+ var nx=H[0]-S[0],ny=H[1]-S[1],ln2=Math.hypot(nx,ny),px=ny/ln2,py=-nx/ln2;
+ g+='<polygon points="'+(S[0]+px*8)+','+(S[1]+py*8-2)+' '+(S[0]-px*8)+','+(S[1]-py*8-2)+' '+(H[0]-px*9)+','+(H[1]-py*9-1)+' '+(H[0]+px*9)+','+(H[1]+py*9-1)+'" fill="'+sh+'" stroke="'+sh+'" stroke-width="5" stroke-linejoin="round"/>';
+ var hx=S[0]+(S[0]-H[0])*0.18+3,hy=S[1]-16;
+ g+='<path d="M'+(hx-6)+' '+(hy-4)+' Q'+(hx-26)+' '+(hy+2)+' '+(hx-17)+' '+(hy+26)+' Q'+(hx-14)+' '+(hy+8)+' '+(hx-4)+' '+(hy+4)+'Z" fill="'+hr+'"/>';
+ g+='<rect x="'+(hx-3.5)+'" y="'+(hy+8)+'" width="7" height="10" rx="3" fill="'+sk+'"/>';
+ g+=arm(an,sk);
+ g+='<ellipse cx="'+hx+'" cy="'+hy+'" rx="10" ry="12" fill="'+sk+'"/><path d="M'+(hx+10)+' '+(hy+2)+' q5 3 0 6z" fill="'+sk+'"/>';
+ g+='<path d="M'+(hx-11)+' '+(hy+3)+' Q'+(hx-12)+' '+(hy-14)+' '+(hx+1)+' '+(hy-13)+' Q'+(hx+11)+' '+(hy-12)+' '+(hx+10)+' '+(hy-4)+' Q'+(hx+2)+' '+(hy-6)+' '+(hx-5)+' '+(hy+3)+'Z" fill="'+hr+'"/>';
+ return g}
+function FRM(m,f){
+ if(f.back)return backFRM(f);
+ var g='<svg viewBox="22 0 178 192" aria-hidden="true"><ellipse cx="100" cy="168" rx="72" ry="4" fill="#cfd6ea"/>'+WALL;
+ var b=body(m,f);
+ g+=f.flip?'<g transform="translate(200,0) scale(-1,1)">'+b+'</g>':b;
+ if(f.ball)g+=ball(f.ball[0],f.ball[1]);
+ if(f.cap)g+='<text x="111" y="186" text-anchor="middle" style="font:bold 11.5px system-ui,Arial;fill:#c76a00">'+f.cap+'</text>';
+ return g+'</svg>'}
+function ballR(x,y,r){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#ff9d2e" stroke="#c76a00" stroke-width="'+(r>6?2:1.5)+'"/><path d="M'+(x-r)+' '+y+'h'+(2*r)+'M'+x+' '+(y-r)+'v'+(2*r)+'" stroke="#c76a00" stroke-width="1" fill="none"/>'}
+function backFRM(f){
+ var L=LOOK.step,sk=L[0],hr=L[1],sh=L[2],sr=L[3],sd=dark(sk),cx=f.cx;
+ var g='<svg viewBox="0 0 200 192" aria-hidden="true"><rect x="8" y="6" width="184" height="96" rx="6" fill="#b8c1db"/><circle cx="148" cy="34" r="12" fill="#fff" stroke="#e63946" stroke-width="3"/><circle cx="148" cy="34" r="4" fill="#e63946"/><ellipse cx="100" cy="168" rx="86" ry="4" fill="#cfd6ea"/>';
+ var ls=[cx-13,68],rs=[cx+13,68];
+ var al=ik(ls,f.hl,22,22,-1),ar=ik(rs,f.hr,22,22,1);
+ var lL=[[cx-5,112],f.lL[0],f.lL[1]],lR=[[cx+5,112],f.lR[0],f.lR[1]];
+ g+=leg(lL,sk)+'<ellipse cx="'+f.lL[1][0]+'" cy="'+(f.lL[1][1]+1)+'" rx="7" ry="4.5" fill="'+sr+'" stroke="#fff" stroke-width="1.5"/>';
+ g+=leg(lR,sk)+'<ellipse cx="'+f.lR[1][0]+'" cy="'+(f.lR[1][1]+1)+'" rx="7" ry="4.5" fill="'+sr+'" stroke="#fff" stroke-width="1.5"/>';
+ g+='<polygon points="'+(cx-10)+',92 '+(cx+10)+',92 '+(cx+16)+',116 '+(cx-16)+',116" fill="'+sr+'"/>';
+ g+=arm(al,sk)+arm(ar,sk);
+ g+='<polygon points="'+(cx-13)+',64 '+(cx+13)+',64 '+(cx+10)+',98 '+(cx-10)+',98" fill="'+sh+'" stroke="'+sh+'" stroke-width="4" stroke-linejoin="round"/>';
+ g+='<rect x="'+(cx-3.5)+'" y="54" width="7" height="10" rx="3" fill="'+sk+'"/>';
+ g+='<ellipse cx="'+cx+'" cy="46" rx="11" ry="13" fill="'+hr+'"/><path d="M'+(cx-3)+' 56 Q'+(cx-9)+' 74 '+(cx-4)+' 90 Q'+(cx+1)+' 80 '+(cx+3)+' 56Z" fill="'+hr+'"/>';
+ g+=ballR(f.ball[0],f.ball[1],f.ball[2]);
+ g+='<text x="100" y="187" text-anchor="middle" style="font:bold 12px system-ui,Arial;fill:#c76a00">'+f.cap+'</text>';
+ return g+'</svg>'}
+function X(o){return o}
+function sh(f,dx){var r=JSON.parse(JSON.stringify(f));['s','hip','hn','hf','ball'].forEach(function(k){if(r[k])r[k][0]+=dx});if(!r.s)r.s=[100+dx,68];if(!r.hip)r.hip=[100+dx,106];['ln','lf'].forEach(function(k){if(r[k])r[k].forEach(function(p){p[0]+=dx})});if(!r.ln)r.ln=[[100+dx,106],[108+dx,135],[104+dx,165]];if(!r.lf)r.lf=[[100+dx,106],[100+dx,135],[94+dx,165]];return r}
+function C(f,c){f.cap=c;return f}
+var STEPN=[[110,106],[118,134],[124,165]];
+var FR={
+ chest:[C(X({hn:[112,82],ball:[119,82]}),'1. Bal by jou bors'),C(X({hn:[130,80],ball:[137,80]}),'2. Stoot albei arms uit'),C(X({hn:[140,76],ball:[163,74]}),'3. Los die bal'),C(X({hn:[140,76],ball:[176,72]}),'4. Bal tref die muur'),C(X({hn:[134,78],ball:[152,78]}),'5. Bal kom terug'),C(X({hn:[122,81],ball:[129,81]}),'6. Vang met albei hande')],
+ over:[C(X({hn:[104,32],ball:[104,24]}),'1. Bal bo jou kop'),C(X({hn:[92,40],ball:[88,32]}),'2. Trek agter jou kop'),C(X({hn:[126,36],ball:[134,30]}),'3. Gooi vorentoe'),C(X({hn:[132,40],ball:[160,40]}),'4. Bal vlieg'),C(X({hn:[132,40],ball:[176,56]}),'5. Bal tref die muur'),C(X({hn:[134,50],ball:[152,62]}),'6. Bal kom terug'),C(X({hn:[108,36],ball:[110,28]}),'7. Vang bo jou kop')],
+ one:[C(X({hn:[113,70],hf:[116,94],ball:[120,66]}),'1. Bal in een hand'),C(X({hn:[138,62],hf:[114,94],ball:[146,62]}),'2. Strek jou arm uit'),C(X({hn:[140,64],hf:[114,94],ball:[168,64]}),'3. Los die bal'),C(X({hn:[140,64],hf:[114,94],ball:[176,64]}),'4. Bal tref die muur'),C(X({hn:[138,70],hf:[114,94],ball:[152,72]}),'5. Bal kom terug'),C(X({hn:[126,72],hf:[114,92],ball:[133,72]}),'6. Vang met een hand')],
+ tap:[C(sh(X({hn:[118,62],hf:[116,66],ball:[126,62],eb:1}),52),'1. Klop hoog'),C(sh(X({hn:[118,80],hf:[116,84],ball:[126,80]}),52),'2. Klop in die middel'),C(sh(X({hn:[116,98],hf:[114,102],ball:[124,98]}),52),'3. Klop laag'),C(sh(X({hn:[118,80],hf:[116,84],ball:[126,80]}),52),'4. Weer in die middel')],
+ step:[
+  {back:1,cx:96,hl:[84,98],hr:[118,70],lL:[[90,138],[88,165]],lR:[[102,138],[104,165]],ball:[124,62,8],cap:'1. Staan met die bal'},
+  {back:1,cx:96,hl:[84,98],hr:[118,70],lL:[[90,138],[88,165]],lR:[[110,132],[116,148]],ball:[124,62,8],cap:'2. Lig een voet sywaarts'},
+  {back:1,cx:108,hl:[94,98],hr:[130,70],lL:[[98,138],[92,165]],lR:[[120,138],[126,165]],ball:[136,62,8],cap:'3. Tree sywaarts'},
+  {back:1,cx:124,hl:[92,82],hr:[146,70],lL:[[120,134],[112,148]],lR:[[130,138],[130,165]],ball:[152,62,8],cap:'4. Staan op een been, hou balans'},
+  {back:1,cx:124,hl:[92,82],hr:[142,40],lL:[[120,134],[112,148]],lR:[[130,138],[130,165]],ball:[148,50,7],cap:'5. Gooi na die muur'},
+  {back:1,cx:124,hl:[92,82],hr:[142,40],lL:[[120,134],[112,148]],lR:[[130,138],[130,165]],ball:[148,36,5],cap:'6. Bal tref die muur'},
+  {back:1,cx:124,hl:[92,82],hr:[144,56],lL:[[120,134],[112,148]],lR:[[130,138],[130,165]],ball:[150,54,7],cap:'7. Bal kom terug'},
+  {back:1,cx:124,hl:[92,82],hr:[146,70],lL:[[120,134],[112,148]],lR:[[130,138],[130,165]],ball:[152,62,8],cap:'8. Vang en bly op een been'}],
+ turn:[C(X({hn:[112,82],flip:true,ball:[81,82]}),'1. Rug na die muur'),C(X({hn:[104,32],flip:true,ball:[96,24]}),'2. Bal bo jou kop'),C(X({hn:[86,38],flip:true,ball:[118,30]}),'3. Gooi agtertoe'),C(X({hn:[126,66],ball:[162,44]}),'4. Draai om'),C(X({hn:[134,70],ball:[152,72]}),'5. Bal kom terug'),C(X({hn:[122,81],ball:[129,81]}),'6. Vang')]
+};
+FR.turn[0].flip=true;FR.turn[1].flip=true;FR.turn[2].flip=true;
+function fig(m){
+ var h='';FR[m].forEach(function(p,i){h+='<div class="fr" style="display:'+(i?'none':'block')+'">'+FRM(m,p)+'</div>'});
+ return '<div class="pn anim">'+h+'</div>'}
+
+setInterval(function(){document.querySelectorAll('.pn.anim').forEach(function(w){var f=w.querySelectorAll('.fr'),c=+(w.dataset.c||0);if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;f[c].style.display='none';c=(c+1)%f.length;f[c].style.display='block';w.dataset.c=c})},650);
  document.querySelectorAll('.demo').forEach(function(d){d.innerHTML=fig(d.dataset.m)});
  document.querySelectorAll('.card.step').forEach(function(c){
   var g=c.querySelector('.go'); if(!g) return;
@@ -181,4 +201,5 @@ p{margin:6px 0;line-height:1.45}ol{margin:6px 0 6px 20px;padding:0;line-height:1
   pv.disabled=cur===0;nx.style.display=cur===steps.length-1?'none':'';nx.textContent=cur===0?'Begin \u2192':'Volgende oefening \u2192';window.scrollTo(0,0)}
  pv.onclick=function(){go(cur-1)};nx.onclick=function(){go(cur+1)};go(0);
 })();
-</script></body></html>
+</script>
+</body></html>

@@ -57,6 +57,7 @@
   .demo svg{width:190px;height:215px}
   .tm .t{font-size:34px}.tm button{font-size:17px;padding:12px 24px}
   @media print{body{background:#fff}.card{box-shadow:none;border:1px solid var(--line);break-inside:avoid}}
+  .demo{gap:2px;align-items:center}.pn{position:relative;flex:1;max-width:210px}.pn.anim{max-width:230px;margin:0 auto}.pn svg{width:100%!important;height:auto!important;display:block;overflow:visible}.bd{position:absolute;left:4px;top:2px;width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;font-weight:bold;display:flex;align-items:center;justify-content:center;font-size:15px}.ar{color:#1f9d55;font-size:26px;font-weight:bold;flex:none}
 </style>
 </head>
 <body>
@@ -161,17 +162,78 @@
 </div>
 <script>
 (function(){
-  function fig(m){
-    var legs, body='b';
-    var leg=function(x,c){return '<g class="lg '+c+'"><line x1="'+x+'" y1="100" x2="'+x+'" y2="150"/></g>'};
-    if(m==='bounce') legs=leg(70,'')+leg(90,'');
-    if(m==='jog') legs=leg(70,'l1')+leg(90,'l2');
-    if(m==='high') legs=leg(70,'h1')+leg(90,'h2');
-    if(m==='single') legs=leg(70,'')+'<g class="lg still"><line x1="90" y1="100" x2="90" y2="150"/></g>';
-    var arms='<line x1="80" y1="68" x2="40" y2="92"/><line x1="80" y1="68" x2="120" y2="92"/>';
-    var rope='<path class="rp" d="M40 92 Q80 -80 120 92"><animate attributeName="d" dur="'+(m==='high'?'0.8s':'0.7s')+'" repeatCount="indefinite" keyTimes="0;0.25;0.5;0.75;1" values="M40 92 Q80 -80 120 92;M40 92 Q80 92 120 92;M40 92 Q80 232 120 92;M40 92 Q80 92 120 92;M40 92 Q80 -80 120 92"/></path>';
-    return '<svg viewBox="0 0 160 180" class="fig" aria-hidden="true"><g class="b"><circle cx="80" cy="36" r="14"/><line x1="80" y1="50" x2="80" y2="100"/>'+arms+legs+rope+'</g>'+'<line x1="20" y1="154" x2="140" y2="154" stroke="#aab4d4" stroke-width="3"/></svg>';
-  }
+var base={h:[100,52],t:[100,64,100,105],la:[[100,68],[82,88],[74,108]],ra:[[100,68],[118,88],[126,108]],ll:[[100,105],[90,135],[86,165]],rl:[[100,105],[110,135],[114,165]]};
+function mk(o){var r={};for(var k in base)r[k]=o[k]||base[k];return r}
+
+var LOOK={bounce:['#e8a87c','#3b2314','#e63946','#1d3557'],jog:['#f1c9a5','#d9a441','#2a9d8f','#14306b'],high:['#c68642','#1a1a1a','#f4a261','#6a4c93'],single:['#ffdbb4','#a0522d','#7b2cbf','#14306b']};
+var ROPEUP='<path d="M78 102 C60 -22 140 -22 122 102" fill="none" stroke="#d98e04" stroke-width="3" stroke-linecap="round"/>';
+var ROPEDN='<path d="M78 102 C70 190 130 190 122 102" fill="none" stroke="#d98e04" stroke-width="3" stroke-linecap="round"/>';
+function up(p,dy){var q=JSON.parse(JSON.stringify(p));['h'].forEach(function(k){q[k][1]+=dy});q.t[1]+=dy;q.t[3]+=dy;['la','ra','ll','rl'].forEach(function(k){q[k].forEach(function(pt){pt[1]+=dy})});return q}
+var HA={la:[[100,68],[84,88],[78,102]],ra:[[100,68],[116,88],[122,102]]};
+var ST=mk(HA);
+var POSES={
+ bounce:[Object.assign(mk(HA),{pre:ROPEUP}),Object.assign(up(mk(HA),-14),{pre:ROPEDN})],
+ jog:[Object.assign(mk({la:HA.la,ra:HA.ra,ll:[[100,105],[102,126],[96,150]]}),{pre:ROPEUP}),Object.assign(up(mk({la:HA.la,ra:HA.ra,rl:[[100,105],[98,126],[104,150]]}),-8),{pre:ROPEDN})],
+ high:[Object.assign(mk({la:HA.la,ra:HA.ra,ll:[[100,105],[92,135],[88,165]],rl:[[100,105],[122,112],[118,140]]}),{pre:ROPEUP}),Object.assign(up(mk({la:HA.la,ra:HA.ra,ll:[[100,105],[78,112],[82,140]],rl:[[100,105],[110,135],[114,165]]}),-10),{pre:ROPEDN})],
+ single:[Object.assign(mk({la:HA.la,ra:HA.ra,ll:[[100,105],[102,135],[100,165]],rl:[[100,105],[96,126],[84,140]]}),{pre:ROPEUP}),Object.assign(up(mk({la:HA.la,ra:HA.ra,ll:[[100,105],[102,135],[100,165]],rl:[[100,105],[96,126],[84,140]]}),-14),{pre:ROPEDN})]
+};
+function draw(m,p,idx){
+ var L=LOOK[m],sk=L[0],hr=L[1],sh=L[2],sr=L[3];
+ var g='<svg viewBox="0 0 200 185" aria-hidden="true"><ellipse cx="100" cy="168" rx="72" ry="4" fill="#cfd6ea"/>';
+ function limb(k,w,c){return '<polyline points="'+p[k].join(' ')+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>'}
+ function shoe(k){var f=p[k][2],kn=p[k][1],d=f[0]>=kn[0]?1:-1;return '<path d="M'+(f[0]-5*d)+' '+(f[1]-3)+' L'+(f[0]+9*d)+' '+(f[1]+1)+' L'+(f[0]+9*d)+' '+(f[1]+5)+' L'+(f[0]-6*d)+' '+(f[1]+5)+'Z" fill="'+sr+'" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>'}
+ var hx=p.h[0],hy=p.h[1],t=p.t,dx=t[2]-t[0],dy=t[3]-t[1],len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;
+ if(p.pre)g+=p.pre;
+ g+=limb('rl',11,sk)+shoe('rl')+limb('ll',11,sk)+shoe('ll');
+ g+=limb('ra',7,sk);
+ var sx=t[0],sy=t[1]+3,wx=t[2],wy=t[3]-8;
+ g+='<polygon points="'+(sx-11*(nx||1))+','+(sy-11*ny)+' '+(sx+11*(nx||1))+','+(sy+11*ny)+' '+(wx+8*nx)+','+(wy+8*ny)+' '+(wx-8*nx)+','+(wy-8*ny)+'" fill="'+sh+'" stroke="'+sh+'" stroke-width="4" stroke-linejoin="round"/>';
+ var hx2=t[2],hy2=t[3];
+ g+='<polygon points="'+(hx2-10)+','+(hy2-9)+' '+(hx2+10)+','+(hy2-9)+' '+(hx2+15)+','+(hy2+13)+' '+(hx2-15)+','+(hy2+13)+'" fill="'+sr+'" stroke="'+sr+'" stroke-width="2" stroke-linejoin="round"/>';
+ var back=hx>=t[2]?-1:1; if(Math.abs(hx-t[2])<3)back=-1;
+ g+='<path d="M'+(hx+back*7)+' '+(hy-6)+' Q'+(hx+back*26)+' '+(hy+6)+' '+(hx+back*18)+' '+(hy+24)+' Q'+(hx+back*15)+' '+(hy+8)+' '+(hx+back*6)+' '+(hy+2)+'Z" fill="'+hr+'"/>';
+ g+=limb('la',7,sk);
+ g+='<rect x="'+(hx-3)+'" y="'+(hy+8)+'" width="6" height="8" rx="2" fill="'+sk+'"/>';
+ g+='<ellipse cx="'+hx+'" cy="'+hy+'" rx="10" ry="12" fill="'+sk+'"/><path d="M'+(hx-11)+' '+(hy+1)+' Q'+(hx-11)+' '+(hy-14)+' '+hx+' '+(hy-14)+' Q'+(hx+11)+' '+(hy-14)+' '+(hx+11)+' '+(hy+1)+' Q'+hx+' '+(hy-7)+' '+(hx-11)+' '+(hy+1)+'Z" fill="'+hr+'"/>';
+ if(m==='pivot'&&idx===1)g+='<path d="M52 152 A48 13 0 1 1 148 152" fill="none" stroke="#1f9d55" stroke-width="4" stroke-dasharray="5 5"/><polygon points="148,152 138,143 154,143" fill="#1f9d55"/>';
+ if(m==='side')g+='<g fill="#1f9d55">'+(idx===0?'<polygon points="12,178 28,168 28,188"/>':'<polygon points="188,178 172,168 172,188"/>')+'</g>';
+ if(p.post)g+=p.post;
+ return g+'</svg>'}
+
+var LK={bounce:['#e8a87c','#3b2314','#e63946','#1d3557'],jog:['#f1c9a5','#d9a441','#2a9d8f','#14306b'],high:['#c68642','#1a1a1a','#f4a261','#6a4c93'],single:['#ffdbb4','#a0522d','#7b2cbf','#14306b']};
+var RP={UP:'M76 104 C54 -34 146 -34 124 104',FR:'M76 104 C50 142 150 142 124 104',DN:'M76 104 C56 192 144 192 124 104',BK:'M76 104 C56 40 144 40 124 104'};
+function drawF(m,f){
+ var L=LK[m],sk=L[0],hr=L[1],sh=L[2],sr=L[3],dy=f.dy||0,g='<svg viewBox="0 0 200 185" aria-hidden="true"><ellipse cx="100" cy="168" rx="'+(dy?44:50)+'" ry="4" fill="#cfd6ea"/>';
+ function T(pts){return pts.map(function(p){return p[0]+' '+(p[1]+dy)}).join(' ')}
+ function pl(pts,w,c){return '<polyline points="'+T(pts)+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>'}
+ var rope='<path d="'+RP[f.rope]+'" fill="none" stroke="#d98e04" stroke-width="3.5" stroke-linecap="round"/>';
+ var front=(f.rope==='FR'||f.rope==='DN');
+ if(!front)g+=rope;
+ g+=pl(f.ll,11,sk)+pl(f.rl,11,sk);
+ [f.ll,f.rl].forEach(function(l){var x=l[2][0],y=l[2][1]+dy;g+='<ellipse cx="'+x+'" cy="'+(y+2)+'" rx="8" ry="4.5" fill="'+sr+'" stroke="#fff" stroke-width="1.5"/>'});
+ g+='<polygon points="'+T([[90,88],[110,88],[117,114],[83,114]])+'" fill="'+sr+'"/>';
+ g+='<path d="M'+(94)+' '+(64+dy)+' L'+(106)+' '+(64+dy)+' L'+(111)+' '+(92+dy)+' L'+(89)+' '+(92+dy)+'Z" fill="'+sh+'"/>';
+ g+=pl([[88,67],[79,88],[76,104]],7,sk)+pl([[112,67],[121,88],[124,104]],7,sk);
+ g+='<rect x="'+(-3)+'" y="0" width="0" height="0"/>';
+ g+='<circle cx="76" cy="'+(104+dy)+'" r="5" fill="'+sk+'"/><circle cx="124" cy="'+(104+dy)+'" r="5" fill="'+sk+'"/>';
+ g+='<rect x="71" y="'+(98+dy)+'" width="10" height="5" rx="2" fill="#d98e04"/><rect x="119" y="'+(98+dy)+'" width="10" height="5" rx="2" fill="#d98e04"/>';
+ g+='<rect x="96" y="'+(52+dy)+'" width="8" height="14" rx="3" fill="'+sk+'"/>';
+ g+='<path d="M112 '+(38+dy)+' Q134 '+(40+dy)+' 130 '+(68+dy)+' Q124 '+(52+dy)+' 110 '+(48+dy)+'Z" fill="'+hr+'"/>';
+ g+='<ellipse cx="100" cy="'+(46+dy)+'" rx="11" ry="13" fill="'+sk+'"/><path d="M89 '+(46+dy)+' Q89 '+(30+dy)+' 100 '+(30+dy)+' Q111 '+(30+dy)+' 111 '+(46+dy)+' Q100 '+(38+dy)+' 89 '+(46+dy)+'Z" fill="'+hr+'"/>';
+ if(front)g+=rope;
+ return g+'</svg>'}
+var STD=[[94,110],[94,138],[93,164]],STDR=[[106,110],[106,138],[107,164]];
+var LEGS={
+ bounce:[[STD,STDR],[STD,STDR],[[[94,110],[94,132],[96,152]],[[106,110],[106,132],[104,152]]],[STD,STDR]],
+ jog:[[[[94,110],[92,122],[92,142]],STDR],[[[94,110],[92,122],[92,142]],STDR],[STD,[[106,110],[108,122],[108,142]]],[STD,[[106,110],[108,122],[108,142]]]],
+ high:[[[[94,110],[90,124],[90,138]],STDR],[[[94,110],[90,124],[90,138]],STDR],[STD,[[106,110],[110,124],[110,138]]],[STD,[[106,110],[110,124],[110,138]]]],
+ single:[[STD,[[106,110],[108,134],[112,146]]],[STD,[[106,110],[108,134],[112,146]]],[[[94,110],[94,134],[96,150]],[[106,110],[108,130],[112,140]]],[STD,[[106,110],[108,134],[112,146]]]]
+};
+var RKS=['UP','FR','DN','BK'],DYS={bounce:[0,0,-12,0],jog:[0,0,-8,-2],high:[0,0,-8,-2],single:[0,0,-12,0]};
+function fig(m){
+ var h='';RKS.forEach(function(k,i){var lg=LEGS[m][i];h+='<div class="fr" style="display:'+(i?'none':'block')+'">'+drawF(m,{rope:k,dy:DYS[m][i],ll:lg[0],rl:lg[1]})+'</div>'});
+ return '<div class="pn anim">'+h+'</div>'}
+setInterval(function(){document.querySelectorAll('.pn.anim').forEach(function(w){var f=w.querySelectorAll('.fr'),c=+(w.dataset.c||0);if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;f[c].style.display='none';c=(c+1)%f.length;f[c].style.display='block';w.dataset.c=c})},150);
   document.querySelectorAll('.demo').forEach(function(d){d.innerHTML=fig(d.dataset.m)});
   var FREE=new URLSearchParams(location.search).get('free')==='1';
   var NAMES=['Basiese sprong','Draf-stap','Hoë knieë','Eenbeen-hop'], rec=[null,null,null,null];
@@ -212,5 +274,6 @@
   });
 })();
 </script>
+
 </body>
 </html>
