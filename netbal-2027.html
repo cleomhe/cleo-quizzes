@@ -219,6 +219,7 @@ function liveBox(c,g){
   box.append(row);
   if(CAN){const acts=$("div","acts");
     acts.append(btn("save","✔ Wedstryd klaar",ev=>{if(ev.target.dataset.sure)setGame(g,g.us,g.them,false);else{ev.target.dataset.sure=1;ev.target.textContent="Seker? Druk weer"}}));
+    acts.append(btn("addb","✕ Vee uit",ev=>{if(ev.target.dataset.sure){put(g.id,0);draw()}else{ev.target.dataset.sure=1;ev.target.textContent="Seker? Druk weer"}}));
     box.append(acts)}
   c.append(box);
 }
