@@ -408,14 +408,16 @@ function draw(){
   const up=EV.filter(e=>!school||e.s===school),today=new Date();today.setHours(0,0,0,0);
   if(U&&!me)return;
   const tally=$("div","tally");
-  (K?SCHOOLS:[]).forEach(([k,[n,col]])=>{
-    const g=all.filter(x=>x.ev[0]===k&&x.played&&!x.live),w=g.filter(x=>x.us>x.them).length,l=g.filter(x=>x.us<x.them).length,box=$("div");
-    box.style.setProperty("--c","var("+col+")");box.append($("span",0,n),$("b",0,w+" W · "+l+" V · "+(g.length-w-l)+" G"),$("span",0,"Doele "+g.reduce((s,x)=>s+x.us,0)+" – "+g.reduce((s,x)=>s+x.them,0)));tally.append(box);
+  const groups={};
+  all.filter(x=>x.played&&!x.live&&EV.some(e=>e.id===x.ev&&(!school||e.s===school))).forEach(x=>{const n=teamOf(x);(groups[n]=groups[n]||{k:x.ev[0],g:[]}).g.push(x)});
+  Object.keys(groups).sort().forEach(n=>{
+    const {k,g}=groups[n],w=g.filter(x=>x.us>x.them).length,l=g.filter(x=>x.us<x.them).length,box=$("div");
+    box.style.setProperty("--c","var("+S[k][1]+")");box.append($("span",0,n),$("b",0,w+" W · "+l+" V · "+(g.length-w-l)+" G"),$("span",0,"Doele "+g.reduce((t,x)=>t+x.us,0)+" – "+g.reduce((t,x)=>t+x.them,0)));tally.append(box);
   });
   const mine=all.filter(g=>EV.some(e=>e.id===g.ev&&(!school||e.s===school)));
   mine.filter(atTop).forEach(g=>{const e=EV.find(x=>x.id===g.ev),c=$("div","ev livetop");c.style.setProperty("--c","var("+S[e.s][1]+")");
     c.append($("span","tag",S[e.s][0]),$("strong",0," "+e.t));liveBox(c,g);app.append(c)});
-  app.append(bar);app.append(tally);
+  app.append(bar);if(tally.children.length)app.append(tally);
   const done=mine.filter(g=>g.played&&!g.live).sort((x,y)=>y.ts-x.ts).slice(0,onlyScores?0:4);
   if(done.length){const box=$("div","cal");box.append($("b",0,"Jongste tellings"));
     done.forEach(g=>{const e=EV.find(x=>x.id===g.ev),r=btn("cl",null,()=>jump(e)),t=$("span");
