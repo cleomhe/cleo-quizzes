@@ -221,6 +221,7 @@ function home(app,all){
   app.append(g);
   const a=$("a","btn docs","📎 Dokumente (net familie met toegang)");a.href="https://1drv.ms/f/c/32397486564abbfa/IgBGnD5_EBiQRrZ5cWBNQxQeAVSEjiT1jrGl2G3DDzPMB38";a.target="_blank";a.rel="noopener";app.append(a);
   addBox(app);
+  app.append(btn("btn ghost docs","🆘 Noodnommers",()=>go("nood")));
   app.append(document.getElementById("remind").content.cloneNode(true));
 }
 function pageHead(app,title){
@@ -239,10 +240,10 @@ function draw(){
   else if(page==="nood")sos(app);
   else{
     const one=C[page];
-    pageHead(app,one?one[0]+" "+one[1]:"📋 Alles");
+    pageHead(app,one?one[0]+" "+one[1]:"⏳ Nog oor");
     if(!one||all.some(i=>i.k===page))total(app,one?all.filter(i=>i.k===page):all);
     const tools=$("div","row2");
-    tools.append(btn("btn"+(hide?"":" ghost"),hide?"✔ Net wat nog oor is":"Wys net wat nog oor is",()=>{hide=!hide;draw()}));
+    if(one)tools.append(btn("btn"+(hide?"":" ghost"),hide?"✔ Net wat nog oor is":"Wys net wat nog oor is",()=>{hide=!hide;draw()}));
     if(!one){
       tools.append(btn("btn ghost","🖨️ Druk",()=>window.print()));
     }
@@ -263,7 +264,7 @@ function go(p,onlyLeft){
   try{history.pushState(p,"")}catch(e){}
 }
 window.onpopstate=e=>{page=e.state||"tuis";msg="";draw()};
-[["tuis","🏠","Tuis","tuis"],["alles","📋","Alles","alles"],["alles-oor","⏳","Nog oor","alles"],["nood","🆘","Nood","nood"]].forEach(([id,ic,name,p])=>{
+[["tuis","🏠","Tuis","tuis"],["alles-oor","⏳","Nog oor","alles"]].forEach(([id,ic,name,p])=>{
   const b=btn(0,null,()=>go(p,id==="alles-oor"));b.dataset.p=id;b.append($("i",0,ic),document.createTextNode(name));
   document.getElementById("nav").append(b);
 });
