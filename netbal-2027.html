@@ -56,7 +56,7 @@ h2{display:flex;align-items:center;gap:10px}h2:after{content:"";flex:1;height:2p
  @page{size:A4;margin:9mm}
  body{background:#fff;font-size:10px;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
  header{padding:8px;border-radius:10px}header p,.bar,.addb,.del,.note,.hero,.tally,.form{display:none!important}
- main{max-width:none;columns:2;column-gap:10px;padding:8px 0 0}
+ main{max-width:none;columns:2;column-gap:10px;padding:8px 0 0}.cal{column-span:all}
  h2{margin:6px 0 3px;font-size:10px;break-after:avoid}
  .ev{margin:3px 0;padding:4px 6px;box-shadow:none;border:1px solid #ddd;border-left:4px solid var(--c);break-inside:avoid;opacity:1!important;outline:0}
  .ev .crest{display:none}.tag{margin:0;font-size:8px}.date b{font-size:13px}.date{min-width:34px}.info small{font-size:8px;margin:0}.game{margin-top:2px;padding:2px 6px}
@@ -66,6 +66,15 @@ textarea{width:100%;font:inherit;padding:10px;border:1.5px solid #c9d2e3;border-
 .edit{border:0;background:none;font-weight:800;white-space:nowrap}.W .edit{color:var(--win)}.V .edit{color:var(--lose)}
 .edit.todo{background:var(--z);color:#fff;border-radius:8px;padding:4px 10px;font-size:12px}
 @media print{.acts,.edit.todo{display:none!important}}
+.cal{background:#fff;border-radius:18px;padding:12px;margin-top:12px;box-shadow:0 2px 8px #0000000d}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;font-weight:600;margin-bottom:8px}.key i,.cx i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.month>b{font-size:13px}.days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:11px;margin-top:4px}
+.days small{color:var(--mute);font-size:9px}.days span{padding:3px 0;color:#8b96a5}.days button{border:0;border-radius:6px;padding:3px 0;font-size:11px;font-weight:700;color:#fff}
+.d.A{background:var(--a)}.d.Z{background:var(--z)}.d.AZ{background:linear-gradient(135deg,var(--a) 50%,var(--z) 50%)}.d.VS{background:#f7a62b}
+.clash{margin-top:10px}.clash summary{font-weight:700;cursor:pointer}
+.cl{display:flex;gap:10px;width:100%;text-align:left;border:0;border-top:1px solid #eef1f7;background:none;padding:8px 0;font-size:13px}.cl>b{min-width:52px}.cx{display:block}
+@media print{.cal{box-shadow:none;border:0;padding:0;margin:6px 0}.months{grid-template-columns:repeat(5,1fr);gap:6px}.days{font-size:8px}.days button{font-size:8px;padding:1px 0}.days span{padding:1px 0}.clash{display:none}}
 </style>
 </head>
 <body>
@@ -200,9 +209,43 @@ function programForm(c,e){
   }),btn("addb","Kanselleer",close));
   c.append(f);
 }
+// which schools play on each date of the season
+const DAYS={};
+EV.forEach(e=>{for(const d=day(e.a),end=day(e.b||e.a);d<=end;d.setDate(d.getDate()+1)){const k=d.getMonth()+"-"+d.getDate();(DAYS[k]=DAYS[k]||[]).push(e)}});
+const both=l=>l.some(e=>e.s==="A")&&l.some(e=>e.s==="Z");
+const versus=l=>l.some(e=>e.opp==="Zwartkop")&&l.some(e=>e.opp==="Affies");
+function jump(e){school="";draw();const c=document.getElementById(e.id);if(c)c.scrollIntoView({behavior:"smooth",block:"center"})}
+function calendar(app){
+  const wrap=$("div","cal"),key=$("div","key");
+  [["A","Affies"],["Z","Zwartkop"],["AZ","Albei: rondhardloop"],["VS","Teen mekaar"]].forEach(([c,n])=>{const k=$("span");k.append($("i","d "+c),document.createTextNode(n));key.append(k)});
+  wrap.append(key);
+  const grid=$("div","months");
+  M.forEach((name,m)=>{
+    const box=$("div","month"),g=$("div","days");box.append($("b",0,name));
+    ["M","D","W","D","V","S","S"].forEach(x=>g.append($("small",0,x)));
+    for(let i=(new Date(2027,m,1).getDay()+6)%7;i>0;i--)g.append($("span"));
+    for(let n=1;n<=new Date(2027,m+1,0).getDate();n++){
+      const l=DAYS[m+"-"+n];
+      if(!l){g.append($("span",0,n));continue}
+      const cls=versus(l)?"VS":both(l)?"AZ":l[0].s;
+      const b=btn("d "+cls,n,()=>jump(l[0]));b.title=l.map(e=>S[e.s][0]+": "+e.t).join("\n");g.append(b);
+    }
+    box.append(g);grid.append(box);
+  });
+  wrap.append(grid);
+  const clash=Object.entries(DAYS).filter(([,l])=>both(l)).map(([k,l])=>({m:+k.split("-")[0],n:+k.split("-")[1],l})).sort((a,b)=>a.m-b.m||a.n-b.n);
+  const det=$("details","clash");det.append($("summary",0,"⚠️ "+clash.length+" dae waar albei speel"));
+  clash.forEach(c=>{
+    const r=btn("cl",null,()=>jump(c.l[0]));r.append($("b",0,c.n+" "+M[c.m].slice(0,3)));
+    const t=$("span");c.l.forEach(e=>{const x=$("span","cx");x.append($("i","d "+e.s),document.createTextNode(e.t+(e.where?" ("+e.where+")":"")));t.append(x)});
+    r.append(t);det.append(r);
+  });
+  wrap.append(det);app.append(wrap);
+}
 function card(e,all,next){
   const now=new Date();now.setHours(0,0,0,0);
   const c=$("div","ev"+(day(e.b||e.a)<now?" past":"")+(e===next?" next":""));c.style.setProperty("--c","var("+S[e.s][1]+")");
+  c.id=e.id;
   const top=$("div","top"),d=$("div","date"),i=$("div","info"),from=day(e.a);
   d.append($("small",0,DAY[from.getDay()]),$("b",0,from.getDate()),$("small",0,e.b?"tot "+day(e.b).getDate()+" "+M[day(e.b).getMonth()].slice(0,3):M[from.getMonth()].slice(0,3)));
   i.append($("span","tag",S[e.s][0]+(e===next?" · VOLGENDE":"")),$("strong",0,e.t));
@@ -234,6 +277,7 @@ function draw(){
   bar.append(btn("chip","🖨️ Druk vir die muur",()=>window.print()));
   const up=EV.filter(e=>!school||e.s===school),today=new Date();today.setHours(0,0,0,0);
   hero(app,up.find(e=>day(e.b||e.a)>=today));
+  calendar(app);
   app.append(bar);
   const tally=$("div","tally");
   Object.entries(S).forEach(([k,[n,col]])=>{
