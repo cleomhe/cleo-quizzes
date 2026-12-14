@@ -169,6 +169,7 @@ const EV=[...AFF.map(e=>["A",...e]),...ZWA.map(e=>["Z",...e])].map(([s,a,b,t,who
 try{const a=localStorage.getItem("netadmin");if(a&&!/[uv]=/.test(location.hash))history.replaceState(null,"","#u="+a)}catch(e){}
 const U=(location.hash.match(/u=(\w+)/)||[])[1]||"";
 let me=null;try{if(U)me=JSON.parse(localStorage.getItem("netme:"+U)||"null")}catch(e){}
+if(me&&me.see==="W")location.replace("netbal-wp.html"+location.hash);
 const VIEW=(location.hash.match(/v=([AZ]?)(1[4-7](?:,1[4-7])*)?/)||[]),VS_=me?(me.see.length>1?"":me.see):VIEW[1]||"",VA=me?me.age:VIEW[2]||"";
 if(U&&!me)EV.length=0;
 // the age groups an event names; none named means it applies to all
@@ -370,6 +371,7 @@ function card(e,all,next){
   return c;
 }
 let users=[];
+const MINE=u=>u.see!=="W";
 const SEES={AZ:"Albei skole",A:"Net Affies",Z:"Net Zwartkop"};
 const link=k=>location.origin+location.pathname+"#u="+k;
 const newKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(18)),b=>"abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b%55]).join("");
@@ -391,8 +393,8 @@ function ageBoxes(def){
 }
 function admin(app){
   const box=$("div","adm");
-  box.append($("strong",0,"👤 Wie sien wat ("+users.length+")"));
-  users.forEach(u=>{
+  box.append($("strong",0,"👤 Wie sien wat ("+users.filter(MINE).length+")"));
+  users.filter(MINE).forEach(u=>{
     const r=$("div","person"),t=$("div");
     t.append($("strong",0,u.name+(u.pos?" · "+u.pos:"")),$("small",0,SEES[u.see]+(u.age?" · "+ageText(u.age):" · alle ouderdomme")+(u.score?" · mag tellings insit":" · net kyk")));
     r.append(t,btn("addb","Kopieer link",ev=>navigator.clipboard.writeText(link(u.key)).then(()=>ev.target.textContent="Gekopieer ✔").catch(()=>prompt("Kopieer die link",link(u.key)))),
