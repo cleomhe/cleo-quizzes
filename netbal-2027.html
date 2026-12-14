@@ -262,7 +262,7 @@ function card(e,all,next){
   });
   if(open===e.id)scoreForm(c,e,null);
   else if(open==="p"+e.id)programForm(c,e);
-  else{
+  else if(!/proewe|uitdunne/i.test(e.t)){
     const row=$("div","acts");
     if(TOUR.test(e.t))row.append(btn("addb","📋 Sit toernooiprogram op",()=>{open="p"+e.id;draft={};draw()}));
     row.append(btn("addb","➕ Telling",()=>{open=e.id;draft={};draw()}));
