@@ -48,6 +48,8 @@ h4{margin:18px 4px 6px;font-size:13px;text-transform:uppercase;letter-spacing:.6
 .row .t{flex:1;line-height:1.3}
 .row.done{background:#f3faf5}
 .row.done .t{text-decoration:line-through;color:#92a09a}
+.del{border:0;background:none;color:#b0bab6;font-size:18px;padding:8px 4px}
+.docs{display:block;text-align:center;text-decoration:none;margin:14px 0;padding:15px}
 .q{color:var(--sea);font-weight:700;white-space:nowrap}
 .b{font-size:11px;border-radius:10px;padding:3px 8px;text-align:center}
 .het{background:#dff1e5;color:#1f6b42}.kry{background:#fde3d8;color:#a83a1c}.idee{background:#fff0cf;color:#8a5b00}
@@ -110,7 +112,7 @@ const D=[
 ];
 const KEY="moz2026";
 // key: [ikoon, naam, kleur]
-const C={dok:["📄","Dokumente","#3d6fb4"],klere:["👕","Klere","#8a5cc2"],kos:["🍖","Kos","#c8502e"],strand:["🏖️","Strand","#f7a62b"],bad:["🧴","Badgoed","#21a0b5"],med:["💊","Medies","#d6456b"],"4x4":["🚙","Voertuig & 4x4","#5d6b3a"],elek:["🔌","Elektronika","#44526b"],kers:["🎄","Kersfees","#2f8f4e"],huis:["🧽","Huishoudelik","#9a7b4f"],pret:["🎲","Ekstras","#e07b9c"]};
+const C={dok:["📄","Dokumente","#3d6fb4"],klere:["👕","Klere","#8a5cc2"],kos:["🍖","Kos","#c8502e"],strand:["🏖️","Strand","#f7a62b"],bad:["🧴","Badgoed","#21a0b5"],med:["💊","Medies","#d6456b"],"4x4":["🚙","Voertuig & 4x4","#5d6b3a"],elek:["🔌","Elektronika","#44526b"],kers:["🎄","Kersfees","#2f8f4e"],huis:["🧽","Huishoudelik","#9a7b4f"],pret:["🎲","Ekstras","#e07b9c"],mia:["🌸","Mia se goed","#e0559a"],tessa:["🦋","Tessa se goed","#7a5ae0"]};
 const KEYS=Object.keys(C);
 const BADGE={h:['het','het dit'],k:['kry','moet nog kry'],i:['idee','voorstel']};
 let S={t:{},x:[]},page="tuis",hide=false,msg="",addCat="pret",draft="";
@@ -191,6 +193,10 @@ function row(i){
   if(i.q)t.append(" ",$("span","q","× "+i.q));
   l.append(c,t);
   if(BADGE[i.st]&&!S.t[i.id])l.append($("span","b "+BADGE[i.st][0],BADGE[i.st][1]));
+  if(i.id.startsWith("x|")){
+    const del=btn("del","✕",e=>{e.preventDefault();e.stopPropagation();put(i.id,0);put("a:"+i.id.slice(1),0);draw()});
+    del.title="Haal af";l.append(del);
+  }
   return l;
 }
 function category(app,k,all){
@@ -207,12 +213,13 @@ function home(app,all){
   total(app,all);
   const g=$("div","grid");
   KEYS.forEach(k=>{
-    const mine=all.filter(i=>i.k===k),d=count(mine),t=btn("tile"+(d===mine.length?" full":""),null,()=>go(k));
+    const mine=all.filter(i=>i.k===k),d=count(mine),t=btn("tile"+(mine.length&&d===mine.length?" full":""),null,()=>go(k));
     t.style.setProperty("--c",C[k][2]);
-    t.append($("i",0,C[k][0]),$("b",0,C[k][1]),$("small",0,d===mine.length?"✔ Klaar":d+" van "+mine.length),meter(d,mine.length));
+    t.append($("i",0,C[k][0]),$("b",0,C[k][1]),$("small",0,!mine.length?"➕ Sit jou goed by":d===mine.length?"✔ Klaar":d+" van "+mine.length),meter(d,mine.length));
     g.append(t);
   });
   app.append(g);
+  const a=$("a","btn docs","📎 Dokumente (net familie met toegang)");a.href="https://1drv.ms/f/c/32397486564abbfa/IgBGnD5_EBiQRrZ5cWBNQxQeAVSEjiT1jrGl2G3DDzPMB38";a.target="_blank";a.rel="noopener";app.append(a);
   addBox(app);
   app.append(document.getElementById("remind").content.cloneNode(true));
 }
@@ -233,7 +240,7 @@ function draw(){
   else{
     const one=C[page];
     pageHead(app,one?one[0]+" "+one[1]:"📋 Alles");
-    total(app,one?all.filter(i=>i.k===page):all);
+    if(!one||all.some(i=>i.k===page))total(app,one?all.filter(i=>i.k===page):all);
     const tools=$("div","row2");
     tools.append(btn("btn"+(hide?"":" ghost"),hide?"✔ Net wat nog oor is":"Wys net wat nog oor is",()=>{hide=!hide;draw()}));
     if(!one){
@@ -241,7 +248,7 @@ function draw(){
     }
     app.append(tools);
     let n=0;(one?[page]:KEYS).forEach(k=>n+=category(app,k,all));
-    if(!n)app.append($("div","card empty","🎉 Alles hier is gepak!"));
+    if(!n)app.append($("div","card empty",one&&!all.some(i=>i.k===page)?"Nog niks hier nie – tik jou goed hier onder in ✏️":"🎉 Alles hier is gepak!"));
     if(one){
       addBox(app);
       const i=KEYS.indexOf(page),p=$("div","pager"),a=KEYS[(i+KEYS.length-1)%KEYS.length],b=KEYS[(i+1)%KEYS.length];
