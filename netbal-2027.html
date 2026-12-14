@@ -264,7 +264,7 @@ function liveBox(c,g){
 }
 const num=v=>v===""?"":Math.max(0,parseInt(v)||0);
 function field(k,cls,ph,isNum,def){const x=$("input",cls);x.placeholder=ph;if(isNum){x.type="number";x.min=0;x.inputMode="numeric"}x.value=draft[k]??(def||"");x.oninput=()=>draft[k]=x.value;return x}
-const close=()=>{open="";draft={};draw()};
+const close=()=>{open="";draft=draft.adm?{adm:true}:{};draw()};
 function scoreForm(c,e,g){
   const f=$("div","form"),o=field("opp","opp","Teen wie? (span)",false,g?g.opp:e.opp),u=field("us","n","Ons",true,g&&g.played?g.us:""),t=field("them","n","Hulle",true,g&&g.played?g.them:"");
   const who=teamPick(g,e);
@@ -378,9 +378,8 @@ async function saveUser(u){
 }
 function sel(k,opts,def){const x=$("select");Object.entries(opts).forEach(([v,n])=>{const o=$("option",0,n);o.value=v;x.append(o)});x.value=draft[k]??def;x.onchange=()=>draft[k]=x.value;return x}
 function admin(app){
-  const box=$("details","adm");box.open=open.startsWith("u:")||draft.adm;
-  box.ontoggle=()=>draft.adm=box.open;
-  box.append($("summary",0,"👤 Mense en toegang ("+users.length+")"));
+  const box=$("div","adm");
+  box.append($("strong",0,"👤 Wie sien wat ("+users.length+")"));
   users.forEach(u=>{
     const r=$("div","person"),t=$("div");
     t.append($("strong",0,u.name+(u.pos?" · "+u.pos:"")),$("small",0,SEES[u.see]+(u.age?" · o/"+u.age:" · alle ouderdomme")+(u.score?" · mag tellings insit":" · net kyk")));
@@ -417,14 +416,14 @@ function draw(){
   const mine=all.filter(g=>EV.some(e=>e.id===g.ev&&(!school||e.s===school)));
   mine.filter(atTop).forEach(g=>{const e=EV.find(x=>x.id===g.ev),c=$("div","ev livetop");c.style.setProperty("--c","var("+S[e.s][1]+")");
     c.append($("span","tag",S[e.s][0]),$("strong",0," "+e.t));liveBox(c,g);app.append(c)});
-  app.append(bar);if(tally.children.length)app.append(tally);
+  if(me&&me.admin)bar.prepend(btn("chip"+(draft.adm?" on":""),"⚙️ Admin",()=>{if(draft.adm)draft={},open="";else draft.adm=true;draw()}));
+  app.append(bar);if(me&&me.admin&&draft.adm)admin(app);if(tally.children.length)app.append(tally);
   const done=mine.filter(g=>g.played&&!g.live).sort((x,y)=>y.ts-x.ts).slice(0,onlyScores?0:4);
   if(done.length){const box=$("div","cal");box.append($("b",0,"Jongste tellings"));
     done.forEach(g=>{const e=EV.find(x=>x.id===g.ev),r=btn("cl",null,()=>jump(e)),t=$("span");
       t.append($("i","d "+e.s),document.createTextNode(teamOf(g)+(g.opp?" teen "+g.opp:" · "+e.t)));r.append($("b",0,g.us+" – "+g.them),t);box.append(r)});
     app.append(box)}
   if(!onlyScores)hero(app,up.find(e=>day(e.b||e.a)>=today));
-  if(me&&me.admin)admin(app);
   if(!onlyScores)calendar(app);
   const list=EV.filter(e=>(!school||e.s===school)&&(!onlyScores||all.some(g=>g.ev===e.id))),now=new Date();now.setHours(0,0,0,0);
   const next=list.find(e=>day(e.b||e.a)>=now);
