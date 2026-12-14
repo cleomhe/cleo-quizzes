@@ -354,10 +354,10 @@ function draw(){
   (VS_?[]:[["","Almal"],["A","Affies"],["Z","Zwartkop"]]).forEach(([v,n])=>bar.append(btn("chip"+(school===v?" on":""),n,()=>{school=v;draw()})));
   bar.append(btn("chip","🖨️ Druk vir die muur",()=>window.print()));
   const up=EV.filter(e=>!school||e.s===school),today=new Date();today.setHours(0,0,0,0);
-  if(me&&me.admin)admin(app);
   if(U&&!me)return;
   all.filter(g=>g.live).forEach(g=>{const e=EV.find(x=>x.id===g.ev);if(e)app.append(btn("now","🔴 NOU: "+S[e.s][0]+" "+g.us+" – "+g.them+(g.opp?" "+g.opp:""),()=>jump(e)))});
   hero(app,up.find(e=>day(e.b||e.a)>=today));
+  if(me&&me.admin)admin(app);
   calendar(app);
   app.append(bar);
   const tally=$("div","tally");
