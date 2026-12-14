@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="af">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Moz 2026 – Paklys</title>
+<style>
+:root{--sea:#0e7c8c;--deep:#073b4a;--sand:#fdf6e8;--sun:#f7a62b;--coral:#e8603c;--leaf:#2f9460;--ink:#1d2b30;--mute:#6d7c82}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Segoe UI",Roboto,system-ui,sans-serif;background:var(--sand);color:var(--ink);padding-bottom:86px;font-size:16px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+header{color:#fff;text-align:center;padding:26px 16px 46px;background:linear-gradient(170deg,var(--deep),var(--sea) 62%,#3fb3a6);position:relative;overflow:hidden}
+header:before{content:"";position:absolute;width:110px;height:110px;border-radius:50%;background:radial-gradient(#ffd97a,var(--sun));right:-28px;top:-28px;opacity:.9}
+header svg{position:absolute;left:0;bottom:-1px;width:100%;height:28px}
+h1{margin:0;font-size:clamp(25px,7vw,40px);position:relative}
+header p{margin:8px auto 0;max-width:520px;font-size:14px;opacity:.9;position:relative}
+main{max-width:760px;margin:0 auto;padding:0 14px}
+.card{background:#fff;border-radius:18px;box-shadow:0 3px 12px #07364414;margin:14px 0}
+.total{display:flex;gap:16px;align-items:center;padding:16px}
+.ring{width:84px;height:84px;border-radius:50%;flex:none;display:grid;place-items:center}
+.ring b{background:#fff;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:18px;color:var(--deep)}
+.total strong{font-size:19px;display:block}
+.total span{color:var(--mute);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tile{border:0;background:#fff;border-radius:18px;padding:14px;text-align:left;box-shadow:0 3px 12px #07364414;border-top:5px solid var(--c)}
+.tile:active{transform:scale(.97)}
+.tile i{font-style:normal;font-size:34px;display:block;line-height:1.2}
+.tile b{display:block;margin:4px 0 2px;font-size:16px}
+.tile small{color:var(--mute)}
+.meter{height:7px;border-radius:9px;background:#eee6d3;margin-top:8px;overflow:hidden}
+.meter u{display:block;height:100%;background:var(--leaf)}
+.tile.full{background:#e9f7ee}
+details{padding:4px 16px}
+summary{padding:12px 0;font-weight:700;color:var(--deep);cursor:pointer}
+details li{margin:6px 0;line-height:1.4}
+.phead{display:flex;align-items:center;gap:12px;margin:14px 0 4px}
+.back{border:0;background:var(--deep);color:#fff;border-radius:12px;padding:10px 14px;font-weight:600}
+.phead h2{margin:0;font-size:22px;flex:1}
+h4{margin:18px 4px 6px;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--sea)}
+.list{overflow:hidden;margin:6px 0}
+.row{display:flex;gap:14px;align-items:center;min-height:58px;padding:10px 14px;border-bottom:1px solid #f0ecdf;cursor:pointer}
+.row:last-child{border-bottom:0}
+.row input{appearance:none;-webkit-appearance:none;width:30px;height:30px;border:2.5px solid var(--sea);border-radius:50%;flex:none;margin:0;display:grid;place-items:center}
+.row input:checked{background:var(--leaf);border-color:var(--leaf)}
+.row input:checked:after{content:"✓";color:#fff;font-weight:800}
+.row .t{flex:1;line-height:1.3}
+.row.done{background:#f3faf5}
+.row.done .t{text-decoration:line-through;color:#92a09a}
+.q{color:var(--sea);font-weight:700;white-space:nowrap}
+.b{font-size:11px;border-radius:10px;padding:3px 8px;text-align:center}
+.het{background:#dff1e5;color:#1f6b42}.kry{background:#fde3d8;color:#a83a1c}.idee{background:#fff0cf;color:#8a5b00}
+.add{display:flex;gap:8px;flex-wrap:wrap;padding:14px}
+.add input{flex:1 1 100%;padding:12px;border:1.5px solid #d6dedc;border-radius:12px}
+.add select{flex:1;padding:11px;border:1.5px solid #d6dedc;border-radius:12px;background:#fff}
+.btn{border:0;background:var(--sea);color:#fff;border-radius:12px;padding:11px 20px;font-weight:700}
+.btn.ghost{background:#fff;color:var(--deep);border:1.5px solid var(--sea)}
+#msg{width:100%;color:var(--leaf);font-weight:600}
+.row2{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.pager{display:flex;justify-content:space-between;gap:8px;margin:12px 0}
+.empty{padding:26px;text-align:center;font-size:18px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;box-shadow:0 -3px 14px #07364422;display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:9}
+nav button{flex:1;max-width:150px;border:0;background:none;border-radius:14px;padding:6px;font-size:12px;color:var(--mute)}
+nav button i{display:block;font-style:normal;font-size:22px}
+nav button.on{background:#e3f2f1;color:var(--deep);font-weight:700}
+footer{text-align:center;padding:18px;color:var(--deep);font-weight:600}
+body.sub header{padding:12px 16px 30px}body.sub header p{font-size:11px;margin-top:2px}body.sub h1{font-size:22px}
+@media print{nav,.add,.back,.row2,.pager{display:none}body{background:#fff;padding:0}header{-webkit-print-color-adjust:exact;print-color-adjust:exact}.card{box-shadow:none;border:1px solid #ccc}.row{min-height:0;padding:3px 10px;break-inside:avoid}.row input{width:14px;height:14px}}
+</style>
+</head>
+<body>
+<header>
+<h1>🌴 Moz 2026 🐬</h1>
+<p id="sync">Gedeelde paklys · almal sien dieselfde tickies</p>
+<svg viewBox="0 0 400 28" preserveAspectRatio="none"><path fill="#fdf6e8" d="M0 18 Q50 0 100 14 T200 14 T300 14 T400 10 V28 H0Z"/></svg>
+</header>
+<main id="app"></main>
+<footer>☀️🏖️ Ry veilig en geniet dit! 🦐🍹</footer>
+<nav id="nav"></nav>
+
+<template id="remind"><div class="card"><details><summary>⚠️ Maak eers hierdie reg</summary><ul><li><b>Tydelike invoerverklaring (TID):</b> die grenspos is nie ingevul nie. Vul in, teken en druk <b>2 kopieë</b>.</li><li><b>SARS Traveller Declaration:</b> doen dit aanlyn omtrent 24 uur voor julle ry.</li><li><b>Paspoorte:</b> net joune is in die dokumente-vouer. Kyk al vier s’n se vervaldatums na.</li></ul></details></div></template>
+
+<script>
+// "Item~hoeveelheid~status"  status: h = het dit, k = moet nog kry, i = voorstel
+const D=[
+["dok","📄 Dokumente","Persoonlik",["Paspoorte – al 4~~h","Geldige bestuurslisensie~~h","Kinders se geboortesertifikate~~h","Kopieë van geboortesertifikate~~k","Mediese fonds kaart~~i","Bankkaarte en kontant (Rand / Meticais)~~i","Dokter se voorskrif~~h"]],
+["dok","📄 Dokumente","Voertuig",["Lisensieskyf geldig~~h","Voertuigregistrasie (NATIS kopie)~~h","MFC grensbrief~~h","Santam brief: dekking in Mosambiek~~h","Derdeparty-sertifikaat (Hollard)~~h","Eis-wenke (Hollard) – gedruk~~i"]],
+["dok","📄 Dokumente","Grens",["SARS Traveller Declaration aanlyn (24 uur voor die tyd)~~k","TID – ingevul, geteken, 2 kopieë~~k","Bewys van aankoop: ASUS laptop~~h","Bewys van aankoop: Lenovo tablet~~h","Tydelike Invoerpermit (TIP) – by die Mos-grens~~k"]],
+["4x4","🚙 Voertuig & 4x4","Veiligheid",["Swart-en-wit ZA-plakker~~h","Reflektiewe veiligheidsbaadjie per persoon~~h","Brandblusser~~h","Spaarsleutels vir voertuig en slotte~~k"]],
+["4x4","🚙 Voertuig & 4x4","4x4 toerusting",["Banddrukmeter~~h","Lugkompressor~~h","Herwinningstou / strap~~h","Domkrag~~h","Gadgets (manne-dinge)~~h"]],
+["strand","🏖️ Strand","",["Gazebo / strandsambreel~~h","Strandhanddoeke~~h","Strandsak~~h","Cooler~~h","Sonbril~~h","Sonhoed~~h","Sonroom~~h","Aftersun~~k","Strandspeelgoed~~h","Snorkel en masker~~h","Flippers / fins~~h","Duikbril~~h","Body board~~h","Kite (net vir pappa)","Aqua-/waterskoene~~h"]],
+["klere","👕 Klere","Per persoon – pak vir 9 dae, ons kan was",["Slaapklere","Onderklere","Reënbaadjie","Warm top of twee","Lang broek","Somersklere","Swemklere","Oefenklere","Plakkies / tekkies / sandale / pantoffels","Pakkie vir die 21ste"]],
+["bad","🧴 Badgoed","",["Tandeborsel, tandepasta, mondspoel, vlos","Gesigseep en room","Showergel / lyfseep / handeseep","Seep~2~h","Lyfroom / handeroom","Shampoo en conditioner~2~h","Detangler","Borsel / kam / partingborsel","Haarsproei / gel","Knippies / rekkies / clawclips","Deodorant / roll-on","Waslap / stortspons","Badhanddoeke","Naelborsel / naelknipper / acetone","Voetskuurder","Skeermes / skeerroom","Oorstokkies","Grimering","Haardroër / straightener","Tweezer","Dames-dinge"]],
+["med","💊 Medies","Medisyne",["Chroniese medisyne – genoeg vir die hele tyd~~i","Rehidrate","Smecta~2~h","Naarheidmedisyne~2~h","Maagpynmedisyne~~h","Hyospasmol~3~h","Hoofpyn- en koorsmedisyne~~h","Genpain~2~h","Ibumax~3~h","Neurofen~1~h","Karsiek~1~h","Otrivin~1~h","Allergiemedisyne~~h","Keelseer- en verkouemedisyne~~h","Seesiekpilletjies~~h","Vicks","Chill-pilletjies~~n","Oogdruppels~~n"]],
+["med","💊 Medies","Noodhulp en beskerming",["Pleisters~~h","Verband","Dettol~~h","Watte~~h","Lyfseersalf~~h","Salf vir byte / brand / uitslag~~h","Muskietweerder (BuggerOff)~1~h","Insekdoder~~h","Sunblock SPF50~1~h"]],
+["kos","🍖 Kos","Vleis – 6 braaie",["Braai 1: Boerewors~1 pak~h","Braai 1: Rump~1~h","Braai 2: Rib eye~1 pak~h","Braai 2: Ontbeende hoenderdye~1~h","Braai 3: Boerewors~1 pak~h","Braai 3: Ontbeende hoenderdye~1~h","Braai 4: Varkbraaiwors~1 pak~h","Braai 4: Ontbeende hoenderdye~1~h","Braai 5: Varkbraaiwors~1 pak~h","Braai 5: Lamtjops~1~h","Braai 6: Pork griller~1 pak~h","Braai 6: Beef espetada~1~h","Braai 6: Russiese wors~1~h","Pasta-aand: beesmaalvleis~1 kg~h"]],
+["kos","🍖 Kos","Brunch – French toast (24 mense)",["Spekvleis (Eskort)~2 × 500 g~h","Cheese grillers~1,5 kg~h","Brood~3","Eiers~20","Stroop~1~h","Kaas (groot blok)~1~h"]],
+["kos","🍖 Kos","Wraps en toasties",["Nuggets~2 pakke~h","Chicken crumbed strips~2 pakke~h","Spekvleis~2 × 500 g~h"]],
+["kos","🍖 Kos","Bykosse: braai en Kersfees (24 mense)",["Wortels","Komkommers~6","Feta~1","Cranberries~1~h","Slaaisous~1~h","Kersete-bykos se bestanddele~~k"]],
+["kos","🍖 Kos","Harvest table",["Frozen cocktail sausage rolls~2","Viennas~1~h","Tandestokkies~~h","Room-kaas~1","Bacon kips~1~h","Nuggets~1~h","Crackers, pretzels, doopsous, vrugte~~h"]],
+["kos","🍖 Kos","Ons ekstras",["Brood~5","Mini buns~3","Wraps~2","Kaas~3~h","Feta~1","Botter~1~h","Olie~1~h","Kaassmeer~1~h","Nutella~1","Mayonnaise~1~h","Spur-sous~1~h","Aromat~1~h","Braai spice~1~h","Spagetti~1~h","Mac & cheese pakkies~6~h","2-minuut noodles~10~h","Melk~6~h","Cremora~1~h","Koffie~1~h","Cappuccino~3~h","Suiker~2 kg~h","Sap (Oros)~3 × 5 L~h","Appels~2 pakke","Avo (hard)~1 pak","Blikvrugte~4~h","Biltong~1~h","Droëwors~3~h","Chips~10~h","Mikrogolf-springmielies~5","Sweeties~20~h"]],
+["kos","🍖 Kos","Kruideniersware – kontroleer ook",["Lean mince, spagetti, kaas, tamatiepuree~~h","Koeldrank / ysies~~k","Koekies / beskuit~~k","Sout, peper, asyn, knoffel~~h","Langlewe / boksie melk~~h","Ontbytpap, jogurt, eiers, worsies~~k","Tamatie-, Worcester-, blatjang-, chilli-sous, mostert~~h","Tee / Milo~~h","Tuna~~k","Konfyt / Bovril / grondboontjiebotter~~h","Margarien / olyfolie~~h"]],
+["kos","🍖 Kos","Drinkgoed (nog onseker)",["Water (5 L)~6~k","Koeldrank (Coke 2 L)~10~k","Drostdy-Hof Extra Light~2 × 2 L~k","Klipdrift Premium~2~k","Joe se sous~~h"]],
+["huis","🧽 Huishoudelik","",["Waspoeier~1~k","Sunlight-skottelgoedseep~1~k","Swartsakke~1~h","Ziplock-sakke~1~h","Foelie~1~h","Houtskool / Blitz / hout","Kussing en komfy bersie (as nodig)","Koplig / flits~~h","Sambreel~~h"]],
+["elek","🔌 Elektronika","Op die TID-lys (wys by grens)",["ASUS laptop + laaier~~h","iPad + laaier~~h","Lenovo tablet + laaier~~h","National Luna yskas 45 L~~h","National Luna yskas 20 L~~h","Mobi-Volt 1000 W kragbron~~h"]],
+["elek","🔌 Elektronika","Ander",["Selfone en laaiers","Verlengkoord / 2-punt proppe"]],
+["kers","🎄 Kersfees","",["Kersdekor~~h","Geskenk – een per persoon~~h","Dames geskenk (R250)~2~h","Mans geskenk (R250)~1~h","Lekkergoed-geskenkpakkie (R50)~1~h","Kershemp~~h","Kershoed / bykomstighede~~h","Eddie se pakkie vuurwerke (kyk of dit toegelaat word)"]],
+["pret","🎲 Ekstras","",["Leesboek / paint by numbers / kaarte / bordspeletjies","Juwele / horlosie"]]
+];
+const KEY="moz2026";
+// key: [ikoon, naam, kleur]
+const C={dok:["📄","Dokumente","#3d6fb4"],klere:["👕","Klere","#8a5cc2"],kos:["🍖","Kos","#c8502e"],strand:["🏖️","Strand","#f7a62b"],bad:["🧴","Badgoed","#21a0b5"],med:["💊","Medies","#d6456b"],"4x4":["🚙","Voertuig & 4x4","#5d6b3a"],elek:["🔌","Elektronika","#44526b"],kers:["🎄","Kersfees","#2f8f4e"],huis:["🧽","Huishoudelik","#9a7b4f"],pret:["🎲","Ekstras","#e07b9c"]};
+const KEYS=Object.keys(C);
+const BADGE={h:['het','het dit'],k:['kry','moet nog kry'],i:['idee','voorstel']};
+let S={t:{},x:[]},page="tuis",hide=false,msg="",addCat="pret",draft="";
+const API="https://script.google.com/macros/s/AKfycbwyUHiDV48NtXZagsuHFMpcqI1RqaQIyYMtXaJO7ur--32_XB1guR7zN5L8tJve7F7u/exec";
+const K=(()=>{const m=location.hash.match(/k=([\w-]+)/);try{if(m)localStorage.setItem(KEY+"k",m[1]);return m?m[1]:localStorage.getItem(KEY+"k")||""}catch(e){return m?m[1]:""}})();
+let srv={},Q={},busy=false,note="";
+try{const c=JSON.parse(localStorage.getItem(KEY+"s")||"{}");srv=c.srv||{};Q=c.Q||{}}catch(e){}
+function build(){
+  const all=Object.assign({},srv,Q);S={t:{},x:[]};
+  for(const id in all){
+    if(!all[id])continue;
+    if(id.startsWith("a:")){const p=id.split("|");S.x.push({k:p[1],n:p.slice(2).join("|")})}
+    else S.t[id]=1;
+  }
+}
+const keep=()=>{try{localStorage.setItem(KEY+"s",JSON.stringify({srv,Q}))}catch(e){}};
+function put(id,v){Q[id]=v;keep();build();sync()}
+function status(t){note=t;const e=document.getElementById("sync");if(e)e.textContent=t}
+async function sync(){
+  if(!K){status("⚠️ Gebruik die volle link wat vir julle gestuur is");return}
+  if(busy)return;busy=true;
+  try{
+    const sent=Object.assign({},Q);
+    if(Object.keys(sent).length){
+      const r=await fetch(API,{method:"POST",body:JSON.stringify({type:"moz",key:K,ops:sent})});
+      if((await r.text())!=="ok")throw 0;
+    }
+    const d=await(await fetch(API+"?type=moz&key="+encodeURIComponent(K)+"&n="+Date.now())).json();
+    if(!d.state)throw 0;
+    const before=JSON.stringify(S);
+    srv=d.state;for(const id in sent)if(Q[id]===sent[id])delete Q[id];
+    keep();build();status("✔ Gedeel met almal");
+    if(JSON.stringify(S)!==before)draw();
+  }catch(e){status("📴 Nie gekoppel nie – jou tickies word later gestuur")}
+  busy=false;
+  if(Object.keys(Q).length&&note[0]==="✔")sync();
+}
+build();
+const $=(n,c,t)=>{const e=document.createElement(n);if(c)e.className=c;if(t!=null)e.textContent=t;return e};
+const btn=(c,t,f)=>{const b=$("button",c,t);b.type="button";b.onclick=f;return b};
+
+function items(){
+  const out=[];
+  D.forEach(([k,,sub,list])=>list.forEach(s=>{const [n,q,st]=s.split("~");if(st!=="n")out.push({k,sub,n,q,st,id:k+"|"+sub+"|"+n})}));
+  S.x.forEach(x=>out.push({k:x.k,sub:"Bygevoeg",n:x.n,id:"x|"+x.k+"|"+x.n}));
+  return out;
+}
+const count=list=>list.filter(i=>S.t[i.id]).length;
+const meter=(d,n)=>{const m=$("div","meter"),u=$("u");u.style.width=(n?100*d/n:0)+"%";m.append(u);return m};
+
+function total(app,all){
+  const d=count(all),p=all.length?Math.round(100*d/all.length):0;
+  const box=$("div","card total"),ring=$("div","ring"),txt=$("div");
+  ring.style.background="conic-gradient(var(--leaf) "+p+"%,#eee6d3 0)";ring.append($("b",0,p+"%"));
+  txt.append($("strong",0,d===all.length?"Alles is in! 🎉":d+" van "+all.length+" gepak"),$("span",0,d===all.length?"Lekker ry!":"Nog "+(all.length-d)+" om te pak"));
+  box.append(ring,txt);app.append(box);
+}
+function addBox(app){
+  const box=$("div","card add"),inp=$("input"),sel=$("select"),m=$("div",0,msg);
+  inp.placeholder="➕ Iets vergeet? Tik dit hier…";inp.id="addn";m.id="msg";
+  KEYS.forEach(k=>sel.add(new Option(C[k][0]+" "+C[k][1],k)));
+  sel.value=C[page]?page:addCat;sel.onchange=()=>addCat=sel.value;
+  const go=()=>{
+    const n=inp.value.trim(),k=sel.value;if(!n)return;addCat=k;
+    if(items().some(i=>i.k===k&&i.n===n))msg="“"+n+"” is reeds op die lys.";
+    else{draft="";put("a:|"+k+"|"+n,1);msg="✔ “"+n+"” bygevoeg by "+C[k][1]+"."}
+    draw();
+  };
+  inp.value=draft;inp.oninput=()=>draft=inp.value;
+  inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();go()}};
+  const b=btn("btn","Voeg by",go);b.id="addb";
+  box.append(inp,sel,b,m);app.append(box);
+}
+function row(i){
+  const l=$("label","row"+(S.t[i.id]?" done":"")),c=$("input"),t=$("span","t",i.n);
+  c.type="checkbox";c.checked=!!S.t[i.id];
+  c.onchange=()=>{put(i.id,c.checked?1:0);draw()};
+  if(i.q)t.append(" ",$("span","q","× "+i.q));
+  l.append(c,t);
+  if(BADGE[i.st]&&!S.t[i.id])l.append($("span","b "+BADGE[i.st][0],BADGE[i.st][1]));
+  return l;
+}
+function category(app,k,all){
+  const mine=all.filter(i=>i.k===k),show=mine.filter(i=>!hide||!S.t[i.id]);
+  [...new Set(show.map(i=>i.sub))].forEach(sub=>{
+    const title=[page==="alles"?C[k][0]+" "+C[k][1]:"",sub].filter(Boolean).join(" · ");
+    if(title)app.append($("h4",0,title));
+    const card=$("div","card list");show.filter(i=>i.sub===sub).forEach(i=>card.append(row(i)));
+    app.append(card);
+  });
+  return show.length;
+}
+function home(app,all){
+  total(app,all);
+  const g=$("div","grid");
+  KEYS.forEach(k=>{
+    const mine=all.filter(i=>i.k===k),d=count(mine),t=btn("tile"+(d===mine.length?" full":""),null,()=>go(k));
+    t.style.setProperty("--c",C[k][2]);
+    t.append($("i",0,C[k][0]),$("b",0,C[k][1]),$("small",0,d===mine.length?"✔ Klaar":d+" van "+mine.length),meter(d,mine.length));
+    g.append(t);
+  });
+  app.append(g);
+  addBox(app);
+  app.append(document.getElementById("remind").content.cloneNode(true));
+}
+function pageHead(app,title){
+  const h=$("div","phead");h.append(btn("back","‹ Tuis",()=>go("tuis")),$("h2",0,title));app.append(h);
+}
+function sos(app){
+  pageHead(app,"🆘 Nood");
+  const card=$("div","card"),d=$("details"),ul=$("ul");d.open=true;d.append($("summary",0,"Ongeluk in Mosambiek"));
+  ["Moenie skuld erken, iets belowe of betaal nie.","Meld dadelik by die polisie en kry ’n saaknommer. Neem foto’s.","Laat weet Hollard binne 7 dae.","Hollard Mosambiek: +258 84 32 29 910 · +258 84 38 02 104 · +258 21 35 77 00","Noodhulp op jou sertifikaat: +258 84 401 2577 · +258 84 401 3066","Hollsure SA: +27 84 947 4174"].forEach(s=>ul.append($("li",0,s)));
+  d.append(ul);card.append(d);app.append(card);
+}
+function draw(){
+  setTimeout(()=>status(note));
+  const app=document.getElementById("app"),all=items();app.textContent="";document.body.classList.toggle("sub",page!=="tuis");
+  if(page==="tuis")home(app,all);
+  else if(page==="nood")sos(app);
+  else{
+    const one=C[page];
+    pageHead(app,one?one[0]+" "+one[1]:"📋 Alles");
+    total(app,one?all.filter(i=>i.k===page):all);
+    const tools=$("div","row2");
+    tools.append(btn("btn"+(hide?"":" ghost"),hide?"✔ Net wat nog oor is":"Wys net wat nog oor is",()=>{hide=!hide;draw()}));
+    if(!one){
+      tools.append(btn("btn ghost","🖨️ Druk",()=>window.print()));
+    }
+    app.append(tools);
+    let n=0;(one?[page]:KEYS).forEach(k=>n+=category(app,k,all));
+    if(!n)app.append($("div","card empty","🎉 Alles hier is gepak!"));
+    if(one){
+      addBox(app);
+      const i=KEYS.indexOf(page),p=$("div","pager"),a=KEYS[(i+KEYS.length-1)%KEYS.length],b=KEYS[(i+1)%KEYS.length];
+      p.append(btn("btn ghost","‹ "+C[a][1],()=>go(a)),btn("btn",C[b][1]+" ›",()=>go(b)));
+      app.append(p);
+    }
+  }
+  [...document.querySelectorAll("#nav button")].forEach(b=>b.classList.toggle("on",b.dataset.p===page+(page==="alles"&&hide?"-oor":"")));
+}
+function go(p,onlyLeft){
+  page=p;hide=!!onlyLeft;msg="";draw();window.scrollTo(0,0);
+  try{history.pushState(p,"")}catch(e){}
+}
+window.onpopstate=e=>{page=e.state||"tuis";msg="";draw()};
+[["tuis","🏠","Tuis","tuis"],["alles","📋","Alles","alles"],["alles-oor","⏳","Nog oor","alles"],["nood","🆘","Nood","nood"]].forEach(([id,ic,name,p])=>{
+  const b=btn(0,null,()=>go(p,id==="alles-oor"));b.dataset.p=id;b.append($("i",0,ic),document.createTextNode(name));
+  document.getElementById("nav").append(b);
+});
+draw();status(note||"Laai…");sync();
+setInterval(()=>{if(!document.hidden)sync()},15000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()});
+window.addEventListener("online",sync);
+</script>
+</body>
+</html>
