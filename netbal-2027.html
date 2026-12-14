@@ -84,7 +84,7 @@ select{font:inherit;padding:8px;border:1.5px solid #c9d2e3;border-radius:10px;ba
 .goal{display:block;width:100%;border:0;border-radius:12px;background:var(--c);color:#fff;font-weight:800;font-size:18px;padding:16px 0;touch-action:manipulation}.undo{border:0;background:none;color:var(--mute);padding:8px;font-size:13px}
 .live .acts{justify-content:center}.now{display:block;width:100%;margin-top:12px;border:0;border-radius:14px;background:var(--lose);color:#fff;font-weight:800;padding:12px}
 @media print{.now,.goal,.undo,.live .acts{display:none}}
-.ev.now{margin-top:12px}
+.ev.livetop{margin-top:12px}.tally+.hero,.tally~.hero,.cal+.hero{margin-top:12px}
 </style>
 </head>
 <body>
@@ -386,7 +386,7 @@ function draw(){
     box.style.setProperty("--c","var("+col+")");box.append($("span",0,n),$("b",0,w+" W · "+l+" V · "+(g.length-w-l)+" G"),$("span",0,"Doele "+g.reduce((s,x)=>s+x.us,0)+" – "+g.reduce((s,x)=>s+x.them,0)));tally.append(box);
   });
   const mine=all.filter(g=>EV.some(e=>e.id===g.ev&&(!school||e.s===school)));
-  mine.filter(g=>g.live).forEach(g=>{const e=EV.find(x=>x.id===g.ev),c=$("div","ev now");c.style.setProperty("--c","var("+S[e.s][1]+")");
+  mine.filter(g=>g.live).forEach(g=>{const e=EV.find(x=>x.id===g.ev),c=$("div","ev livetop");c.style.setProperty("--c","var("+S[e.s][1]+")");
     c.append($("span","tag",S[e.s][0]),$("strong",0," "+e.t));liveBox(c,g);app.append(c)});
   app.append(bar);app.append(tally);
   const done=mine.filter(g=>g.played&&!g.live).sort((x,y)=>y.ts-x.ts).slice(0,onlyScores?0:4);
