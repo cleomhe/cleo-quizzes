@@ -92,6 +92,7 @@ select{font:inherit;padding:8px;border:1.5px solid #c9d2e3;border-radius:10px;ba
 .bar{flex-wrap:nowrap!important;overflow-x:auto;gap:6px!important}.bar .chip{white-space:nowrap;padding:8px 11px;font-size:13px}.bar{scrollbar-width:none}.chip.print{display:block;margin:18px auto 0}
 @media print{.chip.print{display:none}}
 .res>strong{display:block;margin-top:4px}.res>small{color:var(--mute)}.res h3{margin:12px 0 2px;font-size:13px}.res h4{margin:10px 0 2px;font-size:12px;color:var(--c)}.res .game span{flex:1}
+.boxes{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px}.boxes>span{flex:1 1 100%;color:var(--mute);font-size:12px}.boxes input{width:20px;height:20px;vertical-align:-5px}
 </style>
 </head>
 <body>
@@ -168,9 +169,10 @@ const EV=[...AFF.map(e=>["A",...e]),...ZWA.map(e=>["Z",...e])].map(([s,a,b,t,who
 try{const a=localStorage.getItem("netadmin");if(a&&!/[uv]=/.test(location.hash))history.replaceState(null,"","#u="+a)}catch(e){}
 const U=(location.hash.match(/u=(\w+)/)||[])[1]||"";
 let me=null;try{if(U)me=JSON.parse(localStorage.getItem("netme:"+U)||"null")}catch(e){}
-const VIEW=(location.hash.match(/v=([AZ]?)(1[4-7])?/)||[]),VS_=me?(me.see.length>1?"":me.see):VIEW[1]||"",VA=me?me.age:VIEW[2]||"";
+const VIEW=(location.hash.match(/v=([AZ]?)(1[4-7](?:,1[4-7])*)?/)||[]),VS_=me?(me.see.length>1?"":me.see):VIEW[1]||"",VA=me?me.age:VIEW[2]||"";
 if(U&&!me)EV.length=0;
 // the age groups an event names; none named means it applies to all
+const VAS=VA?VA.split(","):[],ageText=a=>a.split(",").map(v=>"o/"+v).join(" + ");
 const ages=e=>{const t=e.t+" "+e.who,out=new Set(),add=(x,y)=>{for(let n=x;n<=Math.min(y,17);n++)out.add(n)};
   t.replace(/o\/(\d\d)\s*[–-]\s*(?:o\/)?(\d\d)/g,(m,x,y)=>add(+x,+y));
   t.replace(/(?:o\/|\b)(1[4-7])(?=\s?A\b|\b)/g,(m,x)=>add(+x,+x));
@@ -178,7 +180,7 @@ const ages=e=>{const t=e.t+" "+e.who,out=new Set(),add=(x,y)=>{for(let n=x;n<=Ma
   if(/gr ?8/i.test(t))add(14,14);
   if(/eerstes|tweedes|1ste/i.test(t))add(17,17);
   return out};
-if(VS_||VA){for(let i=EV.length-1;i>=0;i--){const e=EV[i];if((VS_&&e.s!==VS_)||(VA&&ages(e).size&&!ages(e).has(+VA)))EV.splice(i,1)}}
+if(VS_||VA){for(let i=EV.length-1;i>=0;i--){const e=EV[i];if((VS_&&e.s!==VS_)||(VA&&ages(e).size&&!VAS.some(v=>ages(e).has(+v))))EV.splice(i,1)}}
 const SCHOOLS=Object.entries(S).filter(([k])=>!VS_||k===VS_);
 const M=["Januarie","Februarie","Maart","April","Mei","Junie","Julie","Augustus","September"],DAY=["So","Ma","Di","Wo","Do","Vr","Sa"];
 const KEY="netbal2027"+((location.hash.match(/u=(\w+)/)||[])[1]||"");
@@ -193,7 +195,7 @@ const status=t=>document.getElementById("sync").textContent=t;
 // a score is kept in the item name: net|event|time|us|them|opponent
 function games(){
   if(!K)return [];
-  const fits=g=>!VA||!g.team||g.team.startsWith("o/"+VA);
+  const fits=g=>!VA||!g.team||VAS.some(v=>g.team.startsWith("o/"+v));
   const all=Object.assign({},srv,Q);
   return Object.keys(all).filter(id=>id.startsWith("net|")&&all[id]).map(id=>{const p=id.split("|");return{id,ev:p[1],ts:p[2],us:+p[3],them:+p[4],opp:p[5]||"",time:p[6]||"",live:p[7]==="L",team:p[8]||"",played:p[3]!==""}}).filter(fits).sort((a,b)=>a.time.localeCompare(b.time)||a.ts.localeCompare(b.ts));
 }
@@ -224,7 +226,7 @@ function crest(s,cls){
   i.onerror=()=>{d.textContent="";d.append($("b",0,LOGO[s][1]))};d.append(i);return d;
 }
 document.querySelectorAll("header .crest").forEach(h=>VS_&&h.dataset.s!==VS_?h.remove():h.replaceWith(crest(h.dataset.s)));
-if(VS_||VA){const x=document.querySelector("header");[...x.querySelectorAll("*")].forEach(n=>{if(n.tagName==="SPAN"&&n.textContent.includes("Affies & Zwartkop"))n.lastChild.textContent=(VS_?S[VS_][0]:"Affies & Zwartkop")+(VA?" · o/"+VA:"")})}
+if(VS_||VA){const x=document.querySelector("header");[...x.querySelectorAll("*")].forEach(n=>{if(n.tagName==="SPAN"&&n.textContent.includes("Affies & Zwartkop"))n.lastChild.textContent=(VS_?S[VS_][0]:"Affies & Zwartkop")+(VA?" · "+ageText(VA):"")})}
 function hero(app,e){
   if(!e)return;
   const now=new Date();now.setHours(0,0,0,0);
@@ -378,19 +380,28 @@ async function saveUser(u){
   catch(e){status("⚠️ Kon nie stoor nie – probeer weer")}
 }
 function sel(k,opts,def){const x=$("select");Object.entries(opts).forEach(([v,n])=>{const o=$("option",0,n);o.value=v;x.append(o)});x.value=draft[k]??def;x.onchange=()=>draft[k]=x.value;return x}
+function ageBoxes(def){
+  const w=$("div","boxes"),now=()=>(draft.age??def).split(",").filter(Boolean);
+  w.append($("span",0,"Ouderdom (niks gemerk = alles):"));
+  ["14","15","16","17"].forEach(v=>{const l=$("label"),c=$("input");c.type="checkbox";c.checked=now().includes(v);
+    c.onchange=()=>{draft.age=(c.checked?[...now(),v]:now().filter(x=>x!==v)).sort().join(",");open=open||"u:new"};
+    l.append(c,document.createTextNode(" o/"+v));w.append(l)});
+  Object.defineProperty(w,"value",{get:()=>now().join(",")});
+  return w;
+}
 function admin(app){
   const box=$("div","adm");
   box.append($("strong",0,"👤 Wie sien wat ("+users.length+")"));
   users.forEach(u=>{
     const r=$("div","person"),t=$("div");
-    t.append($("strong",0,u.name+(u.pos?" · "+u.pos:"")),$("small",0,SEES[u.see]+(u.age?" · o/"+u.age:" · alle ouderdomme")+(u.score?" · mag tellings insit":" · net kyk")));
+    t.append($("strong",0,u.name+(u.pos?" · "+u.pos:"")),$("small",0,SEES[u.see]+(u.age?" · "+ageText(u.age):" · alle ouderdomme")+(u.score?" · mag tellings insit":" · net kyk")));
     r.append(t,btn("addb","Kopieer link",ev=>navigator.clipboard.writeText(link(u.key)).then(()=>ev.target.textContent="Gekopieer ✔").catch(()=>prompt("Kopieer die link",link(u.key)))),
       btn("addb","Verander",()=>{open="u:"+u.key;draft={adm:true};draw()}),
       btn("addb","Verwyder",ev=>{if(ev.target.dataset.sure)saveUser(Object.assign({},u,{removed:1}));else{ev.target.dataset.sure=1;ev.target.textContent="Seker?"}}));
     box.append(r);
   });
   const old=users.find(u=>open==="u:"+u.key),f=$("div","form"),n=field("name","opp","Naam",false,old&&old.name),pos=field("pos","opp","Posisie (afrigter, ouma …)",false,old&&old.pos);
-  const see=sel("see",SEES,old?old.see:"A"),ag=sel("age",{"":"Alle ouderdomme","14":"Net o/14","15":"Net o/15","16":"Net o/16","17":"Net o/17"},old?old.age:""),can=sel("score",{"0":"Net kyk","1":"Mag tellings insit"},old?String(old.score):"0");
+  const see=sel("see",SEES,old?old.see:"A"),ag=ageBoxes(old?old.age:""),can=sel("score",{"0":"Net kyk","1":"Mag tellings insit"},old?String(old.score):"0");
   [n,pos].forEach(x=>x.addEventListener("focus",()=>open=open||"u:new"));
   f.append(n,pos,see,ag,can,btn("save",old?"Stoor verandering":"Voeg persoon by",()=>{
     if(!n.value.trim())return n.focus();
