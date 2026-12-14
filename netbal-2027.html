@@ -91,6 +91,7 @@ select{font:inherit;padding:8px;border:1.5px solid #c9d2e3;border-radius:10px;ba
 .vs{display:block;font-style:normal;font-weight:800;color:var(--c)}
 .bar{flex-wrap:nowrap!important;overflow-x:auto;gap:6px!important}.bar .chip{white-space:nowrap;padding:8px 11px;font-size:13px}.bar{scrollbar-width:none}.chip.print{display:block;margin:18px auto 0}
 @media print{.chip.print{display:none}}
+.res>strong{display:block;margin-top:4px}.res>small{color:var(--mute)}.res h3{margin:12px 0 2px;font-size:13px}.res h4{margin:10px 0 2px;font-size:12px;color:var(--c)}.res .game span{flex:1}
 </style>
 </head>
 <body>
@@ -399,6 +400,27 @@ function admin(app){
   box.append(f);app.append(box);
 }
 let onlyScores=false;
+// which day of a tournament a game was entered on (empty if it was entered on another day)
+const gameDay=(e,g)=>{const t=new Date(+g.ts),d=new Date(t.getFullYear(),t.getMonth(),t.getDate());return t.getFullYear()===2027&&d>=day(e.a)&&d<=day(e.b||e.a)?d:null};
+const fmt=d=>d.getDate()+" "+M[d.getMonth()];
+function results(app,list,all){
+  list.forEach(e=>{
+    const gs=all.filter(g=>g.ev===e.id&&(g.played||g.live));if(!gs.length)return;
+    const box=$("div","cal res");box.style.setProperty("--c","var("+S[e.s][1]+")");
+    box.append($("span","tag",S[e.s][0]),$("strong",0,e.t),$("small",0,fmt(day(e.a))+(e.b?" – "+fmt(day(e.b)):"")+" 2027"));
+    const days={};gs.forEach(g=>{const d=gameDay(e,g),k=e.b&&d?d.getTime():0;(days[k]=days[k]||[]).push(g)});
+    Object.keys(days).sort().forEach(k=>{
+      if(+k)box.append($("h3",0,DAY[new Date(+k).getDay()]+" "+fmt(new Date(+k))));
+      const ag={};days[k].forEach(g=>{const n=g.team||"Span onbekend";(ag[n]=ag[n]||[]).push(g)});
+      Object.keys(ag).sort().forEach(n=>{
+        box.append($("h4",0,n));
+        ag[n].forEach(g=>{const r=g.us>g.them?"W":g.us<g.them?"V":"G",l=$("div","game "+(g.live?"":r));
+          l.append($("span",0,(g.time?g.time+" · ":"")+"teen "+(g.opp||"?")+(g.live?" · 🔴 lewendig":"")),$("b",0,g.us+" – "+g.them));box.append(l)});
+      });
+    });
+    app.append(box);
+  });
+}
 function draw(){
   const app=document.getElementById("app"),all=games();app.textContent="";
   const bar=$("div","bar");
@@ -428,7 +450,8 @@ function draw(){
   const list=EV.filter(e=>(!school||e.s===school)&&(!onlyScores||all.some(g=>g.ev===e.id))),now=new Date();now.setHours(0,0,0,0);
   const next=list.find(e=>day(e.b||e.a)>=now);
   let month="";
-  list.forEach(e=>{const m=M[day(e.a).getMonth()];if(m!==month){month=m;app.append($("h2",0,m+" 2027"))}app.append(card(e,all,next))});
+  if(onlyScores)results(app,list,all);
+  else list.forEach(e=>{const m=M[day(e.a).getMonth()];if(m!==month){month=m;app.append($("h2",0,m+" 2027"))}app.append(card(e,all,next))});
   if(onlyScores&&!list.length)app.append($("p","note","Nog geen tellings nie. Hulle wys hier sodra iemand een insit."));
   app.append(btn("chip print","🖨️ Druk vir die muur",()=>window.print()));
   app.append($("p","note","Datums is tentatief, volgens die twee skole se programme. Kyk vir veranderinge."));
