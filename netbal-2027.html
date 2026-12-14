@@ -135,9 +135,14 @@ const ZWA=[
 ];
 const S={A:["Affies","--a"],Z:["Zwartkop","--z"]};
 const EV=[...AFF.map(e=>["A",...e]),...ZWA.map(e=>["Z",...e])].map(([s,a,b,t,who,where,opp])=>({s,a,b,t,who,where,opp:opp||"",id:s+a+(t.replace(/[^a-z0-9]/gi,"").slice(0,12))})).sort((x,y)=>x.a.localeCompare(y.a)||x.s.localeCompare(y.s));
+// a view link (#v=A17, #v=Z14, #v=A) shows only that school and age group; no key, so no scores
+const VIEW=(location.hash.match(/v=([AZ]?)(14|17)?/)||[]),VS_=VIEW[1]||"",VA=VIEW[2]||"";
+const age=e=>{const t=e.t+" "+e.who,a=/gr ?8|o\/14/i.test(t),b=/o\/1[678]|eerstes|1ste/i.test(t);return a&&!b?"14":b&&!a?"17":""};
+if(VS_||VA){for(let i=EV.length-1;i>=0;i--){const e=EV[i];if((VS_&&e.s!==VS_)||(VA&&age(e)&&age(e)!==VA))EV.splice(i,1)}}
+const SCHOOLS=Object.entries(S).filter(([k])=>!VS_||k===VS_);
 const M=["Januarie","Februarie","Maart","April","Mei","Junie","Julie","Augustus","September"],DAY=["So","Ma","Di","Wo","Do","Vr","Sa"];
 const KEY="netbal2027";
-const K=(()=>{const m=location.hash.match(/k=([\w-]+)/);try{if(m)localStorage.setItem("moz2026k",m[1]);return m?m[1]:localStorage.getItem("moz2026k")||""}catch(e){return m?m[1]:""}})();
+const K=/v=/.test(location.hash)?"":(()=>{const m=location.hash.match(/k=([\w-]+)/);try{if(m)localStorage.setItem("moz2026k",m[1]);return m?m[1]:localStorage.getItem("moz2026k")||""}catch(e){return m?m[1]:""}})();
 let srv={},Q={},busy=false,school="",open="",draft={};
 try{const c=JSON.parse(localStorage.getItem(KEY)||"{}");srv=c.srv||{};Q=c.Q||{}}catch(e){}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({srv,Q}))}catch(e){}};
@@ -146,12 +151,13 @@ const btn=(c,t,f)=>{const b=$("button",c,t);b.type="button";b.onclick=f;return b
 const status=t=>document.getElementById("sync").textContent=t;
 // a score is kept in the item name: net|event|time|us|them|opponent
 function games(){
+  if(!K)return [];
   const all=Object.assign({},srv,Q);
   return Object.keys(all).filter(id=>id.startsWith("net|")&&all[id]).map(id=>{const p=id.split("|");return{id,ev:p[1],ts:p[2],us:+p[3],them:+p[4],opp:p[5]||"",time:p[6]||"",played:p[3]!==""}}).sort((a,b)=>a.time.localeCompare(b.time)||a.ts.localeCompare(b.ts));
 }
 function put(id,v){Q[id]=v;keep();sync()}
 async function sync(){
-  if(!K){status("⚠️ Gebruik die volle link om tellings te stoor");return}
+  if(!K){status(/v=/.test(location.hash)?"Net om te kyk":"⚠️ Gebruik die volle link om tellings te stoor");return}
   if(busy)return;busy=true;
   try{
     const sent=Object.assign({},Q);
@@ -171,7 +177,8 @@ function crest(s,cls){
   const d=$("div","crest "+(cls||"")),i=new Image();i.alt=S[s][0];i.src=LOGO[s][0];
   i.onerror=()=>{d.textContent="";d.append($("b",0,LOGO[s][1]))};d.append(i);return d;
 }
-document.querySelectorAll("header .crest").forEach(h=>h.replaceWith(crest(h.dataset.s)));
+document.querySelectorAll("header .crest").forEach(h=>VS_&&h.dataset.s!==VS_?h.remove():h.replaceWith(crest(h.dataset.s)));
+if(VS_||VA){const x=document.querySelector("header");[...x.querySelectorAll("*")].forEach(n=>{if(!n.children.length&&n.textContent.includes("Affies & Zwartkop"))n.textContent="🏐 "+(VS_?S[VS_][0]:"Affies & Zwartkop")+(VA?" · o/"+VA:"")})}
 function hero(app,e){
   if(!e)return;
   const now=new Date();now.setHours(0,0,0,0);
@@ -217,7 +224,7 @@ const versus=l=>l.some(e=>e.opp==="Zwartkop")&&l.some(e=>e.opp==="Affies");
 function jump(e){school="";draw();const c=document.getElementById(e.id);if(c)c.scrollIntoView({behavior:"smooth",block:"center"})}
 function calendar(app){
   const wrap=$("div","cal"),key=$("div","key");
-  [["A","Affies"],["Z","Zwartkop"],["AZ","Albei: rondhardloop"],["VS","Teen mekaar"]].forEach(([c,n])=>{const k=$("span");k.append($("i","d "+c),document.createTextNode(n));key.append(k)});
+  (VS_?[[VS_,S[VS_][0]]]:[["A","Affies"],["Z","Zwartkop"],["AZ","Albei: rondhardloop"],["VS","Teen mekaar"]]).forEach(([c,n])=>{const k=$("span");k.append($("i","d "+c),document.createTextNode(n));key.append(k)});
   wrap.append(key);
   const grid=$("div","months");
   M.forEach((name,m)=>{
@@ -240,7 +247,7 @@ function calendar(app){
     const t=$("span");c.l.forEach(e=>{const x=$("span","cx");x.append($("i","d "+e.s),document.createTextNode(e.t+(e.where?" ("+e.where+")":"")));t.append(x)});
     r.append(t);det.append(r);
   });
-  wrap.append(det);app.append(wrap);
+  if(clash.length)wrap.append(det);app.append(wrap);
 }
 function card(e,all,next){
   const now=new Date();now.setHours(0,0,0,0);
@@ -262,7 +269,7 @@ function card(e,all,next){
   });
   if(open===e.id)scoreForm(c,e,null);
   else if(open==="p"+e.id)programForm(c,e);
-  else if(!/proewe|uitdunne/i.test(e.t)){
+  else if(K&&!/proewe|uitdunne/i.test(e.t)){
     const row=$("div","acts");
     if(TOUR.test(e.t))row.append(btn("addb","📋 Sit toernooiprogram op",()=>{open="p"+e.id;draft={};draw()}));
     row.append(btn("addb","➕ Telling",()=>{open=e.id;draft={};draw()}));
@@ -273,14 +280,14 @@ function card(e,all,next){
 function draw(){
   const app=document.getElementById("app"),all=games();app.textContent="";
   const bar=$("div","bar");
-  [["","Almal"],["A","Affies"],["Z","Zwartkop"]].forEach(([v,n])=>bar.append(btn("chip"+(school===v?" on":""),n,()=>{school=v;draw()})));
+  (VS_?[]:[["","Almal"],["A","Affies"],["Z","Zwartkop"]]).forEach(([v,n])=>bar.append(btn("chip"+(school===v?" on":""),n,()=>{school=v;draw()})));
   bar.append(btn("chip","🖨️ Druk vir die muur",()=>window.print()));
   const up=EV.filter(e=>!school||e.s===school),today=new Date();today.setHours(0,0,0,0);
   hero(app,up.find(e=>day(e.b||e.a)>=today));
   calendar(app);
   app.append(bar);
   const tally=$("div","tally");
-  Object.entries(S).forEach(([k,[n,col]])=>{
+  (K?SCHOOLS:[]).forEach(([k,[n,col]])=>{
     const g=all.filter(x=>x.ev[0]===k&&x.played),w=g.filter(x=>x.us>x.them).length,l=g.filter(x=>x.us<x.them).length,box=$("div");
     box.style.setProperty("--c","var("+col+")");box.append($("span",0,n),$("b",0,w+" W · "+l+" V · "+(g.length-w-l)+" G"),$("span",0,"Doele "+g.reduce((s,x)=>s+x.us,0)+" – "+g.reduce((s,x)=>s+x.them,0)));tally.append(box);
   });
@@ -292,6 +299,7 @@ function draw(){
   app.append($("p","note","Datums is tentatief, volgens die twee skole se programme. Net wat vir o/14 en o/17 geld, word gewys."));
 }
 draw();sync();
+addEventListener("hashchange",()=>location.reload());
 setInterval(()=>{if(!document.hidden)sync()},15000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()});
 </script>
