@@ -85,6 +85,9 @@ select{font:inherit;padding:8px;border:1.5px solid #c9d2e3;border-radius:10px;ba
 .live .acts{justify-content:center}.now{display:block;width:100%;margin-top:12px;border:0;border-radius:14px;background:var(--lose);color:#fff;font-weight:800;padding:12px}
 @media print{.now,.goal,.undo,.live .acts{display:none}}
 .ev.livetop{margin-top:12px}.tally+.hero,.tally~.hero,.cal+.hero{margin-top:12px}
+.hero,.cal,.adm,.tally,.bar,.ev.livetop{margin-top:18px!important}
+.tally>div{padding:14px 8px}.tally span{display:block}.cal{padding:16px}.hero{margin-bottom:0}
+.form select{flex:1 1 40%}
 </style>
 </head>
 <body>
@@ -186,8 +189,9 @@ const status=t=>document.getElementById("sync").textContent=t;
 // a score is kept in the item name: net|event|time|us|them|opponent
 function games(){
   if(!K)return [];
+  const fits=g=>!VA||!g.team||g.team.startsWith("o/"+VA);
   const all=Object.assign({},srv,Q);
-  return Object.keys(all).filter(id=>id.startsWith("net|")&&all[id]).map(id=>{const p=id.split("|");return{id,ev:p[1],ts:p[2],us:+p[3],them:+p[4],opp:p[5]||"",time:p[6]||"",live:p[7]==="L",played:p[3]!==""}}).sort((a,b)=>a.time.localeCompare(b.time)||a.ts.localeCompare(b.ts));
+  return Object.keys(all).filter(id=>id.startsWith("net|")&&all[id]).map(id=>{const p=id.split("|");return{id,ev:p[1],ts:p[2],us:+p[3],them:+p[4],opp:p[5]||"",time:p[6]||"",live:p[7]==="L",team:p[8]||"",played:p[3]!==""}}).filter(fits).sort((a,b)=>a.time.localeCompare(b.time)||a.ts.localeCompare(b.ts));
 }
 function put(id,v){Q[id]=v;keep();sync()}
 async function sync(){
@@ -227,12 +231,22 @@ function hero(app,e){
 }
 const TOUR=/toernooi|kampioen|interskole|naweek|uitspele|challenge|fast 5|clash|festival|wildeklawer|championship|GSN|SASN|gauteng o|kay motsepe|^SA /i;
 const clean=v=>v.replace(/\|/g," ").trim().slice(0,60);
-const gid=(ev,ts,us,them,opp,time,live)=>["net",ev,ts,us,them,clean(opp),time].concat(live?["L"]:[]).join("|");
-const setGame=(g,us,them,live)=>{put(g.id,0);put(gid(g.ev,g.ts,us,them,g.opp,g.time,live),1);draw()};
+const gid=(ev,ts,us,them,opp,time,live,team)=>["net",ev,ts,us,them,clean(opp),time,live?"L":"",team||""].join("|");
+const setGame=(g,us,them,live)=>{put(g.id,0);put(gid(g.ev,g.ts,us,them,g.opp,g.time,live,g.team),1);draw()};
+const onDay=(e,time)=>{const now=new Date(),d=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  if(d<day(e.a)||d>day(e.b||e.a))return false;
+  return !time||now.getHours()*60+now.getMinutes()>=+time.slice(0,2)*60+ +time.slice(3)-30};
+const teamOf=g=>S[g.ev[0]][0]+(g.team?" "+g.team:"");
+function teamPick(g,e){
+  const a=ages(e),def=(g&&g.team?g.team.split(" "):[]);
+  const age=sel("tage",{"":"Ouderdom","o/14":"o/14","o/15":"o/15","o/16":"o/16","o/17":"o/17","o/19":"o/19"},def[0]||(a.size===1?"o/"+[...a][0]:""));
+  const team=sel("tteam",Object.assign({"":"Span"},...["A","B","C","D","E","F","G","H"].map(x=>({[x]:x+"-span"}))),def[1]||"");
+  return {age,team,get value(){return age.value&&team.value?age.value+" "+team.value:""},ok(){if(!age.value){age.focus();return false}if(!team.value){team.focus();return false}return true}};
+}
 function liveBox(c,g){
   const box=$("div","live"),row=$("div","lrow");
   box.append($("small",0,"🔴 LEWENDIG"+(g.time?" · "+g.time:"")));
-  [["Ons",g.us,0],[g.opp||"Hulle",g.them,1]].forEach(([n,v,side])=>{
+  [[teamOf(g),g.us,0],[g.opp||"Hulle",g.them,1]].forEach(([n,v,side])=>{
     const col=$("div","side");col.append($("span",0,n),$("b",0,v));
     if(CAN){const add=d=>setGame(g,Math.max(0,g.us+(side?0:d)),Math.max(0,g.them+(side?d:0)),true);
       col.append(btn("goal","+1 doel",()=>add(1)),btn("undo","− 1",()=>add(-1)))}
@@ -250,25 +264,31 @@ function field(k,cls,ph,isNum,def){const x=$("input",cls);x.placeholder=ph;if(is
 const close=()=>{open="";draft={};draw()};
 function scoreForm(c,e,g){
   const f=$("div","form"),o=field("opp","opp","Teen wie? (span)",false,g?g.opp:e.opp),u=field("us","n","Ons",true,g&&g.played?g.us:""),t=field("them","n","Hulle",true,g&&g.played?g.them:"");
-  f.append(o,u,t,btn("save","Stoor",()=>{
-    if(u.value===""||t.value==="")return;
+  const who=teamPick(g,e);
+  f.append(who.age,who.team,o,u,t,btn("save","Stoor",()=>{
+    if(!who.ok()||u.value===""||t.value==="")return;
     if(g)put(g.id,0);
-    put(gid(e.id,g?g.ts:Date.now(),num(u.value),num(t.value),o.value,g?g.time:""),1);close();
-  }),btn("addb","🔴 Begin lewendig",()=>{
+    put(gid(e.id,g?g.ts:Date.now(),num(u.value),num(t.value),o.value,g?g.time:"",false,who.value),1);close();
+  }));
+  if(onDay(e,g&&g.time))f.append(btn("addb","🔴 Begin lewendig",()=>{
+    if(!who.ok())return;
     if(g)put(g.id,0);
-    put(gid(e.id,g?g.ts:Date.now(),0,0,o.value,g?g.time:"",true),1);close();
-  }),btn("addb","Kanselleer",close));
+    put(gid(e.id,g?g.ts:Date.now(),0,0,o.value,g?g.time:"",true,who.value),1);close();
+  }));
+  f.append(btn("addb","Kanselleer",close));
   c.append(f);
 }
 function programForm(c,e){
   const f=$("div","form"),x=$("textarea","opp");
   x.rows=6;x.placeholder="Een wedstryd per lyn, bv.\n08:00 Garsfontein\n09:30 Waterkloof baan 3";
   x.value=draft.prog||"";x.oninput=()=>draft.prog=x.value;
-  f.append(x,btn("save","Sit op program",()=>{
+  const who=teamPick(null,e);
+  f.append(who.age,who.team,x,btn("save","Sit op program",()=>{
+    if(!who.ok())return;
     const now=Date.now();
     x.value.split("\n").map(l=>l.trim()).filter(Boolean).forEach((l,i)=>{
       const m=l.match(/^(\d{1,2})[:h.](\d\d)\s*[-–]?\s*(.*)$/i);
-      put(gid(e.id,now+i,"","",m?m[3]:l,m?m[1].padStart(2,"0")+":"+m[2]:""),1);
+      put(gid(e.id,now+i,"","",m?m[3]:l,m?m[1].padStart(2,"0")+":"+m[2]:"",false,who.value),1);
     });
     close();
   }),btn("addb","Kanselleer",close));
@@ -307,6 +327,7 @@ function calendar(app){
   });
   if(clash.length)wrap.append(det);app.append(wrap);
 }
+const atTop=g=>g.live&&EV.some(e=>e.id===g.ev&&onDay(e));
 function card(e,all,next){
   const now=new Date();now.setHours(0,0,0,0);
   const c=$("div","ev"+(day(e.b||e.a)<now?" past":"")+(e===next?" next":""));c.style.setProperty("--c","var("+S[e.s][1]+")");
@@ -316,15 +337,15 @@ function card(e,all,next){
   i.append($("span","tag",S[e.s][0]+(e===next?" · VOLGENDE":"")),$("strong",0,e.t));
   const sub=[e.who,e.where].filter(Boolean).join(" · ");if(sub)i.append($("small",0,sub));
   top.append(d,i,crest(e.s,"mini"));c.append(top);
-  all.filter(g=>g.ev===e.id&&!g.live).forEach(g=>{
+  all.filter(g=>g.ev===e.id&&!atTop(g)).forEach(g=>{
     if(g.live){liveBox(c,g);return}
     if(open===g.id){scoreForm(c,e,g);return}
     const r=!g.played?"":g.us>g.them?"W":g.us<g.them?"V":"G",line=$("div","game "+r);
-    const name=(g.time?g.time+" · ":"")+(g.opp?"teen "+g.opp:"Wedstryd");
+    const name=(g.time?g.time+" · ":"")+teamOf(g)+(g.opp?" teen "+g.opp:"");
     line.append($("span",0,name+(g.played?" · "+{W:"gewen",V:"verloor",G:"gelykop"}[r]:"")));
     if(!CAN){line.append($("b",0,g.played?g.us+" – "+g.them:""));c.append(line);return}
     line.append(g.played?btn("edit",g.us+" – "+g.them,()=>{open=g.id;draft={};draw()}):btn("edit todo","Telling",()=>{open=g.id;draft={};draw()}));
-    if(!g.played)line.append(btn("edit todo start","▶ Begin",()=>setGame(g,0,0,true)));
+    if(!g.played&&onDay(e,g.time))line.append(btn("edit todo start","▶ Begin",()=>setGame(g,0,0,true)));
     line.append(btn("del","✕",ev=>{if(line.dataset.sure){put(g.id,0);draw()}else{line.dataset.sure=1;ev.target.textContent="Vee uit?"}}));
     c.append(line);
   });
@@ -386,13 +407,13 @@ function draw(){
     box.style.setProperty("--c","var("+col+")");box.append($("span",0,n),$("b",0,w+" W · "+l+" V · "+(g.length-w-l)+" G"),$("span",0,"Doele "+g.reduce((s,x)=>s+x.us,0)+" – "+g.reduce((s,x)=>s+x.them,0)));tally.append(box);
   });
   const mine=all.filter(g=>EV.some(e=>e.id===g.ev&&(!school||e.s===school)));
-  mine.filter(g=>g.live).forEach(g=>{const e=EV.find(x=>x.id===g.ev),c=$("div","ev livetop");c.style.setProperty("--c","var("+S[e.s][1]+")");
+  mine.filter(atTop).forEach(g=>{const e=EV.find(x=>x.id===g.ev),c=$("div","ev livetop");c.style.setProperty("--c","var("+S[e.s][1]+")");
     c.append($("span","tag",S[e.s][0]),$("strong",0," "+e.t));liveBox(c,g);app.append(c)});
   app.append(bar);app.append(tally);
   const done=mine.filter(g=>g.played&&!g.live).sort((x,y)=>y.ts-x.ts).slice(0,onlyScores?0:4);
   if(done.length){const box=$("div","cal");box.append($("b",0,"Jongste tellings"));
     done.forEach(g=>{const e=EV.find(x=>x.id===g.ev),r=btn("cl",null,()=>jump(e)),t=$("span");
-      t.append($("i","d "+e.s),document.createTextNode(S[e.s][0]+(g.opp?" teen "+g.opp:" · "+e.t)));r.append($("b",0,g.us+" – "+g.them),t);box.append(r)});
+      t.append($("i","d "+e.s),document.createTextNode(teamOf(g)+(g.opp?" teen "+g.opp:" · "+e.t)));r.append($("b",0,g.us+" – "+g.them),t);box.append(r)});
     app.append(box)}
   if(!onlyScores)hero(app,up.find(e=>day(e.b||e.a)>=today));
   if(me&&me.admin)admin(app);
