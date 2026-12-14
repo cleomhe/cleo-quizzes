@@ -269,7 +269,7 @@ const DAYS={};
 EV.forEach(e=>{for(const d=day(e.a),end=day(e.b||e.a);d<=end;d.setDate(d.getDate()+1)){const k=d.getMonth()+"-"+d.getDate();(DAYS[k]=DAYS[k]||[]).push(e)}});
 const both=l=>l.some(e=>e.s==="A")&&l.some(e=>e.s==="Z");
 const versus=l=>l.some(e=>e.opp==="Zwartkop")&&l.some(e=>e.opp==="Affies");
-function jump(e){school="";draw();const c=document.getElementById(e.id);if(c)c.scrollIntoView({behavior:"smooth",block:"center"})}
+function jump(e){school="";onlyScores=false;draw();const c=document.getElementById(e.id);if(c)c.scrollIntoView({behavior:"smooth",block:"center"})}
 function calendar(app){
   const wrap=$("div","cal"),key=$("div","key");
   (VS_?[[VS_,S[VS_][0]]]:[["A","Affies"],["Z","Zwartkop"],["AZ","Albei: rondhardloop"],["VS","Teen mekaar"]]).forEach(([c,n])=>{const k=$("span");k.append($("i","d "+c),document.createTextNode(n));key.append(k)});
@@ -361,17 +361,19 @@ function admin(app){
   if(old)f.append(btn("addb","Kanselleer",close));
   box.append(f);app.append(box);
 }
+let onlyScores=false;
 function draw(){
   const app=document.getElementById("app"),all=games();app.textContent="";
   const bar=$("div","bar");
   (VS_?[]:[["","Almal"],["A","Affies"],["Z","Zwartkop"]]).forEach(([v,n])=>bar.append(btn("chip"+(school===v?" on":""),n,()=>{school=v;draw()})));
+  if(K)bar.append(btn("chip"+(onlyScores?" on":""),"📊 Tellings",()=>{onlyScores=!onlyScores;draw()}));
   bar.append(btn("chip","🖨️ Druk vir die muur",()=>window.print()));
   const up=EV.filter(e=>!school||e.s===school),today=new Date();today.setHours(0,0,0,0);
   if(U&&!me)return;
   all.filter(g=>g.live).forEach(g=>{const e=EV.find(x=>x.id===g.ev);if(e)app.append(btn("now","🔴 NOU: "+S[e.s][0]+" "+g.us+" – "+g.them+(g.opp?" "+g.opp:""),()=>jump(e)))});
-  hero(app,up.find(e=>day(e.b||e.a)>=today));
+  if(!onlyScores)hero(app,up.find(e=>day(e.b||e.a)>=today));
   if(me&&me.admin)admin(app);
-  calendar(app);
+  if(!onlyScores)calendar(app);
   app.append(bar);
   const tally=$("div","tally");
   (K?SCHOOLS:[]).forEach(([k,[n,col]])=>{
@@ -379,10 +381,11 @@ function draw(){
     box.style.setProperty("--c","var("+col+")");box.append($("span",0,n),$("b",0,w+" W · "+l+" V · "+(g.length-w-l)+" G"),$("span",0,"Doele "+g.reduce((s,x)=>s+x.us,0)+" – "+g.reduce((s,x)=>s+x.them,0)));tally.append(box);
   });
   app.append(tally);
-  const list=EV.filter(e=>!school||e.s===school),now=new Date();now.setHours(0,0,0,0);
+  const list=EV.filter(e=>(!school||e.s===school)&&(!onlyScores||all.some(g=>g.ev===e.id))),now=new Date();now.setHours(0,0,0,0);
   const next=list.find(e=>day(e.b||e.a)>=now);
   let month="";
   list.forEach(e=>{const m=M[day(e.a).getMonth()];if(m!==month){month=m;app.append($("h2",0,m+" 2027"))}app.append(card(e,all,next))});
+  if(onlyScores&&!list.length)app.append($("p","note","Nog geen tellings nie. Hulle wys hier sodra iemand een insit."));
   app.append($("p","note","Datums is tentatief, volgens die twee skole se programme. Vir o/14 tot o/17."));
 }
 draw();sync();
