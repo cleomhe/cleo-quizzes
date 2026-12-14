@@ -105,6 +105,7 @@ const AFF=[
 ["04-05","","Gauteng provinsiale proewe","A-spanne","TBC"],
 ["04-08","04-10","Paarl Gim Interskole","A–H spanne","Paarl Gim"],
 ["04-16","","Liga: Garsfontein","A–D spanne","AHMP-bane","Garsfontein"],
+["04-22","04-26","Wildeklawer","Eerstes en o/16A","Diamantveld, Kimberley"],
 ["04-27","","Gauteng provinsiale proewe","A-spanne","Hs Florida"],
 ["05-05","","Liga: Menlopark","A–D spanne","AHMP-bane (weg)","Menlopark"],
 ["05-10","","Liga: Oosmoot","A–D spanne","AHMP-bane (tuis)","Oosmoot"],
@@ -114,9 +115,11 @@ const AFF=[
 ["05-21","","Liga: Waterkloof","A–D spanne","AHMP-bane (tuis)","Waterkloof"],
 ["06-05","","Tshwane-uitspele","A-spanne","TBC"],
 ["06-12","06-13","Gauteng o/14 – o/17","A-spanne","Dr EG Jansen"],
+["06-16","","Gauteng Kay Motsepe","o/15A","Hs Florida (tbc)"],
 ["06-27","07-01","All Ages SA provinsiale toernooi","A-spanne","Dr EG Jansen"],
 ["07-16","07-17","Pietersburg-toernooi","A-spanne","Hs Pietersburg"],
 ["07-29","07-31","SA o/14 – o/17","A-spanne","Dr EG Jansen"],
+["08-13","08-16","SA Kay Motsepe","o/15A","Hs Bekker"],
 ];
 const ZWA=[
 ["02-22","02-25","Uitdunne (sonder atlete)","",""],
@@ -148,10 +151,17 @@ const EV=[...AFF.map(e=>["A",...e]),...ZWA.map(e=>["Z",...e])].map(([s,a,b,t,who
 try{const a=localStorage.getItem("netadmin");if(a&&!/[uv]=/.test(location.hash))history.replaceState(null,"","#u="+a)}catch(e){}
 const U=(location.hash.match(/u=(\w+)/)||[])[1]||"";
 let me=null;try{if(U)me=JSON.parse(localStorage.getItem("netme:"+U)||"null")}catch(e){}
-const VIEW=(location.hash.match(/v=([AZ]?)(14|17)?/)||[]),VS_=me?(me.see.length>1?"":me.see):VIEW[1]||"",VA=me?me.age:VIEW[2]||"";
+const VIEW=(location.hash.match(/v=([AZ]?)(1[4-7])?/)||[]),VS_=me?(me.see.length>1?"":me.see):VIEW[1]||"",VA=me?me.age:VIEW[2]||"";
 if(U&&!me)EV.length=0;
-const age=e=>{const t=e.t+" "+e.who,a=/gr ?8|o\/14/i.test(t),b=/o\/1[678]|eerstes|1ste/i.test(t);return a&&!b?"14":b&&!a?"17":""};
-if(VS_||VA){for(let i=EV.length-1;i>=0;i--){const e=EV[i];if((VS_&&e.s!==VS_)||(VA&&age(e)&&age(e)!==VA))EV.splice(i,1)}}
+// the age groups an event names; none named means it applies to all
+const ages=e=>{const t=e.t+" "+e.who,out=new Set(),add=(x,y)=>{for(let n=x;n<=Math.min(y,17);n++)out.add(n)};
+  t.replace(/o\/(\d\d)\s*[–-]\s*(?:o\/)?(\d\d)/g,(m,x,y)=>add(+x,+y));
+  t.replace(/(?:o\/|\b)(1[4-7])(?= A\b|\b)/g,(m,x)=>add(+x,+x));
+  if(/o\/1[89]/.test(t)&&!out.size)out.add(18);
+  if(/gr ?8/i.test(t))add(14,14);
+  if(/eerstes|1ste/i.test(t))add(17,17);
+  return out};
+if(VS_||VA){for(let i=EV.length-1;i>=0;i--){const e=EV[i];if((VS_&&e.s!==VS_)||(VA&&ages(e).size&&!ages(e).has(+VA)))EV.splice(i,1)}}
 const SCHOOLS=Object.entries(S).filter(([k])=>!VS_||k===VS_);
 const M=["Januarie","Februarie","Maart","April","Mei","Junie","Julie","Augustus","September"],DAY=["So","Ma","Di","Wo","Do","Vr","Sa"];
 const KEY="netbal2027"+((location.hash.match(/u=(\w+)/)||[])[1]||"");
@@ -342,7 +352,7 @@ function admin(app){
     box.append(r);
   });
   const old=users.find(u=>open==="u:"+u.key),f=$("div","form"),n=field("name","opp","Naam",false,old&&old.name),pos=field("pos","opp","Posisie (afrigter, ouma …)",false,old&&old.pos);
-  const see=sel("see",SEES,old?old.see:"A"),ag=sel("age",{"":"Alle ouderdomme","14":"Net o/14","17":"Net o/17"},old?old.age:""),can=sel("score",{"0":"Net kyk","1":"Mag tellings insit"},old?String(old.score):"0");
+  const see=sel("see",SEES,old?old.see:"A"),ag=sel("age",{"":"Alle ouderdomme","14":"Net o/14","15":"Net o/15","16":"Net o/16","17":"Net o/17"},old?old.age:""),can=sel("score",{"0":"Net kyk","1":"Mag tellings insit"},old?String(old.score):"0");
   [n,pos].forEach(x=>x.addEventListener("focus",()=>open=open||"u:new"));
   f.append(n,pos,see,ag,can,btn("save",old?"Stoor verandering":"Voeg persoon by",()=>{
     if(!n.value.trim())return n.focus();
@@ -373,7 +383,7 @@ function draw(){
   const next=list.find(e=>day(e.b||e.a)>=now);
   let month="";
   list.forEach(e=>{const m=M[day(e.a).getMonth()];if(m!==month){month=m;app.append($("h2",0,m+" 2027"))}app.append(card(e,all,next))});
-  app.append($("p","note","Datums is tentatief, volgens die twee skole se programme. Net wat vir o/14 en o/17 geld, word gewys."));
+  app.append($("p","note","Datums is tentatief, volgens die twee skole se programme. Vir o/14 tot o/17."));
 }
 draw();sync();
 addEventListener("hashchange",()=>location.reload());
