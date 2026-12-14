@@ -41,6 +41,9 @@
   #err{color:var(--low);font-weight:bold}
   button{font:inherit;padding:8px 14px;border-radius:10px;border:2px solid var(--navy2);background:#fff;color:var(--navy2);font-weight:bold;cursor:pointer}
   a.jump{color:var(--navy2);font-weight:bold;display:inline-block;padding:6px 0}
+  details.day{border:1.5px solid #d6dcea;border-radius:10px;margin:6px 0;padding:0 10px}
+  details.day>summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;font-weight:bold;cursor:pointer;list-style:none}
+  details.day>summary>span:first-child:before{content:"▸ "}details.day[open]>summary>span:first-child:before{content:"▾ "}
 </style>
 </head>
 <body>
@@ -143,16 +146,20 @@ function render(j){
     const counted = order.filter(x=>!acc[x].fun);
     const avgs = counted.map(x=>({x, v:mean(acc[x].v)})).sort((a,b)=>b.v-a.v);
     const hint = avgs.length>2 ? '<div class="hint">Strongest: <b>'+esc(avgs[0].x)+'</b> ('+avgs[0].v.toFixed(1)+'/10). Needs most practice: <b>'+esc(avgs[avgs.length-1].x)+'</b> ('+avgs[avgs.length-1].v.toFixed(1)+'/10).</div>' : '';
+    // every practice day, newest first; tap a date for that day's shots
     const perDay = days.slice().reverse().map(d=>{
-      const det = d.ss.map(r=>labels(r.scores,r.max).map((l,i)=>l.n+': '+r.scores[i]+'/10'+(l.fun?' (fun)':'')).join(' • ')).join('<br><br>');
-      return '<tr><td>'+fdate(d.date)+(d.ss.length>1?' <span class="fun">('+d.ss.length+' sessions)</span>':'')+'</td><td class="n">'+d.total+' / '+d.max+'</td><td style="width:30%"><div class="bar"><i style="width:'+d.p+'%;background:'+col(d.p)+'"></i></div></td><td class="n"><span class="pill" style="background:'+col(d.p)+'">'+d.p+'%</span></td></tr><tr><td colspan="4" class="fun" style="border-bottom:1px solid var(--line)"><details><summary style="font-weight:normal;font-size:13px">Shots per position</summary>'+det+'</details></td></tr>'; }).join("");
+      const det = d.ss.map((r,k)=>(d.ss.length>1?'<h3>Session '+(k+1)+': '+r.total+' / '+r.max+' ('+pct(r.total,r.max)+'%)</h3>':'')
+        + '<table><tr><th>Position</th><th></th><th class="n">Goals</th></tr>'
+        + labels(r.scores,r.max).map((l,x)=>{ const v=r.scores[x]; return '<tr><td>'+esc(l.n)+(l.fun?' <span class="fun">(fun)</span>':'')+'</td><td style="width:30%"><div class="bar"><i style="width:'+v*10+'%;background:'+col(v*10)+'"></i></div></td><td class="n"><b>'+v+'</b>/10</td></tr>'; }).join("")
+        + '</table>').join("");
+      return '<details class="day"><summary><span>'+fdate(d.date)+(d.ss.length>1?' <span class="fun">('+d.ss.length+' sessions)</span>':'')+'</span><span>'+d.total+' / '+d.max+' <span class="pill" style="background:'+col(d.p)+'">'+d.p+'%</span></span></summary>'+det+'</details>'; }).join("");
     return '<div class="card" id="p'+names.indexOf(n)+'"><h2>'+esc(n)+'</h2><div class="meta">'+days.length+' practice day'+(days.length>1?'s':'')+' • last: '+fdate(last.date)+'</div>'
       + '<div class="kpis"><div class="kpi"><b>'+avg+'%</b><span>Average</span></div><div class="kpi"><b>'+last.p+'%</b><span>Latest</span></div><div class="kpi"><b>'+best+'%</b><span>Best day</span></div><div class="kpi"><b class="trend '+t.c+'" style="font-size:17px;padding-top:4px">'+t.t+'</b><span>Trend</span></div></div>'
+      + '<h3>Practice days (tap a date)</h3>'+perDay
       + '<h3>Score per day</h3>'+chart
       + hint
       + '<h3>Average per position (all days)</h3><table><tr><th>Position</th><th></th><th class="n">Average</th><th class="n">Last day</th></tr>'+rows+'</table>'
       + '<div class="fun">Fun shots are not counted in the percentage. Trend compares the latest day with the few days before it.</div>'
-      + '<details><summary>Every day in detail</summary><table>'+perDay+'</table></details>'
       + (names.length>1?'<p><a href="#" class="jump" data-i="top">↑ Back to the list</a></p>':'')
       + '</div>';
   }).join("");
