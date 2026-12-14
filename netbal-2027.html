@@ -145,6 +145,7 @@ const ZWA=[
 const S={A:["Affies","--a"],Z:["Zwartkop","--z"]};
 const EV=[...AFF.map(e=>["A",...e]),...ZWA.map(e=>["Z",...e])].map(([s,a,b,t,who,where,opp])=>({s,a,b,t,who,where,opp:opp||"",id:s+a+(t.replace(/[^a-z0-9]/gi,"").slice(0,12))})).sort((x,y)=>x.a.localeCompare(y.a)||x.s.localeCompare(y.s));
 // a view link (#v=A17, #v=Z14, #v=A) shows only that school and age group; no key, so no scores
+try{const a=localStorage.getItem("netadmin");if(a&&!/[uv]=/.test(location.hash))history.replaceState(null,"","#u="+a)}catch(e){}
 const U=(location.hash.match(/u=(\w+)/)||[])[1]||"";
 let me=null;try{if(U)me=JSON.parse(localStorage.getItem("netme:"+U)||"null")}catch(e){}
 const VIEW=(location.hash.match(/v=([AZ]?)(14|17)?/)||[]),VS_=me?(me.see.length>1?"":me.see):VIEW[1]||"",VA=me?me.age:VIEW[2]||"";
@@ -178,6 +179,7 @@ async function sync(){
     const d=await(await fetch(API+"?type=moz&key="+encodeURIComponent(K)+"&n="+Date.now())).json();
     if(U&&d.error){localStorage.removeItem("netme:"+U);localStorage.removeItem(KEY);document.getElementById("app").textContent="";status("Hierdie link werk nie meer nie. Vra Joe vir 'n nuwe een.");return}
     if(!d.state)throw 0;
+    if(U&&d.me&&d.me.admin)localStorage.setItem("netadmin",U);
     if(U&&d.me){const m=JSON.stringify(d.me);if(m!==JSON.stringify(me)){localStorage.setItem("netme:"+U,m);location.reload();return}}
     if(d.users&&JSON.stringify(d.users)!==JSON.stringify(users)){users=d.users;if(!open)setTimeout(draw)}
     const before=JSON.stringify(games());
