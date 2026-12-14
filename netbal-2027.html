@@ -7,8 +7,8 @@
 <title>Netbal 2027</title>
 <meta name="theme-color" content="#0d2a5e">
 <link rel="manifest" href="netbal.webmanifest">
-<link rel="apple-touch-icon" href="netbal-icon-180.png">
-<link rel="icon" href="netbal-icon-180.png">
+<link rel="apple-touch-icon" href="netbal-logo-180.png">
+<link rel="icon" href="netbal-logo-180.png">
 <style>
 :root{--a:#e0408a;--z:#1446b4;--ink:#1d2b30;--mute:#6d7c82;--bg:#f4f6fb;--win:#2f9460;--lose:#c0392b}
 *{box-sizing:border-box}
@@ -67,7 +67,7 @@ textarea{width:100%;font:inherit;padding:10px;border:1.5px solid #c9d2e3;border-
 .edit.todo{background:var(--z);color:#fff;border-radius:8px;padding:4px 10px;font-size:12px}
 @media print{.acts,.edit.todo{display:none!important}}
 .cal{background:#fff;border-radius:18px;padding:12px;margin-top:12px;box-shadow:0 2px 8px #0000000d}
-.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;font-weight:600;margin-bottom:8px}.key i,.cx i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;font-weight:600;margin-bottom:8px}.key i,.cx i,.cl i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px}
 .months{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .month>b{font-size:13px}.days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:11px;margin-top:4px}
 .days small{color:var(--mute);font-size:9px}.days span{padding:3px 0;color:#8b96a5}.days button{border:0;border-radius:6px;padding:3px 0;font-size:11px;font-weight:700;color:#fff}
@@ -84,11 +84,12 @@ select{font:inherit;padding:8px;border:1.5px solid #c9d2e3;border-radius:10px;ba
 .goal{display:block;width:100%;border:0;border-radius:12px;background:var(--c);color:#fff;font-weight:800;font-size:18px;padding:16px 0;touch-action:manipulation}.undo{border:0;background:none;color:var(--mute);padding:8px;font-size:13px}
 .live .acts{justify-content:center}.now{display:block;width:100%;margin-top:12px;border:0;border-radius:14px;background:var(--lose);color:#fff;font-weight:800;padding:12px}
 @media print{.now,.goal,.undo,.live .acts{display:none}}
+.ev.now{margin-top:12px}
 </style>
 </head>
 <body>
 <header>
-<div class="crests"><div class="crest" data-s="A"></div><div><h1>Netbal 2027</h1><span>🏐 Affies &amp; Zwartkop</span></div><div class="crest" data-s="Z"></div></div>
+<div class="crests"><div class="crest" data-s="A"></div><div><h1>Netbal 2027</h1><span><img src="netbal-ball.png" alt="" style="width:18px;height:18px;vertical-align:-3px"> Affies &amp; Zwartkop</span></div><div class="crest" data-s="Z"></div></div>
 <p id="sync">Laai…</p></header>
 <main id="app"></main>
 <script>
@@ -215,13 +216,13 @@ function crest(s,cls){
   i.onerror=()=>{d.textContent="";d.append($("b",0,LOGO[s][1]))};d.append(i);return d;
 }
 document.querySelectorAll("header .crest").forEach(h=>VS_&&h.dataset.s!==VS_?h.remove():h.replaceWith(crest(h.dataset.s)));
-if(VS_||VA){const x=document.querySelector("header");[...x.querySelectorAll("*")].forEach(n=>{if(!n.children.length&&n.textContent.includes("Affies & Zwartkop"))n.textContent="🏐 "+(VS_?S[VS_][0]:"Affies & Zwartkop")+(VA?" · o/"+VA:"")})}
+if(VS_||VA){const x=document.querySelector("header");[...x.querySelectorAll("*")].forEach(n=>{if(n.tagName==="SPAN"&&n.textContent.includes("Affies & Zwartkop"))n.lastChild.textContent=(VS_?S[VS_][0]:"Affies & Zwartkop")+(VA?" · o/"+VA:"")})}
 function hero(app,e){
   if(!e)return;
   const now=new Date();now.setHours(0,0,0,0);
   const n=Math.round((day(e.a)-now)/864e5),h=$("div","hero"),t=$("div"),c=$("div","count");
   t.append($("small",0,"VOLGENDE"),$("strong",0,e.t),$("span",0,day(e.a).getDate()+" "+M[day(e.a).getMonth()]+(e.where?" · "+e.where:"")));
-  c.append($("b",0,n>0?n:"🏐"),$("em",0,n>1?"dae":n===1?"dag":"nou"));
+  c.append($("b",0,n>0?n:"NOU"),$("em",0,n>1?"dae":n===1?"dag":"nou"));
   h.append(crest(e.s),t,c);app.append(h);
 }
 const TOUR=/toernooi|kampioen|interskole|naweek|uitspele|challenge|fast 5|clash|festival|wildeklawer|championship|GSN|SASN|gauteng o|kay motsepe|^SA /i;
@@ -315,7 +316,7 @@ function card(e,all,next){
   i.append($("span","tag",S[e.s][0]+(e===next?" · VOLGENDE":"")),$("strong",0,e.t));
   const sub=[e.who,e.where].filter(Boolean).join(" · ");if(sub)i.append($("small",0,sub));
   top.append(d,i,crest(e.s,"mini"));c.append(top);
-  all.filter(g=>g.ev===e.id).forEach(g=>{
+  all.filter(g=>g.ev===e.id&&!g.live).forEach(g=>{
     if(g.live){liveBox(c,g);return}
     if(open===g.id){scoreForm(c,e,g);return}
     const r=!g.played?"":g.us>g.them?"W":g.us<g.them?"V":"G",line=$("div","game "+r);
@@ -379,17 +380,23 @@ function draw(){
   bar.append(btn("chip","🖨️ Druk vir die muur",()=>window.print()));
   const up=EV.filter(e=>!school||e.s===school),today=new Date();today.setHours(0,0,0,0);
   if(U&&!me)return;
-  all.filter(g=>g.live).forEach(g=>{const e=EV.find(x=>x.id===g.ev);if(e)app.append(btn("now","🔴 NOU: "+S[e.s][0]+" "+g.us+" – "+g.them+(g.opp?" "+g.opp:""),()=>jump(e)))});
-  if(!onlyScores)hero(app,up.find(e=>day(e.b||e.a)>=today));
-  if(me&&me.admin)admin(app);
-  if(!onlyScores)calendar(app);
-  app.append(bar);
   const tally=$("div","tally");
   (K?SCHOOLS:[]).forEach(([k,[n,col]])=>{
     const g=all.filter(x=>x.ev[0]===k&&x.played&&!x.live),w=g.filter(x=>x.us>x.them).length,l=g.filter(x=>x.us<x.them).length,box=$("div");
     box.style.setProperty("--c","var("+col+")");box.append($("span",0,n),$("b",0,w+" W · "+l+" V · "+(g.length-w-l)+" G"),$("span",0,"Doele "+g.reduce((s,x)=>s+x.us,0)+" – "+g.reduce((s,x)=>s+x.them,0)));tally.append(box);
   });
-  app.append(tally);
+  const mine=all.filter(g=>EV.some(e=>e.id===g.ev&&(!school||e.s===school)));
+  mine.filter(g=>g.live).forEach(g=>{const e=EV.find(x=>x.id===g.ev),c=$("div","ev now");c.style.setProperty("--c","var("+S[e.s][1]+")");
+    c.append($("span","tag",S[e.s][0]),$("strong",0," "+e.t));liveBox(c,g);app.append(c)});
+  app.append(bar);app.append(tally);
+  const done=mine.filter(g=>g.played&&!g.live).sort((x,y)=>y.ts-x.ts).slice(0,onlyScores?0:4);
+  if(done.length){const box=$("div","cal");box.append($("b",0,"Jongste tellings"));
+    done.forEach(g=>{const e=EV.find(x=>x.id===g.ev),r=btn("cl",null,()=>jump(e)),t=$("span");
+      t.append($("i","d "+e.s),document.createTextNode(S[e.s][0]+(g.opp?" teen "+g.opp:" · "+e.t)));r.append($("b",0,g.us+" – "+g.them),t);box.append(r)});
+    app.append(box)}
+  if(!onlyScores)hero(app,up.find(e=>day(e.b||e.a)>=today));
+  if(me&&me.admin)admin(app);
+  if(!onlyScores)calendar(app);
   const list=EV.filter(e=>(!school||e.s===school)&&(!onlyScores||all.some(g=>g.ev===e.id))),now=new Date();now.setHours(0,0,0,0);
   const next=list.find(e=>day(e.b||e.a)>=now);
   let month="";
