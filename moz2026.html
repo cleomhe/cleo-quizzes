@@ -50,7 +50,12 @@ h4{margin:18px 4px 6px;font-size:13px;text-transform:uppercase;letter-spacing:.6
 .row.done .t{text-decoration:line-through;color:#92a09a}
 .del{border:0;background:none;color:#b0bab6;font-size:18px;padding:8px 4px}
 .docs{display:block;text-align:center;text-decoration:none;margin:14px 0;padding:15px}
-.col{width:54px;flex:none;display:grid;place-items:center;min-height:38px;cursor:pointer}\n.colhead{display:flex;gap:14px;padding:8px 14px;font-size:11px;font-weight:700;color:var(--mute);border-bottom:1px solid #f0ecdf}\n.colhead .t{flex:1}.colhead .col{min-height:0;cursor:default;text-align:center}\n.row{cursor:default}.row .t{min-width:0}\n.q{color:var(--sea);font-weight:700;white-space:nowrap}
+.col{width:54px;flex:none;display:grid;place-items:center;min-height:38px;cursor:pointer}
+.colhead{display:flex;gap:14px;padding:8px 14px;font-size:11px;font-weight:700;color:var(--mute);border-bottom:1px solid #f0ecdf}
+.colhead .t{flex:1}.colhead .col{min-height:0;cursor:default;text-align:center}
+.row{cursor:default}.row .t{min-width:0}
+.row.cursor,label.row{cursor:pointer}.desc{display:block;color:var(--mute);font-size:13px;margin-top:3px}label.row input{cursor:pointer}
+.q{color:var(--sea);font-weight:700;white-space:nowrap}
 .b{font-size:11px;border-radius:10px;padding:3px 8px;text-align:center}
 .het{background:#dff1e5;color:#1f6b42}.kry{background:#fde3d8;color:#a83a1c}.idee{background:#fff0cf;color:#8a5b00}
 .add{display:flex;gap:8px;flex-wrap:wrap;padding:14px}
@@ -110,6 +115,23 @@ const D=[
 ["kers","🎄 Kersfees","",["Kersdekor~~h","Geskenk – een per persoon~~h","Dames geskenk (R250)~2~h","Mans geskenk (R250)~1~h","Lekkergoed-geskenkpakkie (R50)~1~h","Kershemp~~h","Kershoed / bykomstighede~~h","Eddie se pakkie vuurwerke (kyk of dit toegelaat word)"]],
 ["pret","🎲 Ekstras","",["Leesboek / paint by numbers / kaarte / bordspeletjies","Juwele / horlosie"]]
 ];
+const A=[
+["🐬 Swem saam met dolfyne","Bootrit met ’n gids uit Ponta do Ouro, Malongane of Mamoli. Mens kyk en swem, maar mag nie aan hulle raak nie."],
+["🤿 Snorkel","Skilpaaie, rifvisse, roggies en seekatte. Gaan wanneer die see kalm is, vroeg in die oggend."],
+["🫧 Scuba-duik","Baie duikplekke tussen Ponta do Ouro en Mamoli. Drop Zone is een van die beste vir beginners."],
+["🐢 Nagtoer na seeskilpaaie","Desember is nesseisoen: leatherbacks en loggerheads kom lê eiers op die strand. Gaan net met ’n gids."],
+["🚤 See-safari","Ongeveer 2 ure op die boot: dolfyne, en met geluk ’n walvishaai of manta. Walvisse is in Desember gewoonlik al weg."],
+["🐘 Maputo Nasionale Park","’n Halfdag-safari, die park is naby: olifante, kameelperde en mere. Vat ontbyt saam."],
+["🐎 Perdry op die strand","Mense sonder ondervinding doen eers ’n gewone uitrit. Daar is gewigsbeperkings, vra vooraf."],
+["🏍️ Quad bikes","Begeleide toere of per uur huur. Net op die paaie en roetes, nie op die strand nie."],
+["🚲 Fat bikes","Fietse met dik wiele, vra by die resort."],
+["🏄 Surf en body board","Vra eers waar dit veilig is om in te gaan."],
+["🏘️ Ponta do Ouro dorpie en mark","Stalletjies, lappe, kuns en iets koels om te drink."],
+["🏖️ Dagtrippie na Ponta Malongane","Nog ’n mooi baai net langsaan."],
+["🦐 Garnale-ete","Probeer een aand Mosambiekse garnale en peri-peri."],
+["🌅 Sonsopkoms op die strand","Koffie saam, voor die hitte."],
+["🌌 Sterre kyk","Min ligte, so die sterre is helder. Soek die Suiderkruis."]
+];
 const KEY="moz2026";
 // key: [ikoon, naam, kleur]
 const C={dok:["📄","Dokumente","#3d6fb4"],klere:["👕","Klere","#8a5cc2"],kos:["🍖","Kos","#c8502e"],strand:["🏖️","Strand","#f7a62b"],bad:["🧴","Badgoed","#21a0b5"],med:["💊","Medies","#d6456b"],"4x4":["🚙","Voertuig & 4x4","#5d6b3a"],elek:["🔌","Elektronika","#44526b"],kers:["🎄","Kersfees","#2f8f4e"],huis:["🧽","Huishoudelik","#9a7b4f"],pret:["🎲","Ekstras","#e07b9c"],mia:["🌸","Mia se goed","#e0559a"],tessa:["🦋","Tessa se goed","#7a5ae0"]};
@@ -159,7 +181,7 @@ function items(){
   const out=[];
   D.forEach(([k,,sub,list])=>list.forEach(s=>{const [n,q,st]=s.split("~");if(st!=="n")out.push({k,sub,n,q,st,id:k+"|"+sub+"|"+n})}));
   S.x.forEach(x=>out.push({k:x.k,sub:"Bygevoeg",n:x.n,id:"x|"+x.k+"|"+x.n}));
-  return out;
+  return out.filter(i=>i.k!=="doen");
 }
 const count=list=>list.filter(i=>S.t[i.id]).length;
 const meter=(d,n)=>{const m=$("div","meter"),u=$("u");u.style.width=(n?100*d/n:0)+"%";m.append(u);return m};
@@ -224,6 +246,7 @@ function home(app,all){
     g.append(t);
   });
   app.append(g);
+  app.append(btn("btn docs","🐬 Dinge om te doen by Ponta Mamoli",()=>go("doen")));
   const a=$("a","btn docs","📎 Dokumente (net familie met toegang)");a.href="https://1drv.ms/f/c/32397486564abbfa/IgBGnD5_EBiQRrZ5cWBNQxQeAVSEjiT1jrGl2G3DDzPMB38";a.target="_blank";a.rel="noopener";app.append(a);
   addBox(app);
   app.append(btn("btn ghost docs","🆘 Noodnommers",()=>go("nood")));
@@ -238,11 +261,29 @@ function sos(app){
   ["Moenie skuld erken, iets belowe of betaal nie.","Meld dadelik by die polisie en kry ’n saaknommer. Neem foto’s.","Laat weet Hollard binne 7 dae.","Hollard Mosambiek: +258 84 32 29 910 · +258 84 38 02 104 · +258 21 35 77 00","Noodhulp op jou sertifikaat: +258 84 401 2577 · +258 84 401 3066","Hollsure SA: +27 84 947 4174"].forEach(s=>ul.append($("li",0,s)));
   d.append(ul);card.append(d);app.append(card);
 }
+function doen(app){
+  pageHead(app,"🐬 Dinge om te doen");
+  const own=Object.keys(Object.assign({},srv,Q)).filter(id=>id.startsWith("a:|doen|")&&Object.assign({},srv,Q)[id]).map(id=>[id.slice(8),""]);
+  const card=$("div","card list");
+  A.concat(own).forEach(([n,d])=>{
+    const id="doen|"+n,l=$("label","row"+(S.t[id]?" done":"")),t=$("span","t"),c=$("input");
+    t.append($("b",0,n));if(d)t.append($("small","desc",d));
+    c.type="checkbox";c.checked=!!S.t[id];c.onchange=()=>{put(id,c.checked?1:0);draw()};
+    l.append(t);
+    if(!d)l.append(btn("del","✕",e=>{e.preventDefault();e.stopPropagation();put("a:|doen|"+n,0);put(id,0);draw()}));
+    l.append(c);card.append(l);
+  });
+  app.append(card);
+  const box=$("div","card add"),inp=$("input");inp.placeholder="➕ Nog ’n idee? Tik dit hier…";inp.value=draft;inp.oninput=()=>draft=inp.value;
+  box.append(inp,btn("btn","Voeg by",()=>{const n=inp.value.trim().replace(/[|]/g," ");if(!n)return;draft="";put("a:|doen|"+n,1);draw()}));
+  app.append(box);
+}
 function draw(){
   setTimeout(()=>status(note));
   const app=document.getElementById("app"),all=items();app.textContent="";document.body.classList.toggle("sub",page!=="tuis");
   if(page==="tuis")home(app,all);
   else if(page==="nood")sos(app);
+  else if(page==="doen")doen(app);
   else{
     const one=C[page];
     pageHead(app,one?one[0]+" "+one[1]:"⏳ Wat nog oor is");
