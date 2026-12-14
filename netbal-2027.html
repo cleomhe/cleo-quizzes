@@ -93,6 +93,7 @@ select{font:inherit;padding:8px;border:1.5px solid #c9d2e3;border-radius:10px;ba
 @media print{.chip.print{display:none}}
 .res>strong{display:block;margin-top:4px}.res>small{color:var(--mute)}.res h3{margin:12px 0 2px;font-size:13px}.res h4{margin:10px 0 2px;font-size:12px;color:var(--c)}.res .game span{flex:1}
 .boxes{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px}.boxes>span{flex:1 1 100%;color:var(--mute);font-size:12px}.boxes input{width:20px;height:20px;vertical-align:-5px}
+.dh{margin-top:12px;font-size:12px;font-weight:800;color:var(--mute)}.form small.opp{font-size:12px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -198,7 +199,7 @@ function games(){
   if(!K)return [];
   const fits=g=>!VA||!g.team||VAS.some(v=>g.team.startsWith("o/"+v));
   const all=Object.assign({},srv,Q);
-  return Object.keys(all).filter(id=>id.startsWith("net|")&&all[id]).map(id=>{const p=id.split("|");return{id,ev:p[1],ts:p[2],us:+p[3],them:+p[4],opp:p[5]||"",time:p[6]||"",live:p[7]==="L",team:p[8]||"",played:p[3]!==""}}).filter(fits).sort((a,b)=>a.time.localeCompare(b.time)||a.ts.localeCompare(b.ts));
+  return Object.keys(all).filter(id=>id.startsWith("net|")&&all[id]).map(id=>{const p=id.split("|");return{id,ev:p[1],ts:p[2],us:+p[3],them:+p[4],opp:p[5]||"",time:p[6]||"",live:p[7]==="L",team:p[8]||"",day:p[9]||"",played:p[3]!==""}}).filter(fits).sort((a,b)=>a.day.localeCompare(b.day)||a.time.localeCompare(b.time)||a.ts.localeCompare(b.ts));
 }
 function put(id,v){Q[id]=v;keep();sync()}
 async function sync(){
@@ -238,10 +239,11 @@ function hero(app,e){
 }
 const TOUR=/toernooi|kampioen|interskole|naweek|uitspele|challenge|fast 5|clash|festival|wildeklawer|championship|GSN|SASN|gauteng o|kay motsepe|^SA /i;
 const clean=v=>v.replace(/\|/g," ").trim().slice(0,60);
-const gid=(ev,ts,us,them,opp,time,live,team)=>["net",ev,ts,us,them,clean(opp),time,live?"L":"",team||""].join("|");
-const setGame=(g,us,them,live)=>{put(g.id,0);put(gid(g.ev,g.ts,us,them,g.opp,g.time,live,g.team),1);draw()};
-const onDay=(e,time)=>{const now=new Date(),d=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-  if(d<day(e.a)||d>day(e.b||e.a))return false;
+const gid=(ev,ts,us,them,opp,time,live,team,dd)=>["net",ev,ts,us,them,clean(opp),time,live?"L":"",team||"",dd||""].join("|");
+const setGame=(g,us,them,live)=>{put(g.id,0);put(gid(g.ev,g.ts,us,them,g.opp,g.time,live,g.team,g.day),1);draw()};
+const md=d=>String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const onDay=(e,time,dd)=>{const now=new Date(),d=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  if(d<day(e.a)||d>day(e.b||e.a)||(dd&&md(d)!==dd))return false;
   return !time||now.getHours()*60+now.getMinutes()>=+time.slice(0,2)*60+ +time.slice(3)-30};
 const teamOf=g=>S[g.ev[0]][0]+(g.team?" "+g.team:"");
 function teamPick(g,e){
@@ -249,6 +251,14 @@ function teamPick(g,e){
   const age=sel("tage",{"":"Ouderdom","o/14":"o/14","o/15":"o/15","o/16":"o/16","o/17":"o/17","o/19":"o/19"},def[0]||(a.size===1?"o/"+[...a][0]:""));
   const team=sel("tteam",Object.assign({"":"Span"},...["A","B","C","D","E","F","G","H"].map(x=>({[x]:x+"-span"}))),def[1]||"");
   return {age,team,get value(){return age.value&&team.value?age.value+" "+team.value:""},ok(){if(!age.value){age.focus();return false}if(!team.value){team.focus();return false}return true}};
+}
+const dayName=dd=>DAY[day(dd).getDay()]+" "+day(dd).getDate()+" "+M[day(dd).getMonth()];
+// a day choice, only for events of more than one day
+function daySel(e,g){
+  if(!e.b)return {el:"",value:"",ok:()=>true};
+  const o={"":"Watter dag?"};for(const d=day(e.a),end=day(e.b);d<=end;d.setDate(d.getDate()+1))o[md(d)]=dayName(md(d));
+  const today=md(new Date()),x=sel("tday",o,(g&&g.day)||(o[today]?today:""));
+  return {el:x,get value(){return x.value},ok(){if(!x.value){x.focus();return false}return true}};
 }
 function liveBox(c,g){
   const box=$("div","live"),row=$("div","lrow");
@@ -271,34 +281,34 @@ function field(k,cls,ph,isNum,def){const x=$("input",cls);x.placeholder=ph;if(is
 const close=()=>{open="";draft=draft.adm?{adm:true}:{};draw()};
 function scoreForm(c,e,g){
   const f=$("div","form"),o=field("opp","opp","Teen wie? (span)",false,g?g.opp:e.opp),u=field("us","n","Ons",true,g&&g.played?g.us:""),t=field("them","n","Hulle",true,g&&g.played?g.them:"");
-  const who=teamPick(g,e);
-  f.append(who.age,who.team,o,u,t,btn("save","Stoor",()=>{
-    if(!who.ok())return;
+  const who=teamPick(g,e),dag=daySel(e,g);
+  f.append(who.age,who.team,dag.el,o,u,t,btn("save","Stoor",()=>{
+    if(!who.ok()||!dag.ok())return;
     if(!o.value.trim())return o.focus();
     if(u.value===""||t.value==="")return;
     if(g)put(g.id,0);
-    put(gid(e.id,g?g.ts:Date.now(),num(u.value),num(t.value),o.value,g?g.time:"",false,who.value),1);close();
+    put(gid(e.id,g?g.ts:Date.now(),num(u.value),num(t.value),o.value,g?g.time:"",false,who.value,dag.value),1);close();
   }));
-  if(onDay(e,g&&g.time))f.append(btn("addb","🔴 Begin lewendig",()=>{
-    if(!who.ok())return;
+  if(onDay(e,g&&g.time,g&&g.day))f.append(btn("addb","🔴 Begin lewendig",()=>{
+    if(!who.ok()||!dag.ok())return;
     if(!o.value.trim())return o.focus();
     if(g)put(g.id,0);
-    put(gid(e.id,g?g.ts:Date.now(),0,0,o.value,g?g.time:"",true,who.value),1);close();
+    put(gid(e.id,g?g.ts:Date.now(),0,0,o.value,g?g.time:"",true,who.value,dag.value),1);close();
   }));
   f.append(btn("addb","Kanselleer",close));
   c.append(f);
 }
 function programForm(c,e){
   const f=$("div","form"),x=$("textarea","opp");
-  x.rows=6;x.placeholder="Een wedstryd per lyn, bv.\n08:00 Garsfontein\n09:30 Waterkloof baan 3";
+  x.rows=6;if(e.b)f.append($("small","opp","Sit een dag se wedstryde op, en doen dan die volgende dag."));x.placeholder="Een wedstryd per lyn, bv.\n08:00 Garsfontein\n09:30 Waterkloof baan 3";
   x.value=draft.prog||"";x.oninput=()=>draft.prog=x.value;
-  const who=teamPick(null,e);
-  f.append(who.age,who.team,x,btn("save","Sit op program",()=>{
-    if(!who.ok())return;
+  const who=teamPick(null,e),dag=daySel(e,null);
+  f.append(who.age,who.team,dag.el,x,btn("save","Sit op program",()=>{
+    if(!who.ok()||!dag.ok())return;
     const now=Date.now();
     x.value.split("\n").map(l=>l.trim()).filter(Boolean).forEach((l,i)=>{
       const m=l.match(/^(\d{1,2})[:h.](\d\d)\s*[-–]?\s*(.*)$/i);
-      put(gid(e.id,now+i,"","",m?m[3]:l,m?m[1].padStart(2,"0")+":"+m[2]:"",false,who.value),1);
+      put(gid(e.id,now+i,"","",m?m[3]:l,m?m[1].padStart(2,"0")+":"+m[2]:"",false,who.value,dag.value),1);
     });
     close();
   }),btn("addb","Kanselleer",close));
@@ -337,7 +347,7 @@ function calendar(app){
   });
   if(clash.length)wrap.append(det);app.append(wrap);
 }
-const atTop=g=>g.live&&EV.some(e=>e.id===g.ev&&onDay(e));
+const atTop=g=>g.live&&EV.some(e=>e.id===g.ev&&onDay(e,null,g.day));
 function card(e,all,next){
   const now=new Date();now.setHours(0,0,0,0);
   const c=$("div","ev"+(day(e.b||e.a)<now?" past":"")+(e===next?" next":""));c.style.setProperty("--c","var("+S[e.s][1]+")");
@@ -348,7 +358,9 @@ function card(e,all,next){
   if(e.opp&&!e.t.includes(e.opp))i.append($("em","vs","teen "+e.opp));
   const sub=[e.who,e.where].filter(Boolean).join(" · ");if(sub)i.append($("small",0,sub));
   top.append(d,i,crest(e.s,"mini"));c.append(top);
+  let lastDay="";
   all.filter(g=>g.ev===e.id&&!atTop(g)).forEach(g=>{
+    if(g.day&&g.day!==lastDay){lastDay=g.day;c.append($("div","dh",dayName(g.day)))}
     if(g.live){liveBox(c,g);return}
     if(open===g.id){scoreForm(c,e,g);return}
     const r=!g.played?"":g.us>g.them?"W":g.us<g.them?"V":"G",line=$("div","game "+r);
@@ -356,7 +368,7 @@ function card(e,all,next){
     line.append($("span",0,name+(g.played?" · "+{W:"gewen",V:"verloor",G:"gelykop"}[r]:"")));
     if(!CAN){line.append($("b",0,g.played?g.us+" – "+g.them:""));c.append(line);return}
     line.append(g.played?btn("edit",g.us+" – "+g.them,()=>{open=g.id;draft={};draw()}):btn("edit todo","Telling",()=>{open=g.id;draft={};draw()}));
-    if(!g.played&&onDay(e,g.time))line.append(btn("edit todo start","▶ Begin",()=>setGame(g,0,0,true)));
+    if(!g.played&&onDay(e,g.time,g.day))line.append(btn("edit todo start","▶ Begin",()=>setGame(g,0,0,true)));
     line.append(btn("del","✕",ev=>{if(line.dataset.sure){put(g.id,0);draw()}else{line.dataset.sure=1;ev.target.textContent="Vee uit?"}}));
     c.append(line);
   });
@@ -414,7 +426,7 @@ function admin(app){
 }
 let onlyScores=false;
 // which day of a tournament a game was entered on (empty if it was entered on another day)
-const gameDay=(e,g)=>{const t=new Date(+g.ts),d=new Date(t.getFullYear(),t.getMonth(),t.getDate());return t.getFullYear()===2027&&d>=day(e.a)&&d<=day(e.b||e.a)?d:null};
+const gameDay=(e,g)=>{if(g.day)return day(g.day);const t=new Date(+g.ts),d=new Date(t.getFullYear(),t.getMonth(),t.getDate());return t.getFullYear()===2027&&d>=day(e.a)&&d<=day(e.b||e.a)?d:null};
 const fmt=d=>d.getDate()+" "+M[d.getMonth()];
 function results(app,list,all){
   list.forEach(e=>{
