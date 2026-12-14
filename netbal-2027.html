@@ -94,6 +94,8 @@ select{font:inherit;padding:8px;border:1.5px solid #c9d2e3;border-radius:10px;ba
 .res>strong{display:block;margin-top:4px}.res>small{color:var(--mute)}.res h3{margin:12px 0 2px;font-size:13px}.res h4{margin:10px 0 2px;font-size:12px;color:var(--c)}.res .game span{flex:1}
 .boxes{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px}.boxes>span{flex:1 1 100%;color:var(--mute);font-size:12px}.boxes input{width:20px;height:20px;vertical-align:-5px}
 .dh{margin-top:12px;font-size:12px;font-weight:800;color:var(--mute)}.form small.opp{font-size:12px;color:var(--mute)}
+.mnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:14px}.mnav .chip{font-size:20px;line-height:1;padding:6px 18px}.mnav .chip:disabled{opacity:.3}
+@media screen{.month.off{display:none}}@media print{.mnav{display:none}}
 </style>
 </head>
 <body>
@@ -320,13 +322,21 @@ EV.forEach(e=>{for(const d=day(e.a),end=day(e.b||e.a);d<=end;d.setDate(d.getDate
 const both=l=>l.some(e=>e.s==="A")&&l.some(e=>e.s==="Z");
 const versus=l=>l.some(e=>e.opp==="Zwartkop")&&l.some(e=>e.opp==="Affies");
 function jump(e){school="";onlyScores=false;draw();const c=document.getElementById(e.id);if(c)c.scrollIntoView({behavior:"smooth",block:"center"})}
+// the calendar shows four months at a time; printing shows them all
+let calFrom=null;
 function calendar(app){
+  const last=M.length-4,now=new Date();
+  if(calFrom===null)calFrom=Math.min(last,now.getFullYear()===2027?Math.floor(now.getMonth()/4)*4:0);
   const wrap=$("div","cal"),key=$("div","key");
   (VS_?[[VS_,S[VS_][0]]]:[["A","Affies"],["Z","Zwartkop"],["AZ","Albei: rondhardloop"],["VS","Teen mekaar"]]).forEach(([c,n])=>{const k=$("span");k.append($("i","d "+c),document.createTextNode(n));key.append(k)});
   wrap.append(key);
+  const nav=$("div","mnav"),step=d=>{calFrom=Math.max(0,Math.min(last,calFrom+d));draw()};
+  const prev=btn("chip","‹",()=>step(-4)),nxt=btn("chip","›",()=>step(4));
+  prev.disabled=calFrom===0;nxt.disabled=calFrom===last;prev.title="Vorige maande";nxt.title="Volgende maande";
+  nav.append(prev,$("b",0,M[calFrom]+" – "+M[calFrom+3]),nxt);wrap.append(nav);
   const grid=$("div","months");
   M.forEach((name,m)=>{
-    const box=$("div","month"),g=$("div","days");box.append($("b",0,name));
+    const box=$("div","month"+(m<calFrom||m>=calFrom+4?" off":"")),g=$("div","days");box.append($("b",0,name));
     ["M","D","W","D","V","S","S"].forEach(x=>g.append($("small",0,x)));
     for(let i=(new Date(2027,m,1).getDay()+6)%7;i>0;i--)g.append($("span"));
     for(let n=1;n<=new Date(2027,m+1,0).getDate();n++){
