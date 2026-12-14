@@ -156,7 +156,7 @@ if(U&&!me)EV.length=0;
 // the age groups an event names; none named means it applies to all
 const ages=e=>{const t=e.t+" "+e.who,out=new Set(),add=(x,y)=>{for(let n=x;n<=Math.min(y,17);n++)out.add(n)};
   t.replace(/o\/(\d\d)\s*[–-]\s*(?:o\/)?(\d\d)/g,(m,x,y)=>add(+x,+y));
-  t.replace(/(?:o\/|\b)(1[4-7])(?= A\b|\b)/g,(m,x)=>add(+x,+x));
+  t.replace(/(?:o\/|\b)(1[4-7])(?=\s?A\b|\b)/g,(m,x)=>add(+x,+x));
   if(/o\/1[89]/.test(t)&&!out.size)out.add(18);
   if(/gr ?8/i.test(t))add(14,14);
   if(/eerstes|1ste/i.test(t))add(17,17);
