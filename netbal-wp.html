@@ -95,7 +95,7 @@ select{font:inherit;padding:8px;border:1.5px solid #c9d2e3;border-radius:10px;ba
 .boxes{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px}.boxes>span{flex:1 1 100%;color:var(--mute);font-size:12px}.boxes input{width:20px;height:20px;vertical-align:-5px}
 .dh{margin-top:12px;font-size:12px;font-weight:800;color:var(--mute)}.form small.opp{font-size:12px;color:var(--mute)}
 .mnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:14px}.mnav .chip{font-size:20px;line-height:1;padding:6px 18px}.mnav .chip:disabled{opacity:.3}
-@media screen{.month.off{display:none}.months{display:block}.month>b{display:none}.days{font-size:15px;gap:4px}.days small{font-size:12px}.days span,.days button{padding:9px 0;font-size:15px}}@media print{.mnav{display:none}}
+@media screen{.months{display:none}.weeks{font-size:15px;gap:4px}.weeks small{font-size:12px}.weeks span,.weeks button{padding:11px 0;font-size:15px}}@media print{.mnav,.weeks{display:none}}
 </style>
 </head>
 <body>
@@ -334,21 +334,33 @@ EV.forEach(e=>{for(const d=day(e.a),end=day(e.b||e.a);d<=end;d.setDate(d.getDate
 const both=l=>l.some(e=>e.s==="A")&&l.some(e=>e.s==="Z");
 const versus=l=>l.some(e=>e.opp==="Zwartkop")&&l.some(e=>e.opp==="Affies");
 function jump(e){school="";onlyScores=false;draw();const c=document.getElementById(e.id);if(c)c.scrollIntoView({behavior:"smooth",block:"center"})}
-// the calendar shows one month at a time; printing shows them all
-let calFrom=null;
+// the calendar shows four weeks at a time; printing shows every month
+let calStart=null;
 function calendar(app){
-  const last=M.length-1,now=new Date();
-  if(calFrom===null)calFrom=Math.min(last,now.getFullYear()===2027?now.getMonth():0);
+  const first=new Date(2026,11,28),end=new Date(2027,M.length,0),plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+  const lastStart=plus(first,Math.floor(Math.round((end-first)/864e5)/28)*28),now=new Date();
+  const monday=d=>plus(d,-((d.getDay()+6)%7));
+  if(calStart===null)calStart=now>first&&now<=end?monday(now):first;
   const wrap=$("div","cal"),key=$("div","key");
   (VS_?[[VS_,S[VS_][0]]]:[["A","Affies"],["Z","Zwartkop"],["AZ","Albei: rondhardloop"],["VS","Teen mekaar"]]).forEach(([c,n])=>{const k=$("span");k.append($("i","d "+c),document.createTextNode(n));key.append(k)});
   wrap.append(key);
-  const nav=$("div","mnav"),step=d=>{calFrom=Math.max(0,Math.min(last,calFrom+d));draw()};
-  const prev=btn("chip","‹",()=>step(-1)),nxt=btn("chip","›",()=>step(1));
-  prev.disabled=calFrom===0;nxt.disabled=calFrom===last;prev.title="Vorige maand";nxt.title="Volgende maand";
-  nav.append(prev,$("b",0,M[calFrom]+" 2027"),nxt);wrap.append(nav);
+  const nav=$("div","mnav"),step=d=>{const t=plus(calStart,d);calStart=t<first?first:t>lastStart?lastStart:t;draw()};
+  const prev=btn("chip","‹",()=>step(-28)),nxt=btn("chip","›",()=>step(28)),to=plus(calStart,27);
+  prev.disabled=calStart<=first;nxt.disabled=calStart>=lastStart;prev.title="Vorige 4 weke";nxt.title="Volgende 4 weke";
+  const short=d=>d.getDate()+" "+(M[d.getMonth()]||"Desember").slice(0,3);
+  nav.append(prev,$("b",0,short(calStart.getFullYear()<2027?new Date(2027,0,1):calStart)+" – "+short(to)),nxt);wrap.append(nav);
+  const wk=$("div","days weeks");["M","D","W","D","V","S","S"].forEach(x=>wk.append($("small",0,x)));
+  for(let i=0;i<28;i++){
+    const d=plus(calStart,i),l=d.getFullYear()===2027?DAYS[d.getMonth()+"-"+d.getDate()]:null;
+    const txt=d.getFullYear()===2027&&(d.getDate()===1||i===0)?short(d):d.getDate();
+    if(d.getFullYear()!==2027){wk.append($("span"));continue}
+    if(!l){wk.append($("span",0,txt));continue}
+    const b=btn("d "+(versus(l)?"VS":both(l)?"AZ":l[0].s),txt,()=>jump(l[0]));b.title=l.map(e=>S[e.s][0]+": "+e.t).join("\n");wk.append(b);
+  }
+  wrap.append(wk);
   const grid=$("div","months");
   M.forEach((name,m)=>{
-    const box=$("div","month"+(m!==calFrom?" off":"")),g=$("div","days");box.append($("b",0,name));
+    const box=$("div","month"),g=$("div","days");box.append($("b",0,name));
     ["M","D","W","D","V","S","S"].forEach(x=>g.append($("small",0,x)));
     for(let i=(new Date(2027,m,1).getDay()+6)%7;i>0;i--)g.append($("span"));
     for(let n=1;n<=new Date(2027,m+1,0).getDate();n++){
