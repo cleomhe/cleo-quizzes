@@ -55,6 +55,7 @@ h4{margin:18px 4px 6px;font-size:13px;text-transform:uppercase;letter-spacing:.6
 .colhead .t{flex:1}.colhead .col{min-height:0;cursor:default;text-align:center}
 .row{cursor:default}.row .t{min-width:0}
 .row.cursor,label.row{cursor:pointer}.desc{display:block;color:var(--mute);font-size:13px;margin-top:3px}label.row input{cursor:pointer}
+.desc.km{color:var(--sea);font-weight:600}.hint{font-size:12px;color:var(--mute);margin:4px 6px}
 .q{color:var(--sea);font-weight:700;white-space:nowrap}
 .b{font-size:11px;border-radius:10px;padding:3px 8px;text-align:center}
 .het{background:#dff1e5;color:#1f6b42}.kry{background:#fde3d8;color:#a83a1c}.idee{background:#fff0cf;color:#8a5b00}
@@ -132,6 +133,23 @@ const A=[
 ["🌅 Sonsopkoms op die strand","Koffie saam, voor die hitte."],
 ["🌌 Sterre kyk","Min ligte, so die sterre is helder. Soek die Suiderkruis."]
 ];
+const I={
+"dolfyne":"📍 ±7–15 km (Malongane / Ponta do Ouro) · 💰 ±R1 500 pp",
+"Snorkel":"📍 by Mamoli self · 💰 gratis met eie toerusting",
+"Scuba":"📍 0–15 km · 💰 ±R700–R1 700 per duik",
+"seeskilpaaie":"📍 by die resort / strand · 💰 prys: vra by die resort",
+"See-safari":"📍 vertrek by die resort · 💰 ±R1 600 pp (min. 4 mense)",
+"Maputo Nasionale":"📍 park is langsaan; hek-afstand hang van die roete af · 💰 begeleide toer ±R1 600 pp; self ry: SADC-inkom ±R170 pp plus voertuig",
+"Perdry":"📍 by Mamoli · 💰 ±R950 pp per rit",
+"Quad":"📍 Ponta do Ouro, ±15 km · 💰 ±R500–R1 100 per dag",
+"Fat bikes":"📍 by die resort · 💰 vra",
+"Surf":"📍 by die strand · 💰 gratis met eie board",
+"dorpie":"📍 ±15 km · 💰 gratis om te kyk",
+"Malongane":"📍 ±7 km · 💰 gratis (net brandstof)",
+"Garnale":"📍 resort of Ponta do Ouro (±15 km) · 💰 vra",
+"Sonsopkoms":"📍 0 km · 💰 gratis",
+"Sterre":"📍 0 km · 💰 gratis"
+};
 const KEY="moz2026";
 // key: [ikoon, naam, kleur]
 const C={dok:["📄","Dokumente","#3d6fb4"],klere:["👕","Klere","#8a5cc2"],kos:["🍖","Kos","#c8502e"],strand:["🏖️","Strand","#f7a62b"],bad:["🧴","Badgoed","#21a0b5"],med:["💊","Medies","#d6456b"],"4x4":["🚙","Voertuig & 4x4","#5d6b3a"],elek:["🔌","Elektronika","#44526b"],kers:["🎄","Kersfees","#2f8f4e"],huis:["🧽","Huishoudelik","#9a7b4f"],pret:["🎲","Ekstras","#e07b9c"],mia:["🌸","Mia se goed","#e0559a"],tessa:["🦋","Tessa se goed","#7a5ae0"]};
@@ -267,13 +285,14 @@ function doen(app){
   const card=$("div","card list");
   A.concat(own).forEach(([n,d])=>{
     const id="doen|"+n,l=$("label","row"+(S.t[id]?" done":"")),t=$("span","t"),c=$("input");
-    t.append($("b",0,n));if(d)t.append($("small","desc",d));
+    t.append($("b",0,n));if(d){t.append($("small","desc",d));const k=Object.keys(I).find(k=>n.includes(k));if(k)t.append($("small","desc km",I[k]))}
     c.type="checkbox";c.checked=!!S.t[id];c.onchange=()=>{put(id,c.checked?1:0);draw()};
     l.append(t);
     if(!d)l.append(btn("del","✕",e=>{e.preventDefault();e.stopPropagation();put("a:|doen|"+n,0);put(id,0);draw()}));
     l.append(c);card.append(l);
   });
   app.append(card);
+  app.append($("p","hint","Afstande en pryse is rowwe skattings van webwerwe. Bevestig by die resort of operateur."));
   const box=$("div","card add"),inp=$("input");inp.placeholder="➕ Nog ’n idee? Tik dit hier…";inp.value=draft;inp.oninput=()=>draft=inp.value;
   box.append(inp,btn("btn","Voeg by",()=>{const n=inp.value.trim().replace(/[|]/g," ");if(!n)return;draft="";put("a:|doen|"+n,1);draw()}));
   app.append(box);
