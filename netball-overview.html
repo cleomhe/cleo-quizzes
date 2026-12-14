@@ -40,6 +40,7 @@
   .fun{color:#667;font-size:13px;margin-top:8px}
   #err{color:var(--low);font-weight:bold}
   button{font:inherit;padding:8px 14px;border-radius:10px;border:2px solid var(--navy2);background:#fff;color:var(--navy2);font-weight:bold;cursor:pointer}
+  a.jump{color:var(--navy2);font-weight:bold;display:inline-block;padding:6px 0}
 </style>
 </head>
 <body>
@@ -122,9 +123,9 @@ function render(j){
   $("sub").textContent = names.length ? names.length + " player" + (names.length>1?"s":"") + " • " + nDays + " practice day" + (nDays>1?"s":"") + " • " + j.rows.length + " session" + (j.rows.length>1?"s":"") : "No results yet.";
   let top = "";
   if (names.length > 1){
-    top = '<div class="card"><h2>Group summary</h2><div class="meta">Average of all practice days. One row per player.</div><table class="grp"><tr><th>Player</th><th class="n">Days</th><th class="n">Average</th><th class="n">Latest</th><th class="n">Trend</th></tr>'
+    top = '<div class="card"><h2>Group summary</h2><div class="meta">Average of all practice days. Tap a name to see that player.</div><table class="grp"><tr><th>Player</th><th class="n">Days</th><th class="n">Average</th><th class="n">Latest</th><th class="n">Trend</th></tr>'
       + names.map(n=>{ const d=sum[n], avg=Math.round(mean(d.map(x=>x.p))), lp=d[d.length-1].p, t=trendOf(d.map(x=>x.p));
-          return '<tr><td>'+esc(n)+'</td><td class="n">'+d.length+'</td><td class="n"><span class="pill" style="background:'+col(avg)+'">'+avg+'%</span></td><td class="n">'+lp+'%</td><td class="n trend '+t.c+'">'+t.t+'</td></tr>'; }).join("")
+          return '<tr><td><a href="#" class="jump" data-i="'+names.indexOf(n)+'">'+esc(n)+' ›</a></td><td class="n">'+d.length+'</td><td class="n"><span class="pill" style="background:'+col(avg)+'">'+avg+'%</span></td><td class="n">'+lp+'%</td><td class="n trend '+t.c+'">'+t.t+'</td></tr>'; }).join("")
       + '</table></div>';
   }
   $("list").innerHTML = top + names.map(n=>{
@@ -145,17 +146,22 @@ function render(j){
     const perDay = days.slice().reverse().map(d=>{
       const det = d.ss.map(r=>labels(r.scores,r.max).map((l,i)=>l.n+': '+r.scores[i]+'/10'+(l.fun?' (fun)':'')).join(' • ')).join('<br><br>');
       return '<tr><td>'+fdate(d.date)+(d.ss.length>1?' <span class="fun">('+d.ss.length+' sessions)</span>':'')+'</td><td class="n">'+d.total+' / '+d.max+'</td><td style="width:30%"><div class="bar"><i style="width:'+d.p+'%;background:'+col(d.p)+'"></i></div></td><td class="n"><span class="pill" style="background:'+col(d.p)+'">'+d.p+'%</span></td></tr><tr><td colspan="4" class="fun" style="border-bottom:1px solid var(--line)"><details><summary style="font-weight:normal;font-size:13px">Shots per position</summary>'+det+'</details></td></tr>'; }).join("");
-    return '<div class="card"><h2>'+esc(n)+'</h2><div class="meta">'+days.length+' practice day'+(days.length>1?'s':'')+' • last: '+fdate(last.date)+'</div>'
+    return '<div class="card" id="p'+names.indexOf(n)+'"><h2>'+esc(n)+'</h2><div class="meta">'+days.length+' practice day'+(days.length>1?'s':'')+' • last: '+fdate(last.date)+'</div>'
       + '<div class="kpis"><div class="kpi"><b>'+avg+'%</b><span>Average</span></div><div class="kpi"><b>'+last.p+'%</b><span>Latest</span></div><div class="kpi"><b>'+best+'%</b><span>Best day</span></div><div class="kpi"><b class="trend '+t.c+'" style="font-size:17px;padding-top:4px">'+t.t+'</b><span>Trend</span></div></div>'
       + '<h3>Score per day</h3>'+chart
       + hint
       + '<h3>Average per position (all days)</h3><table><tr><th>Position</th><th></th><th class="n">Average</th><th class="n">Last day</th></tr>'+rows+'</table>'
       + '<div class="fun">Fun shots are not counted in the percentage. Trend compares the latest day with the few days before it.</div>'
       + '<details><summary>Every day in detail</summary><table>'+perDay+'</table></details>'
+      + (names.length>1?'<p><a href="#" class="jump" data-i="top">↑ Back to the list</a></p>':'')
       + '</div>';
   }).join("");
   $("refresh").style.display = "";
 }
+$("list").addEventListener("click", e=>{
+  const a=e.target.closest("a.jump"); if(!a) return; e.preventDefault();
+  const i=a.dataset.i; (i==="top"?$("list"):$("p"+i)).scrollIntoView({behavior:"smooth",block:"start"});
+});
 $("refresh").addEventListener("click", load);
 load();
 </script>

@@ -24,7 +24,14 @@ fetch(URL_+"?type=touspring&key="+encodeURIComponent(k)).then(function(r){return
  var h="<table><tr><th>Datum</th><th>Naam</th><th>Oefeninge gedoen</th><th></th></tr>";
  ord.forEach(function(id){var x=g[id],tot=4,c=0,dots="";
   for(var i=0;i<tot;i++){var on=x.done[i]?1:0;c+=on;dots+="<span style='display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:4px;background:"+(on?"#1f9d55":"#d3daee")+"'></span>"}
-  h+="<tr><td>"+x.date+"</td><td>"+x.name+"</td><td><b>"+c+" van "+tot+"</b></td><td>"+dots+"</td></tr>"});
+  h+="<tr><td>"+x.date+"</td><td><a href='#' class='kid' style='font-weight:bold;color:#14306b'>"+x.name+" ›</a></td><td><b>"+c+" van "+tot+"</b></td><td>"+dots+"</td></tr>"});
  document.getElementById("out").innerHTML=h+"</table><p style='color:#667;font-size:13px'>Groen kolletjie = daardie oefening is gedoen.</p>";
 }).catch(function(){document.getElementById("out").textContent="Kon nie laai nie."});
+// tap a name to see only that child's days; tap again for everyone
+var only="";
+document.getElementById("out").addEventListener("click",function(e){
+ var a=e.target.closest("a.kid");if(!a)return;e.preventDefault();
+ only=only===a.textContent?"":a.textContent;
+ [].forEach.call(document.querySelectorAll("#out tr"),function(tr){var k=tr.querySelector("a.kid");if(k)tr.style.display=!only||k.textContent===only?"":"none"});
+});
 </script></body></html>
