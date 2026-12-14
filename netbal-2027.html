@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Netbal 2027</title>
+<meta name="theme-color" content="#0d2a5e">
+<link rel="manifest" href="netbal.webmanifest">
+<link rel="apple-touch-icon" href="netbal-icon-180.png">
+<link rel="icon" href="netbal-icon-180.png">
 <style>
 :root{--a:#1f6f54;--z:#1446b4;--ink:#1d2b30;--mute:#6d7c82;--bg:#f4f6fb;--win:#2f9460;--lose:#c0392b}
 *{box-sizing:border-box}
@@ -36,10 +40,33 @@ form,.form{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .form .opp{flex:1 1 100%}.form .n{flex:1;min-width:70px;text-align:center}
 .save{border:0;background:var(--z);color:#fff;border-radius:10px;padding:10px 18px;font-weight:700}
 .note{font-size:12px;color:var(--mute);margin:18px 4px}
+header{background:radial-gradient(circle at 50% -40%,#3f74e8,#1446b4 45%,#0a1f47);padding:20px 12px 34px;border-radius:0 0 28px 28px}
+.crests{display:flex;align-items:center;justify-content:center;gap:14px;max-width:720px;margin:0 auto}
+.crests h1{font-size:clamp(24px,7vw,40px);letter-spacing:.5px}.crests span{font-size:13px;opacity:.9}
+.crest{width:66px;height:66px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;flex:none;box-shadow:0 4px 14px #0006}
+.crest img{max-width:74%;max-height:80%}
+.crest b{font-size:14px;color:var(--a);line-height:1.1;text-align:center}
+.mini{width:42px;height:42px;box-shadow:0 1px 5px #0003}.mini b{font-size:9px}
+.hero{margin-top:-22px;background:#fff;border-radius:18px;box-shadow:0 8px 24px #0d2a5e22;padding:14px;display:flex;gap:14px;align-items:center}
+.hero .crest{width:58px;height:58px}.hero small{color:#e8603c;font-weight:800;letter-spacing:1px;font-size:11px}
+.hero strong{display:block;font-size:18px;line-height:1.25}.hero span{color:var(--mute);font-size:13px}
+.count{margin-left:auto;text-align:center;background:var(--ink);color:#fff;border-radius:14px;padding:8px 12px;min-width:66px}.count b{display:block;font-size:24px;line-height:1.1}.count em{font-style:normal;font-size:11px}
+h2{display:flex;align-items:center;gap:10px}h2:after{content:"";flex:1;height:2px;background:#dde3ef}
+@media print{
+ @page{size:A4;margin:9mm}
+ body{background:#fff;font-size:10px;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ header{padding:8px;border-radius:10px}header p,.bar,.addb,.del,.note,.hero,.tally,.form{display:none!important}
+ main{max-width:none;columns:2;column-gap:10px;padding:8px 0 0}
+ h2{margin:6px 0 3px;font-size:10px;break-after:avoid}
+ .ev{margin:3px 0;padding:4px 6px;box-shadow:none;border:1px solid #ddd;border-left:4px solid var(--c);break-inside:avoid;opacity:1!important;outline:0}
+ .ev .crest{display:none}.tag{margin:0;font-size:8px}.date b{font-size:13px}.date{min-width:34px}.info small{font-size:8px;margin:0}.game{margin-top:2px;padding:2px 6px}
+}
 </style>
 </head>
 <body>
-<header><h1>🏐 Netbal 2027</h1><p id="sync">Laai…</p></header>
+<header>
+<div class="crests"><div class="crest" data-s="A"></div><div><h1>Netbal 2027</h1><span>🏐 Affies &amp; Zwartkop</span></div><div class="crest" data-s="Z"></div></div>
+<p id="sync">Laai…</p></header>
 <main id="app"></main>
 <script>
 const API="https://script.google.com/macros/s/AKfycbwyUHiDV48NtXZagsuHFMpcqI1RqaQIyYMtXaJO7ur--32_XB1guR7zN5L8tJve7F7u/exec";
@@ -137,6 +164,20 @@ async function sync(){
   busy=false;
 }
 const day=md=>new Date(2027,+md.slice(0,2)-1,+md.slice(3));
+const LOGO={A:["affies-embleem.png","AHMP"],Z:["zwartkop-embleem.png","HSZ"]};
+function crest(s,cls){
+  const d=$("div","crest "+(cls||"")),i=new Image();i.alt=S[s][0];i.src=LOGO[s][0];
+  i.onerror=()=>{d.textContent="";d.append($("b",0,LOGO[s][1]))};d.append(i);return d;
+}
+document.querySelectorAll("header .crest").forEach(h=>h.replaceWith(crest(h.dataset.s)));
+function hero(app,e){
+  if(!e)return;
+  const now=new Date();now.setHours(0,0,0,0);
+  const n=Math.round((day(e.a)-now)/864e5),h=$("div","hero"),t=$("div"),c=$("div","count");
+  t.append($("small",0,"VOLGENDE"),$("strong",0,e.t),$("span",0,day(e.a).getDate()+" "+M[day(e.a).getMonth()]+(e.where?" · "+e.where:"")));
+  c.append($("b",0,n>0?n:"🏐"),$("em",0,n>1?"dae":n===1?"dag":"nou"));
+  h.append(crest(e.s),t,c);app.append(h);
+}
 function card(e,all,next){
   const now=new Date();now.setHours(0,0,0,0);
   const c=$("div","ev"+(day(e.b||e.a)<now?" past":"")+(e===next?" next":""));c.style.setProperty("--c","var("+S[e.s][1]+")");
@@ -144,7 +185,7 @@ function card(e,all,next){
   d.append($("small",0,DAY[from.getDay()]),$("b",0,from.getDate()),$("small",0,e.b?"tot "+day(e.b).getDate()+" "+M[day(e.b).getMonth()].slice(0,3):M[from.getMonth()].slice(0,3)));
   i.append($("span","tag",S[e.s][0]+(e===next?" · VOLGENDE":"")),$("strong",0,e.t));
   const sub=[e.who,e.where].filter(Boolean).join(" · ");if(sub)i.append($("small",0,sub));
-  top.append(d,i);c.append(top);
+  top.append(d,i,crest(e.s,"mini"));c.append(top);
   all.filter(g=>g.ev===e.id).forEach(g=>{
     const r=g.us>g.them?"W":g.us<g.them?"V":"G",line=$("div","game "+r);
     line.append($("span",0,(g.opp?"teen "+g.opp:"Wedstryd")+" · "+{W:"gewen",V:"verloor",G:"gelykop"}[r]),$("b",0,g.us+" – "+g.them),btn("del","✕",()=>{if(line.dataset.sure){put(g.id,0);draw()}else{line.dataset.sure=1;line.querySelector(".del").textContent="Vee uit?"}}));
@@ -166,6 +207,9 @@ function draw(){
   const app=document.getElementById("app"),all=games();app.textContent="";
   const bar=$("div","bar");
   [["","Almal"],["A","Affies"],["Z","Zwartkop"]].forEach(([v,n])=>bar.append(btn("chip"+(school===v?" on":""),n,()=>{school=v;draw()})));
+  bar.append(btn("chip","🖨️ Druk vir die muur",()=>window.print()));
+  const up=EV.filter(e=>!school||e.s===school),today=new Date();today.setHours(0,0,0,0);
+  hero(app,up.find(e=>day(e.b||e.a)>=today));
   app.append(bar);
   const tally=$("div","tally");
   Object.entries(S).forEach(([k,[n,col]])=>{
