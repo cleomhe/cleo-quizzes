@@ -77,7 +77,6 @@ textarea{width:100%;font:inherit;padding:10px;border:1.5px solid #c9d2e3;border-
 const API="https://script.google.com/macros/s/AKfycbwyUHiDV48NtXZagsuHFMpcqI1RqaQIyYMtXaJO7ur--32_XB1guR7zN5L8tJve7F7u/exec";
 // [start, end, title, who, venue]
 const AFF=[
-["01-19","","Finale proewe 1ste span","Eerstes","Hoofbaan"],
 ["01-19","","GR8 uitdunne","Gr 8","AHMP-bane"],
 ["03-08","","Distriksproewe o/14 – o/18","A-spanne","AHMP / Girls High / Garsfontein"],
 ["03-11","","Interdistrik-proewe","A-spanne","AHMP / Girls High"],
@@ -88,8 +87,6 @@ const AFF=[
 ["04-05","","Gauteng provinsiale proewe","A-spanne","TBC"],
 ["04-08","04-10","Paarl Gim Interskole","A–H spanne","Paarl Gim"],
 ["04-16","","Liga: Garsfontein","A–D spanne","AHMP-bane","Garsfontein"],
-["04-22","04-26","Wildeklawer","Eerstes en o/16A","Diamantveld, Kimberley"],
-["04-26","04-29","All Girls Festival","Tweedes","Durban"],
 ["04-27","","Gauteng provinsiale proewe","A-spanne","Hs Florida"],
 ["05-05","","Liga: Menlopark","A–D spanne","AHMP-bane (weg)","Menlopark"],
 ["05-10","","Liga: Oosmoot","A–D spanne","AHMP-bane (tuis)","Oosmoot"],
@@ -99,14 +96,9 @@ const AFF=[
 ["05-21","","Liga: Waterkloof","A–D spanne","AHMP-bane (tuis)","Waterkloof"],
 ["06-05","","Tshwane-uitspele","A-spanne","TBC"],
 ["06-12","06-13","Gauteng o/14 – o/17","A-spanne","Dr EG Jansen"],
-["06-16","","Gauteng Kay Motsepe","o/15A","Hs Florida (tbc)"],
-["06-19","06-20","Gauteng o/19","Eerstes","Hs Florida (tbc)"],
 ["06-27","07-01","All Ages SA provinsiale toernooi","A-spanne","Dr EG Jansen"],
-["07-04","07-09","TNC o/18–19 provinsiale toernooi","A-spanne","Durban"],
 ["07-16","07-17","Pietersburg-toernooi","A-spanne","Hs Pietersburg"],
-["07-22","07-24","SA o/19","Eerstes","Dr EG Jansen"],
 ["07-29","07-31","SA o/14 – o/17","A-spanne","Dr EG Jansen"],
-["08-13","08-16","SA Kay Motsepe","o/15A","Hs Bekker"]
 ];
 const ZWA=[
 ["02-22","02-25","Uitdunne (sonder atlete)","",""],
@@ -128,10 +120,6 @@ const ZWA=[
 ["05-26","","Liga: Montana","","weg","Montana"],
 ["06-05","","Tshwane-uitspele","",""],
 ["06-12","06-13","GSN-uitspele o/14, o/16, o/17","",""],
-["06-16","","GSN Kay Motsepe o/15","",""],
-["06-19","06-20","GSN DStv Challenge o/19","",""],
-["07-13","07-16","SASN Kay Motsepe o/15","",""],
-["07-22","07-24","DStv Championship o/19","",""],
 ["07-29","07-31","SASN kampioenskappe o/14, o/16, o/17","",""],
 ["09-04","","GSN Fast 5","",""],
 ["09-25","09-26","SASN Fast 5","",""]
@@ -257,7 +245,7 @@ function draw(){
   const next=list.find(e=>day(e.b||e.a)>=now);
   let month="";
   list.forEach(e=>{const m=M[day(e.a).getMonth()];if(m!==month){month=m;app.append($("h2",0,m+" 2027"))}app.append(card(e,all,next))});
-  app.append($("p","note","Datums is tentatief, volgens die twee skole se programme. Kyk vir veranderinge."));
+  app.append($("p","note","Datums is tentatief, volgens die twee skole se programme. Net wat vir o/14 en o/17 geld, word gewys."));
 }
 draw();sync();
 setInterval(()=>{if(!document.hidden)sync()},15000);
