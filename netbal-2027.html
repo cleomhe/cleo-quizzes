@@ -211,10 +211,12 @@ async function sync(){
     const sent=Object.assign({},Q);
     if(Object.keys(sent).length){const r=await fetch(API,{method:"POST",body:JSON.stringify({type:"moz",key:K,ops:sent})});if((await r.text())!=="ok")throw 0}
     const d=await(await fetch(API+"?type=moz&key="+encodeURIComponent(K)+"&n="+Date.now())).json();
-    if(U&&d.error){localStorage.removeItem("netme:"+U);localStorage.removeItem(KEY);document.getElementById("app").textContent="";status("Hierdie link werk nie meer nie. Vra Joe vir 'n nuwe een.");return}
+    if(U&&d.error){localStorage.removeItem("netme:"+U);localStorage.removeItem("netbalwpc:"+U);localStorage.removeItem(KEY);document.getElementById("app").textContent="";status("Hierdie link werk nie meer nie. Vra Joe vir 'n nuwe een.");return}
     if(!d.state)throw 0;
     if(U&&d.me&&d.me.admin)localStorage.setItem("netadmin",U);
     if(U&&d.me){const m=JSON.stringify(d.me);if(m!==JSON.stringify(me)){localStorage.setItem("netme:"+U,m);location.reload();return}}
+    if(U&&S.W){const k="netbalwpc:"+U,c=d.coach?JSON.stringify(d.coach):null;
+      if(localStorage.getItem(k)!==c){c?localStorage.setItem(k,c):localStorage.removeItem(k);if(localStorage.getItem(k)===c){location.reload();return}}}
     if(d.users&&JSON.stringify(d.users)!==JSON.stringify(users)){users=d.users;if(!open)setTimeout(draw)}
     const before=JSON.stringify(games());
     srv=d.state;for(const id in sent)if(Q[id]===sent[id])delete Q[id];
@@ -367,6 +369,7 @@ function card(e,all,next){
   i.append($("span","tag",S[e.s][0]+(e===next?" · VOLGENDE":"")),$("strong",0,e.t));
   if(e.opp&&!e.t.includes(e.opp))i.append($("em","vs","teen "+e.opp));
   const sub=[e.who,e.where].filter(Boolean).join(" · ");if(sub)i.append($("small",0,sub));
+  if(e.note)i.append($("small",0,"👥 "+e.note));
   top.append(d,i,crest(e.s,"mini"));c.append(top);
   let lastDay="";
   all.filter(g=>g.ev===e.id&&!atTop(g)).forEach(g=>{
