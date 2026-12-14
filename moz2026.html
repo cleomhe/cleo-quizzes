@@ -50,7 +50,7 @@ h4{margin:18px 4px 6px;font-size:13px;text-transform:uppercase;letter-spacing:.6
 .row.done .t{text-decoration:line-through;color:#92a09a}
 .del{border:0;background:none;color:#b0bab6;font-size:18px;padding:8px 4px}
 .docs{display:block;text-align:center;text-decoration:none;margin:14px 0;padding:15px}
-.q{color:var(--sea);font-weight:700;white-space:nowrap}
+.col{width:54px;flex:none;display:grid;place-items:center;min-height:38px;cursor:pointer}\n.colhead{display:flex;gap:14px;padding:8px 14px;font-size:11px;font-weight:700;color:var(--mute);border-bottom:1px solid #f0ecdf}\n.colhead .t{flex:1}.colhead .col{min-height:0;cursor:default;text-align:center}\n.row{cursor:default}.row .t{min-width:0}\n.q{color:var(--sea);font-weight:700;white-space:nowrap}
 .b{font-size:11px;border-radius:10px;padding:3px 8px;text-align:center}
 .het{background:#dff1e5;color:#1f6b42}.kry{background:#fde3d8;color:#a83a1c}.idee{background:#fff0cf;color:#8a5b00}
 .add{display:flex;gap:8px;flex-wrap:wrap;padding:14px}
@@ -115,14 +115,15 @@ const KEY="moz2026";
 const C={dok:["📄","Dokumente","#3d6fb4"],klere:["👕","Klere","#8a5cc2"],kos:["🍖","Kos","#c8502e"],strand:["🏖️","Strand","#f7a62b"],bad:["🧴","Badgoed","#21a0b5"],med:["💊","Medies","#d6456b"],"4x4":["🚙","Voertuig & 4x4","#5d6b3a"],elek:["🔌","Elektronika","#44526b"],kers:["🎄","Kersfees","#2f8f4e"],huis:["🧽","Huishoudelik","#9a7b4f"],pret:["🎲","Ekstras","#e07b9c"],mia:["🌸","Mia se goed","#e0559a"],tessa:["🦋","Tessa se goed","#7a5ae0"]};
 const KEYS=Object.keys(C);
 const BADGE={h:['het','het dit'],k:['kry','moet nog kry'],i:['idee','voorstel']};
-let S={t:{},x:[]},page="tuis",hide=false,msg="",addCat="pret",draft="";
+let S={t:{},x:[],h:{}},mode=0,page="tuis",hide=false,msg="",addCat="pret",draft="";
 const API="https://script.google.com/macros/s/AKfycbwyUHiDV48NtXZagsuHFMpcqI1RqaQIyYMtXaJO7ur--32_XB1guR7zN5L8tJve7F7u/exec";
 const K=(()=>{const m=location.hash.match(/k=([\w-]+)/);try{if(m)localStorage.setItem(KEY+"k",m[1]);return m?m[1]:localStorage.getItem(KEY+"k")||""}catch(e){return m?m[1]:""}})();
 let srv={},Q={},busy=false,note="";
 try{const c=JSON.parse(localStorage.getItem(KEY+"s")||"{}");srv=c.srv||{};Q=c.Q||{}}catch(e){}
 function build(){
-  const all=Object.assign({},srv,Q);S={t:{},x:[]};
+  const all=Object.assign({},srv,Q);S={t:{},x:[],h:{}};
   for(const id in all){
+    if(id.startsWith("h|")){S.h[id.slice(2)]=all[id]?1:0;continue}
     if(!all[id])continue;
     if(id.startsWith("a:")){const p=id.split("|");S.x.push({k:p[1],n:p.slice(2).join("|")})}
     else S.t[id]=1;
@@ -167,7 +168,7 @@ function total(app,all){
   const d=count(all),p=all.length?Math.round(100*d/all.length):0;
   const box=$("div","card total"),ring=$("div","ring"),txt=$("div");
   ring.style.background="conic-gradient(var(--leaf) "+p+"%,#eee6d3 0)";ring.append($("b",0,p+"%"));
-  txt.append($("strong",0,d===all.length?"Alles is in! 🎉":d+" van "+all.length+" gepak"),$("span",0,d===all.length?"Lekker ry!":"Nog "+(all.length-d)+" om te pak"));
+  txt.append($("strong",0,d===all.length?"Alles is in! 🎉":d+" van "+all.length+" gepak"),$("span",0,d===all.length?"Lekker ry!":"🛒 "+all.filter(i=>!state(i)).length+" om te kry · 🎒 "+all.filter(i=>state(i)===1).length+" om in te pak"));
   box.append(ring,txt);app.append(box);
 }
 function addBox(app){
@@ -186,25 +187,29 @@ function addBox(app){
   const b=btn("btn","Voeg by",go);b.id="addb";
   box.append(inp,sel,b,m);app.append(box);
 }
+const state=i=>S.t[i.id]?2:(i.id in S.h?S.h[i.id]:i.st==="h")?1:0;
+function tick(on,label,f){
+  const l=$("label","col"),c=$("input");c.type="checkbox";c.checked=on;c.setAttribute("aria-label",label);
+  c.onchange=()=>{f(c.checked);draw()};l.append(c);return l;
+}
 function row(i){
-  const l=$("label","row"+(S.t[i.id]?" done":"")),c=$("input"),t=$("span","t",i.n);
-  c.type="checkbox";c.checked=!!S.t[i.id];
-  c.onchange=()=>{put(i.id,c.checked?1:0);draw()};
+  const st=state(i),l=$("div","row"+(st===2?" done":"")),t=$("span","t",i.n);
   if(i.q)t.append(" ",$("span","q","× "+i.q));
-  l.append(c,t);
-  if(BADGE[i.st]&&!S.t[i.id])l.append($("span","b "+BADGE[i.st][0],BADGE[i.st][1]));
+  if(i.st==="i"&&!st)t.append(" ",$("span","b idee","voorstel"));
+  l.append(t);
   if(i.id.startsWith("x|")){
-    const del=btn("del","✕",e=>{e.preventDefault();e.stopPropagation();put(i.id,0);put("a:"+i.id.slice(1),0);draw()});
-    del.title="Haal af";l.append(del);
+    const del=btn("del","✕",()=>{put(i.id,0);put("a:"+i.id.slice(1),0);draw()});del.title="Haal af";l.append(del);
   }
+  l.append(tick(st>0,"Het dit: "+i.n,v=>{put("h|"+i.id,v?1:0);if(!v&&S.t[i.id])put(i.id,0)}),
+    tick(st===2,"Gepak: "+i.n,v=>{if(v)put("h|"+i.id,1);put(i.id,v?1:0)}));
   return l;
 }
 function category(app,k,all){
-  const mine=all.filter(i=>i.k===k),show=mine.filter(i=>!hide||!S.t[i.id]);
+  const mine=all.filter(i=>i.k===k),show=mine.filter(i=>page==="alles"?state(i)===mode:!hide||!S.t[i.id]);
   [...new Set(show.map(i=>i.sub))].forEach(sub=>{
     const title=[page==="alles"?C[k][0]+" "+C[k][1]:"",sub].filter(Boolean).join(" · ");
     if(title)app.append($("h4",0,title));
-    const card=$("div","card list");show.filter(i=>i.sub===sub).forEach(i=>card.append(row(i)));
+    const card=$("div","card list"),head=$("div","colhead");head.append($("span","t"),$("span","col","Het dit"),$("span","col","Gepak"));card.append(head);show.filter(i=>i.sub===sub).forEach(i=>card.append(row(i)));
     app.append(card);
   });
   return show.length;
@@ -240,16 +245,19 @@ function draw(){
   else if(page==="nood")sos(app);
   else{
     const one=C[page];
-    pageHead(app,one?one[0]+" "+one[1]:"⏳ Nog oor");
+    pageHead(app,one?one[0]+" "+one[1]:"⏳ Wat nog oor is");
     if(!one||all.some(i=>i.k===page))total(app,one?all.filter(i=>i.k===page):all);
     const tools=$("div","row2");
     if(one)tools.append(btn("btn"+(hide?"":" ghost"),hide?"✔ Net wat nog oor is":"Wys net wat nog oor is",()=>{hide=!hide;draw()}));
     if(!one){
       tools.append(btn("btn ghost","🖨️ Druk",()=>window.print()));
     }
+    if(!one){
+      [["🛒 Nog kry",0],["🎒 Moet in",1],["✔ Gepak",2]].forEach(([n,v])=>tools.append(btn("btn"+(mode===v?"":" ghost"),n+" ("+all.filter(i=>state(i)===v).length+")",()=>{mode=v;draw()})));
+    }
     app.append(tools);
     let n=0;(one?[page]:KEYS).forEach(k=>n+=category(app,k,all));
-    if(!n)app.append($("div","card empty",one&&!all.some(i=>i.k===page)?"Nog niks hier nie – tik jou goed hier onder in ✏️":"🎉 Alles hier is gepak!"));
+    if(!n)app.append($("div","card empty",one&&!all.some(i=>i.k===page)?"Nog niks hier nie – tik jou goed hier onder in ✏️":one?"🎉 Alles hier is gepak!":"Niks in hierdie lys nie"));
     if(one){
       addBox(app);
       const i=KEYS.indexOf(page),p=$("div","pager"),a=KEYS[(i+KEYS.length-1)%KEYS.length],b=KEYS[(i+1)%KEYS.length];
