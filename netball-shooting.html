@@ -214,6 +214,8 @@ function iconFor(r){ const t = r>=0.8?TIERS.high:r>=0.5?TIERS.mid:TIERS.low; let
   try { nm.value = localStorage.getItem("nbName") || ""; } catch(e){}
   const qn = (q.get("name")||"").trim();
   { const tl=document.getElementById("tlink"); if(tl && ["megan","milahne","milahné","milahéné","nienke","lienke"].indexOf(qn.toLowerCase())>=0){ tl.style.display=""; tl.href="touspring.html?name="+encodeURIComponent(qn); } }
+  const span = q.get("span")==="o15" ? "o15" : "";
+  if (span && !qn){ const h=document.getElementById("hello"); h.textContent="Under 15: type your name and surname"; h.classList.remove("hide"); }
   if (qn){ nm.value = qn; nm.readOnly = true; nm.style.opacity = ".75"; nm.style.cursor = "default"; const h=document.getElementById("hello"); h.textContent="Hi "+qn.split(" ")[0]+"! Ready to shoot?"; h.classList.remove("hide"); }
 
   let decided = false, asking = false;
@@ -328,7 +330,7 @@ function iconFor(r){ const t = r>=0.8?TIERS.high:r>=0.5?TIERS.mid:TIERS.low; let
     if (posted) return; posted = true;
     try{
       fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},
-        body:JSON.stringify({key:SHEET_KEY,name:name,date:date,total:T,max:M,scores:val.map(v=>v==null?0:v)})}).catch(function(){});
+        body:JSON.stringify({key:SHEET_KEY,span:span,name:name,date:date,total:T,max:M,scores:val.map(v=>v==null?0:v)})}).catch(function(){});
     }catch(e){}
   }
   async function doSend(){

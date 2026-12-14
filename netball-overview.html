@@ -96,10 +96,11 @@ function summarise(rows){
   });
   return list;                 // oldest first
 }
-const AGES = [["all","Almal",null],["u11","Onder 11",["Megan","Milahne"]],["u12","Onder 12",["Nienke","Lienke"]],["u13","Onder 13",["Cherike","Milé","Milan","Milan Huis"]],["other","Ander",false]];
+const AGES = [["all","Almal",null],["u11","Onder 11",["Megan","Milahne"]],["u12","Onder 12",["Nienke","Lienke"]],["u13","Onder 13",["Cherike","Milé","Milan","Milan Huis"]],["u15","Onder 15","o15"],["other","Ander",false]];
 let AGE = "all", LAST = null;
-function inAge(name){
+function inAge(name,span){
   const a = AGES.find(x=>x[0]===AGE); if(!a || a[0]==="all") return true;
+  if(a[2]==="o15" || span==="o15") return a[2]===span;
   if(a[2]===false){ const known=[].concat(...AGES.filter(x=>Array.isArray(x[2])).map(x=>x[2])); return known.indexOf(name)<0; }
   return a[2].indexOf(name)>=0;
 }
@@ -111,7 +112,7 @@ function ageBar(){
 }
 function render(j){
   LAST = j; ageBar();
-  j = Object.assign({}, j, {rows: j.rows.filter(r=>inAge(r.name))});
+  j = Object.assign({}, j, {rows: j.rows.filter(r=>inAge(r.name,r.span))});
   $("title").textContent = "Netball results – " + j.label;
   const by = {};
   j.rows.forEach(r=>{ (by[r.name] = by[r.name] || []).push(r); });
