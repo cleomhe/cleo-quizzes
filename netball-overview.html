@@ -158,8 +158,8 @@ function render(j){
       + '<h3>Practice days (tap a date)</h3>'+perDay
       + '<h3>Score per day</h3>'+chart
       + hint
-      + '<h3>Average per position (all days)</h3><table><tr><th>Position</th><th></th><th class="n">Average</th><th class="n">Last day</th></tr>'+rows+'</table>'
-      + '<div class="fun">Fun shots are not counted in the percentage. Trend compares the latest day with the few days before it.</div>'
+      + '<details class="day"><summary><span>Average per position (all days)</span></summary><table><tr><th>Position</th><th></th><th class="n">Average</th><th class="n">Last day</th></tr>'+rows+'</table>'
+      + '<div class="fun">Fun shots are not counted in the percentage. Trend compares the latest day with the few days before it.</div></details>'
       + (names.length>1?'<p><a href="#" class="jump" data-i="top">↑ Back to the list</a></p>':'')
       + '</div>';
   }).join("");
