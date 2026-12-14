@@ -89,7 +89,7 @@ select{font:inherit;padding:8px;border:1.5px solid #c9d2e3;border-radius:10px;ba
 .tally>div{padding:14px 8px}.tally span{display:block}.cal{padding:16px}.hero{margin-bottom:0}
 .form select{flex:1 1 40%}
 .vs{display:block;font-style:normal;font-weight:800;color:var(--c)}
-.bar{flex-wrap:nowrap!important;overflow-x:auto;gap:6px!important}.bar .chip{white-space:nowrap;padding:9px 13px}.chip.print{display:block;margin:18px auto 0}
+.bar{flex-wrap:nowrap!important;overflow-x:auto;gap:6px!important}.bar .chip{white-space:nowrap;padding:8px 11px;font-size:13px}.bar{scrollbar-width:none}.chip.print{display:block;margin:18px auto 0}
 @media print{.chip.print{display:none}}
 </style>
 </head>
@@ -228,7 +228,7 @@ function hero(app,e){
   if(!e)return;
   const now=new Date();now.setHours(0,0,0,0);
   const n=Math.round((day(e.a)-now)/864e5),h=$("div","hero"),t=$("div"),c=$("div","count");
-  t.append($("small",0,"VOLGENDE"),$("strong",0,e.t),$("span",0,day(e.a).getDate()+" "+M[day(e.a).getMonth()]+(e.opp?" · teen "+e.opp:"")+(e.where?" · "+e.where:"")));
+  t.append($("small",0,"VOLGENDE"),$("strong",0,e.t),$("span",0,day(e.a).getDate()+" "+M[day(e.a).getMonth()]+(e.opp&&!e.t.includes(e.opp)?" · teen "+e.opp:"")+(e.where?" · "+e.where:"")));
   c.append($("b",0,n>0?n:"NOU"),$("em",0,n>1?"dae":n===1?"dag":"nou"));
   h.append(crest(e.s),t,c);app.append(h);
 }
@@ -341,7 +341,7 @@ function card(e,all,next){
   const top=$("div","top"),d=$("div","date"),i=$("div","info"),from=day(e.a);
   d.append($("small",0,DAY[from.getDay()]),$("b",0,from.getDate()),$("small",0,e.b?"tot "+day(e.b).getDate()+" "+M[day(e.b).getMonth()].slice(0,3):M[from.getMonth()].slice(0,3)));
   i.append($("span","tag",S[e.s][0]+(e===next?" · VOLGENDE":"")),$("strong",0,e.t));
-  if(e.opp)i.append($("em","vs","teen "+e.opp));
+  if(e.opp&&!e.t.includes(e.opp))i.append($("em","vs","teen "+e.opp));
   const sub=[e.who,e.where].filter(Boolean).join(" · ");if(sub)i.append($("small",0,sub));
   top.append(d,i,crest(e.s,"mini"));c.append(top);
   all.filter(g=>g.ev===e.id&&!atTop(g)).forEach(g=>{
