@@ -88,6 +88,9 @@ select{font:inherit;padding:8px;border:1.5px solid #c9d2e3;border-radius:10px;ba
 .hero,.cal,.adm,.tally,.bar,.ev.livetop{margin-top:18px!important}
 .tally>div{padding:14px 8px}.tally span{display:block}.cal{padding:16px}.hero{margin-bottom:0}
 .form select{flex:1 1 40%}
+.vs{display:block;font-style:normal;font-weight:800;color:var(--c)}
+.bar{flex-wrap:nowrap!important;overflow-x:auto;gap:6px!important}.bar .chip{white-space:nowrap;padding:9px 13px}.chip.print{display:block;margin:18px auto 0}
+@media print{.chip.print{display:none}}
 </style>
 </head>
 <body>
@@ -225,7 +228,7 @@ function hero(app,e){
   if(!e)return;
   const now=new Date();now.setHours(0,0,0,0);
   const n=Math.round((day(e.a)-now)/864e5),h=$("div","hero"),t=$("div"),c=$("div","count");
-  t.append($("small",0,"VOLGENDE"),$("strong",0,e.t),$("span",0,day(e.a).getDate()+" "+M[day(e.a).getMonth()]+(e.where?" · "+e.where:"")));
+  t.append($("small",0,"VOLGENDE"),$("strong",0,e.t),$("span",0,day(e.a).getDate()+" "+M[day(e.a).getMonth()]+(e.opp?" · teen "+e.opp:"")+(e.where?" · "+e.where:"")));
   c.append($("b",0,n>0?n:"NOU"),$("em",0,n>1?"dae":n===1?"dag":"nou"));
   h.append(crest(e.s),t,c);app.append(h);
 }
@@ -266,12 +269,15 @@ function scoreForm(c,e,g){
   const f=$("div","form"),o=field("opp","opp","Teen wie? (span)",false,g?g.opp:e.opp),u=field("us","n","Ons",true,g&&g.played?g.us:""),t=field("them","n","Hulle",true,g&&g.played?g.them:"");
   const who=teamPick(g,e);
   f.append(who.age,who.team,o,u,t,btn("save","Stoor",()=>{
-    if(!who.ok()||u.value===""||t.value==="")return;
+    if(!who.ok())return;
+    if(!o.value.trim())return o.focus();
+    if(u.value===""||t.value==="")return;
     if(g)put(g.id,0);
     put(gid(e.id,g?g.ts:Date.now(),num(u.value),num(t.value),o.value,g?g.time:"",false,who.value),1);close();
   }));
   if(onDay(e,g&&g.time))f.append(btn("addb","🔴 Begin lewendig",()=>{
     if(!who.ok())return;
+    if(!o.value.trim())return o.focus();
     if(g)put(g.id,0);
     put(gid(e.id,g?g.ts:Date.now(),0,0,o.value,g?g.time:"",true,who.value),1);close();
   }));
@@ -335,6 +341,7 @@ function card(e,all,next){
   const top=$("div","top"),d=$("div","date"),i=$("div","info"),from=day(e.a);
   d.append($("small",0,DAY[from.getDay()]),$("b",0,from.getDate()),$("small",0,e.b?"tot "+day(e.b).getDate()+" "+M[day(e.b).getMonth()].slice(0,3):M[from.getMonth()].slice(0,3)));
   i.append($("span","tag",S[e.s][0]+(e===next?" · VOLGENDE":"")),$("strong",0,e.t));
+  if(e.opp)i.append($("em","vs","teen "+e.opp));
   const sub=[e.who,e.where].filter(Boolean).join(" · ");if(sub)i.append($("small",0,sub));
   top.append(d,i,crest(e.s,"mini"));c.append(top);
   all.filter(g=>g.ev===e.id&&!atTop(g)).forEach(g=>{
@@ -398,7 +405,6 @@ function draw(){
   const bar=$("div","bar");
   (VS_?[]:[["","Almal"],["A","Affies"],["Z","Zwartkop"]]).forEach(([v,n])=>bar.append(btn("chip"+(school===v?" on":""),n,()=>{school=v;draw()})));
   if(K)bar.append(btn("chip"+(onlyScores?" on":""),"📊 Tellings",()=>{onlyScores=!onlyScores;draw()}));
-  bar.append(btn("chip","🖨️ Druk vir die muur",()=>window.print()));
   const up=EV.filter(e=>!school||e.s===school),today=new Date();today.setHours(0,0,0,0);
   if(U&&!me)return;
   const tally=$("div","tally");
@@ -423,6 +429,7 @@ function draw(){
   let month="";
   list.forEach(e=>{const m=M[day(e.a).getMonth()];if(m!==month){month=m;app.append($("h2",0,m+" 2027"))}app.append(card(e,all,next))});
   if(onlyScores&&!list.length)app.append($("p","note","Nog geen tellings nie. Hulle wys hier sodra iemand een insit."));
+  app.append(btn("chip print","🖨️ Druk vir die muur",()=>window.print()));
   app.append($("p","note","Datums is tentatief, volgens die twee skole se programme. Kyk vir veranderinge."));
 }
 draw();sync();
