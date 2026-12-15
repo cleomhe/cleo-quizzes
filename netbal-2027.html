@@ -504,7 +504,7 @@ function draw(){
   else list.forEach(e=>{const m=M[day(e.a).getMonth()];if(m!==month){month=m;app.append($("h2",0,m+" 2027"))}app.append(card(e,all,next))});
   if(onlyScores&&!list.length)app.append($("p","note","Nog geen tellings nie. Hulle wys hier sodra iemand een insit."));
   app.append(btn("chip print","🖨️ Druk vir die muur",()=>window.print()));
-  app.append($("p","note","Datums is tentatief, volgens die twee skole se programme. Kyk vir veranderinge."));
+  app.append($("p","note",VS_==="A"||VS_==="Z"?"Datums is tentatief. Kyk vir veranderinge.":"Datums is tentatief, volgens die twee skole se programme. Kyk vir veranderinge."));
 }
 draw();sync();
 addEventListener("hashchange",()=>location.reload());
