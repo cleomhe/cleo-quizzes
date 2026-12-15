@@ -248,7 +248,7 @@ async function sync(){
 }
 const day=md=>new Date(2027,+md.slice(0,2)-1,+md.slice(3));
 const LOGO={W:["wierdapark-wapen.png","WP"]};
-LOGO.K=["netball-ball.png","WK"];
+LOGO.K=["netbal-kloof-embleem.png","WK"];
 function crest(s,cls){
   const d=$("div","crest "+(cls||"")),i=new Image();i.alt=S[s][0];i.src=LOGO[s][0];
   i.onerror=()=>{d.textContent="";d.append($("b",0,LOGO[s][1]))};d.append(i);return d;
