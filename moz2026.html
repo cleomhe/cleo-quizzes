@@ -166,9 +166,10 @@ const K=(()=>{const m=location.hash.match(/k=([\w-]+)/);try{if(m)localStorage.se
 let srv={},Q={},busy=false,note="";
 try{const c=JSON.parse(localStorage.getItem(KEY+"s")||"{}");srv=c.srv||{};Q=c.Q||{}}catch(e){}
 function build(){
-  const all=Object.assign({},srv,Q);S={t:{},x:[],h:{}};
+  const all=Object.assign({},srv,Q);S={t:{},x:[],h:{},d:{}};
   for(const id in all){
     if(id.startsWith("h|")){S.h[id.slice(2)]=all[id]?1:0;continue}
+    if(id.startsWith("d|")){if(all[id])S.d[id.slice(2)]=1;continue}
     if(!all[id])continue;
     if(id.startsWith("a:")){const p=id.split("|");S.x.push({k:p[1],n:p.slice(2).join("|")})}
     else S.t[id]=1;
@@ -202,7 +203,7 @@ const btn=(c,t,f)=>{const b=$("button",c,t);b.type="button";b.onclick=f;return b
 
 function items(){
   const out=[];
-  D.forEach(([k,,sub,list])=>list.forEach(s=>{const [n,q,st]=s.split("~");if(st!=="n")out.push({k,sub,n,q,st,id:k+"|"+sub+"|"+n})}));
+  D.forEach(([k,,sub,list])=>list.forEach(s=>{const [n,q,st]=s.split("~");if(st!=="n"&&!S.d[k+"|"+sub+"|"+n])out.push({k,sub,n,q,st,id:k+"|"+sub+"|"+n})}));
   S.x.forEach(x=>out.push({k:x.k,sub:"Bygevoeg",n:x.n,id:"x|"+x.k+"|"+x.n}));
   return out.filter(i=>i.k!=="doen");
 }
@@ -242,8 +243,8 @@ function row(i){
   if(i.q)t.append(" ",$("span","q","× "+i.q));
   if(i.st==="i"&&!st)t.append(" ",$("span","b idee","voorstel"));
   l.append(t);
-  if(i.id.startsWith("x|")){
-    const del=btn("del","✕",()=>{put(i.id,0);put("a:"+i.id.slice(1),0);draw()});del.title="Haal af";l.append(del);
+  {
+    const del=btn("del","✕",()=>{if(!confirm("Haal “"+i.n+"” van die lys af?"))return;if(i.id.startsWith("x|")){put(i.id,0);put("a:"+i.id.slice(1),0)}else put("d|"+i.id,1);draw()});del.title="Haal af";l.append(del);
   }
   l.append(tick(st>0,"Het dit: "+i.n,v=>{put("h|"+i.id,v?1:0);if(!v&&S.t[i.id])put(i.id,0)}),
     tick(st===2,"Gepak: "+i.n,v=>{if(v)put("h|"+i.id,1);put(i.id,v?1:0)}));
