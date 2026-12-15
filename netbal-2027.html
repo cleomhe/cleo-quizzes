@@ -244,6 +244,9 @@ let me=null;try{if(U)me=JSON.parse(localStorage.getItem("netme:"+U)||"null")}cat
 if(me&&me.see==="W")location.replace("netbal-wp.html"+location.hash);
 const VIEW=(location.hash.match(/v=([AZK]?)(1[4-7](?:,1[4-7])*)?/)||[]),VS_=me?(me.see.length>1?"":me.see):VIEW[1]||"",VA=me?me.age:VIEW[2]||"";
 if(U&&!me)EV.length=0;
+// a person may see one school, two, or all three; "AZK" (admin) and the family link see everything
+const VSET=me&&me.see.length>1&&me.see!=="AZK"?me.see:"";
+const legendOk=([c])=>!VSET||(c==="AZ"||c==="VS"?VSET.includes("A")&&VSET.includes("Z"):VSET.includes(c));
 // the age groups an event names; none named means it applies to all
 const VAS=VA?VA.split(","):[],ageText=a=>a.split(",").map(v=>"o/"+v).join(" + ");
 const ages=e=>{const t=e.t+" "+e.who,out=new Set(),add=(x,y)=>{for(let n=x;n<=Math.min(y,17);n++)out.add(n)};
@@ -253,8 +256,8 @@ const ages=e=>{const t=e.t+" "+e.who,out=new Set(),add=(x,y)=>{for(let n=x;n<=Ma
   if(/gr ?8/i.test(t))add(14,14);
   if(/eerstes|tweedes|1ste/i.test(t))add(17,17);
   return out};
-if(VS_||VA){for(let i=EV.length-1;i>=0;i--){const e=EV[i];if((VS_&&e.s!==VS_)||(VA&&ages(e).size&&!VAS.some(v=>ages(e).has(+v))))EV.splice(i,1)}}
-const SCHOOLS=Object.entries(S).filter(([k])=>!VS_||k===VS_);
+if(VS_||VA||VSET){for(let i=EV.length-1;i>=0;i--){const e=EV[i];if((VS_&&e.s!==VS_)||(VSET&&!VSET.includes(e.s))||(VA&&ages(e).size&&!VAS.some(v=>ages(e).has(+v))))EV.splice(i,1)}}
+const SCHOOLS=Object.entries(S).filter(([k])=>(!VS_||k===VS_)&&(!VSET||VSET.includes(k)));
 const M=["Januarie","Februarie","Maart","April","Mei","Junie","Julie","Augustus","September","Oktober"],DAY=["So","Ma","Di","Wo","Do","Vr","Sa"];
 const KEY="netbal2027"+((location.hash.match(/u=(\w+)/)||[])[1]||"");
 const CAN=!U||!!(me&&me.score);
@@ -303,6 +306,7 @@ function crest(s,cls){
 }
 document.querySelectorAll("header .crest").forEach(h=>VS_&&h.dataset.s!==VS_?h.remove():h.replaceWith(crest(h.dataset.s)));
 if(VS_||VA){const x=document.querySelector("header");[...x.querySelectorAll("*")].forEach(n=>{if(n.tagName==="SPAN"&&n.textContent.includes("Affies, Zwartkop"))n.lastChild.textContent=(VS_?S[VS_][0]:"Affies, Zwartkop & Waterkloof")+(VA?" · "+ageText(VA):"")})}
+if(VSET){const sp=document.querySelector("header .crests span");if(sp&&sp.lastChild)sp.lastChild.textContent=[...VSET].map(k=>S[k][0]).join(", ").replace(/, ([^,]*)$/," & $1")+(VA?" · "+ageText(VA):"")}
 function hero(app,e){
   if(!e)return;
   const now=new Date();now.setHours(0,0,0,0);
@@ -405,7 +409,7 @@ function calendar(app){
   const monday=d=>plus(d,-((d.getDay()+6)%7));
   if(calStart===null)calStart=now>first&&now<=end?monday(now):first;
   const wrap=$("div","cal"),key=$("div","key");
-  (VS_?[[VS_,S[VS_][0]]]:[["A","Affies"],["Z","Zwartkop"],["K","Waterkloof"],["AZ","Albei: rondhardloop"],["VS","Teen mekaar"]]).forEach(([c,n])=>{const k=$("span");k.append($("i","d "+c),document.createTextNode(n));key.append(k)});
+  (VS_?[[VS_,S[VS_][0]]]:[["A","Affies"],["Z","Zwartkop"],["K","Waterkloof"],["AZ","Albei: rondhardloop"],["VS","Teen mekaar"]].filter(legendOk)).forEach(([c,n])=>{const k=$("span");k.append($("i","d "+c),document.createTextNode(n));key.append(k)});
   wrap.append(key);
   const nav=$("div","mnav"),step=d=>{const t=plus(calStart,d);calStart=t<first?first:t>lastStart?lastStart:t;draw()};
   const prev=btn("chip","‹",()=>step(-28)),nxt=btn("chip","›",()=>step(28)),to=plus(calStart,27);
@@ -483,7 +487,7 @@ function card(e,all,next){
 let users=[];
 const MINE=u=>u.see!=="W";
 const SEES={AZ:"Albei skole",A:"Net Affies",Z:"Net Zwartkop"};
-SEES.K="Net Waterkloof";
+if(!SEES.W){Object.assign(SEES,{AZ:"Affies en Zwartkop",K:"Net Waterkloof",AK:"Affies en Waterkloof",ZK:"Zwartkop en Waterkloof",AZK:"Al drie skole"})}
 const link=k=>location.origin+location.pathname+"#u="+k;
 const newKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(18)),b=>"abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b%55]).join("");
 async function saveUser(u){
@@ -548,7 +552,7 @@ function results(app,list,all){
 function draw(){
   const app=document.getElementById("app"),all=games();app.textContent="";
   const bar=$("div","bar");
-  (VS_?[]:[["","Almal"],["A","Affies"],["Z","Zwartkop"],["K","Waterkloof"]]).forEach(([v,n])=>bar.append(btn("chip"+(school===v?" on":""),n,()=>{school=v;draw()})));
+  (VS_?[]:[["","Almal"],["A","Affies"],["Z","Zwartkop"],["K","Waterkloof"]].filter(([v])=>!v||!VSET||VSET.includes(v))).forEach(([v,n])=>bar.append(btn("chip"+(school===v?" on":""),n,()=>{school=v;draw()})));
   if(K)bar.append(btn("chip"+(onlyScores?" on":""),"📊 Tellings",()=>{onlyScores=!onlyScores;draw()}));
   const up=EV.filter(e=>!school||e.s===school),today=new Date();today.setHours(0,0,0,0);
   if(U&&!me)return;
