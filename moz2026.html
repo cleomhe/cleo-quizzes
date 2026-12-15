@@ -283,7 +283,6 @@ function home(app,all){
   const a=$("a","btn docs","📎 Dokumente (net familie met toegang)");a.href="https://1drv.ms/f/c/32397486564abbfa/IgBGnD5_EBiQRrZ5cWBNQxQeAVSEjiT1jrGl2G3DDzPMB38";a.target="_blank";a.rel="noopener";app.append(a);
   addBox(app);
   app.append(btn("btn ghost docs","🆘 Noodnommers",()=>go("nood")));
-  app.append(document.getElementById("remind").content.cloneNode(true));
 }
 function pageHead(app,title){
   const h=$("div","phead");h.append(btn("back","‹ Tuis",()=>go("tuis")),$("h2",0,title));app.append(h);
@@ -318,6 +317,7 @@ function draw(){
   if(page==="tuis")home(app,all);
   else if(page==="nood")sos(app);
   else if(page==="doen")doen(app);
+  else if(page==="reg"){app.append($("h4",0,"Maak eers hierdie reg"));app.append(document.getElementById("remind").content.cloneNode(true));const dt=document.querySelector("#app details");if(dt)dt.open=true}
   else{
     const one=C[page];
     pageHead(app,one?one[0]+" "+one[1]:"⏳ Wat nog oor is");
@@ -347,7 +347,7 @@ function go(p,onlyLeft){
   try{history.pushState(p,"")}catch(e){}
 }
 window.onpopstate=e=>{page=e.state||"tuis";msg="";draw()};
-[["tuis","🏠","Tuis","tuis"],["alles-oor","⏳","Nog oor","alles"],["doen","🐬","Doen","doen"]].forEach(([id,ic,name,p])=>{
+[["tuis","🏠","Tuis","tuis"],["alles-oor","⏳","Nog oor","alles"],["reg","⚠️","Reg maak","reg"],["doen","🐬","Doen","doen"]].forEach(([id,ic,name,p])=>{
   const b=btn(0,null,()=>go(p,id==="alles-oor"));b.dataset.p=id;b.append($("i",0,ic),document.createTextNode(name));
   document.getElementById("nav").append(b);
 });
