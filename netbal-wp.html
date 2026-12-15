@@ -92,6 +92,18 @@ select{font:inherit;padding:8px;border:1.5px solid #c9d2e3;border-radius:10px;ba
 .bar{flex-wrap:nowrap!important;overflow-x:auto;gap:6px!important}.bar .chip{white-space:nowrap;padding:8px 11px;font-size:13px}.bar{scrollbar-width:none}.chip.print{display:block;margin:18px auto 0}
 @media print{.chip.print{display:none}}
 .res>strong{display:block;margin-top:4px}.res>small{color:var(--mute)}.res h3{margin:12px 0 2px;font-size:13px}.res h4{margin:10px 0 2px;font-size:12px;color:var(--c)}.res .game span{flex:1}
+.res{padding:14px 14px 10px;border-radius:16px;box-shadow:0 4px 16px #0d2a5e14;border-top:6px solid var(--c);border-left:0}
+.res>strong{font-size:17px}.res h3{margin:14px 0 4px;padding-bottom:3px;border-bottom:2px solid #e6ebf5;font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--mute)}
+.res h4{margin:12px 0 4px;font-size:14px}
+.res .game{border-left:5px solid #c9d2e3;background:#f7f9fd;padding:9px 10px;margin-top:6px;gap:10px}
+.res .game.W{border-left-color:var(--win);background:#eef8f2}.res .game.V{border-left-color:var(--lose);background:#fdf0ee}.res .game.G{border-left-color:#f7a62b;background:#fff7e8}
+.res .game i{font-style:normal;font-weight:800;font-size:11px;color:#fff;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;background:#8a96a6;flex:none}
+.res .game.W i{background:var(--win)}.res .game.V i{background:var(--lose)}.res .game.G i{background:#f7a62b}
+.res .game b{font-size:19px;background:#fff;border-radius:10px;padding:2px 12px;box-shadow:0 1px 4px #0001;letter-spacing:.5px}
+.res .game small{display:block;color:var(--mute);font-size:11px}
+.tally div{border-radius:16px;box-shadow:0 3px 12px #0d2a5e14;padding:12px 8px}.tally div>span:first-child{font-weight:700;font-size:14px}.tally b{font-size:20px;margin:4px 0}
+.tally .bar2{height:6px;border-radius:3px;background:var(--lose);overflow:hidden;margin:6px 8px 4px}.tally .bar2 i{display:block;height:100%;background:var(--win)}
+
 .boxes{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px}.boxes>span{flex:1 1 100%;color:var(--mute);font-size:12px}.boxes input{width:20px;height:20px;vertical-align:-5px}
 .dh{margin-top:12px;font-size:12px;font-weight:800;color:var(--mute)}.form small.opp{font-size:12px;color:var(--mute)}
 .mnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:14px}.mnav .chip{font-size:20px;line-height:1;padding:6px 18px}.mnav .chip:disabled{opacity:.3}
@@ -475,7 +487,7 @@ function results(app,list,all){
       Object.keys(ag).sort().forEach(n=>{
         box.append($("h4",0,n));
         ag[n].forEach(g=>{const r=g.us>g.them?"W":g.us<g.them?"V":"G",l=$("div","game "+(g.live?"":r));
-          l.append($("span",0,(g.time?g.time+" · ":"")+"teen "+(g.opp||"?")+(g.live?" · 🔴 lewendig":"")),$("b",0,g.us+" – "+g.them));box.append(l)});
+          const sp=$("span");sp.append(document.createTextNode("teen "+(g.opp||"?")+(g.live?" · 🔴 lewendig":"")));if(g.time)sp.append($("small",0,g.time));l.append($("i",0,g.live?"•":r),sp,$("b",0,g.us+" – "+g.them));box.append(l)});
       });
     });
     app.append(box);
@@ -493,7 +505,7 @@ function draw(){
   all.filter(x=>x.played&&!x.live&&EV.some(e=>e.id===x.ev&&(!school||e.s===school))).forEach(x=>{const n=teamOf(x);(groups[n]=groups[n]||{k:x.ev[0],g:[]}).g.push(x)});
   Object.keys(groups).sort().forEach(n=>{
     const {k,g}=groups[n],w=g.filter(x=>x.us>x.them).length,l=g.filter(x=>x.us<x.them).length,box=$("div");
-    box.style.setProperty("--c","var("+S[k][1]+")");box.append($("span",0,n),$("b",0,w+" W · "+l+" V · "+(g.length-w-l)+" G"),$("span",0,"Doele "+g.reduce((t,x)=>t+x.us,0)+" – "+g.reduce((t,x)=>t+x.them,0)));tally.append(box);
+    box.style.setProperty("--c","var("+S[k][1]+")");box.append($("span",0,n),$("b",0,w+" W · "+l+" V · "+(g.length-w-l)+" G"),$("span",0,"Doele "+g.reduce((t,x)=>t+x.us,0)+" – "+g.reduce((t,x)=>t+x.them,0)));const br=$("div","bar2"),fl=$("i");fl.style.width=Math.round(100*w/g.length)+"%";br.append(fl);box.insertBefore(br,box.children[2]);tally.append(box);
   });
   const mine=all.filter(g=>EV.some(e=>e.id===g.ev&&(!school||e.s===school)));
   mine.filter(atTop).forEach(g=>{const e=EV.find(x=>x.id===g.ev),c=$("div","ev livetop");c.style.setProperty("--c","var("+S[e.s][1]+")");
