@@ -347,8 +347,8 @@ function go(p,onlyLeft){
   try{history.pushState(p,"")}catch(e){}
 }
 window.onpopstate=e=>{page=e.state||"tuis";msg="";draw()};
-[["tuis","🏠","Tuis","tuis"],["alles-oor","⏳","Nog oor","alles"],["reg","⚠️","Reg maak","reg"],["doen","🐬","Doen","doen"]].forEach(([id,ic,name,p])=>{
-  const b=btn(0,null,()=>go(p,id==="alles-oor"));b.dataset.p=id;b.append($("i",0,ic),document.createTextNode(name));
+[["tuis","🏠","Tuis","tuis"],["alles-oor","⏳","Nog oor","alles"],["reg","⚠️","Reg maak","reg"],["doen","🐬","Doen","doen"],["dokl","📎","Dokumente","dokl"]].forEach(([id,ic,name,p])=>{
+  const b=btn(0,null,()=>p==="dokl"?window.open("https://1drv.ms/f/c/32397486564abbfa/IgBGnD5_EBiQRrZ5cWBNQxQeAVSEjiT1jrGl2G3DDzPMB38","_blank","noopener"):go(p,id==="alles-oor"));b.dataset.p=id;b.append($("i",0,ic),document.createTextNode(name));
   document.getElementById("nav").append(b);
 });
 draw();status(note||"Laai…");sync();
