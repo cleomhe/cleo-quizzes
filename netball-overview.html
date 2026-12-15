@@ -44,6 +44,23 @@
   details.day{border:1.5px solid #d6dcea;border-radius:10px;margin:6px 0;padding:0 10px}
   details.day>summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;font-weight:bold;cursor:pointer;list-style:none}
   details.day>summary>span:first-child:before{content:"▸ "}details.day[open]>summary>span:first-child:before{content:"▾ "}
+  body{background:linear-gradient(#0d2a5e 0,#1f4aa8 170px,var(--bg) 171px)}
+  h1{color:#fff;font-size:28px;margin:14px 0 2px;text-shadow:0 2px 8px #0005}
+  .sub{color:#dbe5ff;margin-bottom:18px}
+  .card{border-radius:22px;padding:18px;box-shadow:0 8px 24px rgba(20,48,107,.16);border-top:6px solid var(--navy2)}
+  .card h2{display:flex;align-items:center;gap:12px;font-size:22px}
+  .av{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#e0408a,#1446b4);color:#fff;display:grid;place-items:center;font-size:20px;font-weight:800;flex:none;box-shadow:0 3px 8px #0003}
+  .kpi{border-radius:16px;background:linear-gradient(#f6f8ff,#e9eefb);box-shadow:inset 0 0 0 1px #d9e1f5}
+  .kpi b{font-size:26px}
+  .grp tr:first-child th{background:#eef2fc}.grp th{padding:8px 4px}.grp td{padding:9px 4px}
+  .grp tr:nth-child(even) td{background:#f8faff}
+  .medal{display:inline-block;width:22px;text-align:center;margin-right:2px}
+  .pill{padding:3px 11px;box-shadow:0 2px 5px #0003}
+  .bar{height:11px;border-radius:6px}
+  .col i{border-radius:8px 8px 0 0;box-shadow:0 2px 5px #0002}
+  details.day{background:#fafbff;border-radius:14px;transition:background .15s}details.day[open]{background:#fff;box-shadow:0 3px 10px #14306b1a}
+  .hint{background:linear-gradient(90deg,#eaf7ef,#f3f6fd);border-left:4px solid var(--ok);border-radius:12px}
+  button{border-radius:99px}
 </style>
 </head>
 <body>
@@ -127,8 +144,8 @@ function render(j){
   let top = "";
   if (names.length > 1){
     top = '<div class="card"><h2>Group summary</h2><div class="meta">Average of all practice days. Tap a name to see that player.</div><table class="grp"><tr><th>Player</th><th class="n">Days</th><th class="n">Average</th><th class="n">Latest</th><th class="n">Trend</th></tr>'
-      + names.map(n=>{ const d=sum[n], avg=Math.round(mean(d.map(x=>x.p))), lp=d[d.length-1].p, t=trendOf(d.map(x=>x.p));
-          return '<tr><td><a href="#" class="jump" data-i="'+names.indexOf(n)+'">'+esc(n)+' ›</a></td><td class="n">'+d.length+'</td><td class="n"><span class="pill" style="background:'+col(avg)+'">'+avg+'%</span></td><td class="n">'+lp+'%</td><td class="n trend '+t.c+'">'+t.t+'</td></tr>'; }).join("")
+      + names.slice().sort((x,y)=>mean(sum[y].map(q=>q.p))-mean(sum[x].map(q=>q.p))).map((n,rk)=>{ const d=sum[n], avg=Math.round(mean(d.map(x=>x.p))), lp=d[d.length-1].p, t=trendOf(d.map(x=>x.p));
+          return '<tr><td><span class="medal">'+(["🥇","🥈","🥉"][rk]||"")+'</span><a href="#" class="jump" data-i="'+names.indexOf(n)+'">'+esc(n)+' ›</a></td><td class="n">'+d.length+'</td><td class="n"><span class="pill" style="background:'+col(avg)+'">'+avg+'%</span></td><td class="n">'+lp+'%</td><td class="n trend '+t.c+'">'+t.t+'</td></tr>'; }).join("")
       + '</table></div>';
   }
   $("list").innerHTML = top + names.map(n=>{
@@ -153,7 +170,7 @@ function render(j){
         + labels(r.scores,r.max).map((l,x)=>{ const v=r.scores[x]; return '<tr><td>'+esc(l.n)+(l.fun?' <span class="fun">(fun)</span>':'')+'</td><td style="width:30%"><div class="bar"><i style="width:'+v*10+'%;background:'+col(v*10)+'"></i></div></td><td class="n"><b>'+v+'</b>/10</td></tr>'; }).join("")
         + '</table>').join("");
       return '<details class="day"><summary><span>'+fdate(d.date)+(d.ss.length>1?' <span class="fun">('+d.ss.length+' sessions)</span>':'')+'</span><span>'+d.total+' / '+d.max+' <span class="pill" style="background:'+col(d.p)+'">'+d.p+'%</span></span></summary>'+det+'</details>'; }).join("");
-    return '<div class="card" id="p'+names.indexOf(n)+'"><h2>'+esc(n)+'</h2><div class="meta">'+days.length+' practice day'+(days.length>1?'s':'')+' • last: '+fdate(last.date)+'</div>'
+    return '<div class="card" id="p'+names.indexOf(n)+'"><h2><span class="av">'+esc(n.trim().charAt(0).toUpperCase())+'</span>'+esc(n)+'</h2><div class="meta">'+days.length+' practice day'+(days.length>1?'s':'')+' • last: '+fdate(last.date)+'</div>'
       + '<div class="kpis"><div class="kpi"><b>'+avg+'%</b><span>Average</span></div><div class="kpi"><b>'+last.p+'%</b><span>Latest</span></div><div class="kpi"><b>'+best+'%</b><span>Best day</span></div><div class="kpi"><b class="trend '+t.c+'" style="font-size:17px;padding-top:4px">'+t.t+'</b><span>Trend</span></div></div>'
       + '<h3>Practice days (tap a date)</h3>'+perDay
       + '<h3>Score per day</h3>'+chart
