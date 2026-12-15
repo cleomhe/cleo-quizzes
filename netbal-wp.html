@@ -265,6 +265,9 @@ function hero(app,e){
 }
 const GAME=t=>/wedstr|toernooi|liga|super 12|festival|kampioenskap|uitspele|wildeklawer|vriendskap/i.test(t)&&!/spanbou|voorbereiding|oefening|afsluiting/i.test(t);
 const TOUR=/toernooi|kampioen|interskole|naweek|uitspele|challenge|fast 5|clash|festival|wildeklawer|championship|GSN|SASN|gauteng o|kay motsepe|^SA /i;
+// Waterkloof: only real matches get a score button (not trials, meetings, workshops or practices)
+const KGAME=/liga|vriendskap|toernooi|wildeklawer|kloofees|uitspele|challenge|champs|sasn|telkom|kay motsepe|hoërskole o\/14|alle ouderdomme|teen fatima/i;
+const NOGAME=e=>/proewe|uitdunne/i.test(e.t)||(e.s==="K"&&(!KGAME.test(e.t)||/begin/i.test(e.t)));
 const clean=v=>v.replace(/\|/g," ").trim().slice(0,60);
 const gid=(ev,ts,us,them,opp,time,live,team,dd)=>["net",ev,ts,us,them,clean(opp),time,live?"L":"",team||"",dd||""].join("|");
 const setGame=(g,us,them,live)=>{put(g.id,0);put(gid(g.ev,g.ts,us,them,g.opp,g.time,live,g.team,g.day),1);draw()};
