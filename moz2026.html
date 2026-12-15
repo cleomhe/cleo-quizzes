@@ -81,11 +81,20 @@ footer{text-align:center;padding:18px;color:var(--deep);font-weight:600}
 body.sub header{padding:12px 16px 30px}body.sub header p{font-size:11px;margin-top:2px}body.sub h1{font-size:22px}
 @media print{nav,.add,.back,.row2,.pager{display:none}body{background:#fff;padding:0}header{-webkit-print-color-adjust:exact;print-color-adjust:exact}.card{box-shadow:none;border:1px solid #ccc}.row{min-height:0;padding:3px 10px;break-inside:avoid}.row input{width:14px;height:14px}}
 </style>
+<style>
+.cd{display:flex;gap:10px;justify-content:center;margin:14px auto 0;max-width:520px;position:relative;flex-wrap:wrap}
+.cd>div{flex:1 1 200px;background:#ffffff1f;border:1px solid #ffffff40;border-radius:16px;padding:8px 10px;backdrop-filter:blur(4px)}
+.cd small{display:block;font-size:12px;letter-spacing:.6px;text-transform:uppercase;opacity:.9}
+.cd b{display:block;font-size:20px;font-variant-numeric:tabular-nums;margin-top:2px}
+.cd .today{background:linear-gradient(135deg,#f7a62b,#e8603c);border-color:#fff8}
+#fw{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+</style>
 </head>
 <body>
 <header>
 <h1>🌴 Moz 2026 🐬</h1>
 <p id="sync">Gedeelde paklys · almal sien dieselfde tickies</p>
+<div class="cd" id="cd"><div id="cd1"></div><div id="cd2"></div></div>
 <svg viewBox="0 0 400 28" preserveAspectRatio="none"><path fill="#fdf6e8" d="M0 18 Q50 0 100 14 T200 14 T300 14 T400 10 V28 H0Z"/></svg>
 </header>
 <main id="app"></main>
@@ -346,6 +355,49 @@ draw();status(note||"Laai…");sync();
 setInterval(()=>{if(!document.hidden)sync()},15000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()});
 window.addEventListener("online",sync);
+</script>
+<canvas id="fw"></canvas>
+<script>
+(function(){
+const T=[["cd1","🎄 Kersfees",12,25,"Geseënde Kersfees! 🎄"],["cd2","🎆 Nuwe Jaar",1,1,"Gelukkige Nuwe Jaar! 🎆"]];
+const now=()=>new Date(),yr=()=>{const n=now();return n.getMonth()===0&&n.getDate()<=1?n.getFullYear():n.getFullYear()};
+function target(m,d){return new Date(m===1?2027:2026,m-1,d)}
+function isDay(m,d){const n=now();return n.getMonth()===m-1&&n.getDate()===d}
+const force=/vuurwerk/.test(location.hash);
+function tick(){
+  T.forEach(([id,name,m,d,msg])=>{
+    const el=document.getElementById(id);if(!el)return;
+    if(isDay(m,d)||force){el.className="today";el.innerHTML="<small>"+name+"</small><b>"+msg+"</b>";return}
+    const t=target(m,d),ms=t-now();
+    if(ms<0){el.style.display="none";return}
+    const s=Math.floor(ms/1000),dd=Math.floor(s/86400),h=Math.floor(s%86400/3600),mi=Math.floor(s%3600/60),se=s%60;
+    el.innerHTML="<small>"+name+"</small><b>"+dd+"d "+String(h).padStart(2,"0")+"u "+String(mi).padStart(2,"0")+"m "+String(se).padStart(2,"0")+"s</b>";
+  });
+  const a=document.getElementById("cd1"),b=document.getElementById("cd2");
+  if(a&&b&&a.style.display==="none"&&b.style.display==="none")document.getElementById("cd").style.display="none";
+}
+tick();setInterval(tick,1000);
+const cv=document.getElementById("fw"),cx=cv.getContext("2d");let W,H,parts=[],rockets=[],on=false;
+function size(){const r=devicePixelRatio||1;W=cv.width=innerWidth*r;H=cv.height=innerHeight*r;cx.setTransform(1,0,0,1,0,0)}
+size();addEventListener("resize",size);
+const COL=["#ffd97a","#ff6b6b","#7ee8fa","#a0ff9c","#ff9ff3","#fff","#f7a62b"];
+function launch(x){rockets.push({x:x==null?W*(.15+Math.random()*.7):x,y:H,vy:-(H*.016+Math.random()*H*.006),t:H*(.12+Math.random()*.35)})}
+function burst(x,y){const c=COL[Math.random()*COL.length|0],c2=COL[Math.random()*COL.length|0],n=60+Math.random()*40|0,r=devicePixelRatio||1;
+  for(let i=0;i<n;i++){const a=Math.PI*2*i/n,v=(1+Math.random()*3.2)*r;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c:i%3?c:c2,r})}}
+function frame(){
+  cx.globalCompositeOperation="destination-out";cx.fillStyle="rgba(0,0,0,.22)";cx.fillRect(0,0,W,H);cx.globalCompositeOperation="lighter";
+  rockets=rockets.filter(k=>{k.y+=k.vy;k.vy*=.985;cx.fillStyle="#fff";cx.fillRect(k.x,k.y,3,8);if(k.y<=k.t||k.vy>-2){burst(k.x,k.y);return false}return true});
+  parts=parts.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.035*p.r;p.vx*=.985;p.l-=.011;if(p.l<=0)return false;cx.globalAlpha=p.l;cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,2*p.r,0,7);cx.fill();return true});
+  cx.globalAlpha=1;
+  if(on&&Math.random()<.05)launch();
+  requestAnimationFrame(frame)
+}
+if(isDay(12,25)||isDay(1,1)||force){on=true;for(let i=0;i<3;i++)setTimeout(()=>launch(),i*350);frame()}
+const hd=document.querySelector("header");
+if(hd)hd.addEventListener("click",e=>{if(!on){on=true;frame();setTimeout(()=>{on=false},9000)}launch(e.clientX*(devicePixelRatio||1));launch()});
+// midnight on 31 Dec: count-down reaches zero -> fireworks start by themselves
+setInterval(()=>{if(!on&&(isDay(12,25)||isDay(1,1))){on=true;frame()}},30000);
+})();
 </script>
 </body>
 </html>
