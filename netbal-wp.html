@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="netbal-wp-logo-180.png">
 <link rel="icon" href="netbal-wp-logo-180.png">
 <style>
-:root{--a:#0e7c6b;--z:#1446b4;--ink:#1d2b30;--mute:#6d7c82;--bg:#f4f6fb;--win:#2f9460;--lose:#c0392b}
+:root{--a:#0e7c6b;--z:#1446b4;--k:#0f8b8d;--ink:#1d2b30;--mute:#6d7c82;--bg:#f4f6fb;--win:#2f9460;--lose:#c0392b}
 *{box-sizing:border-box}
 body{margin:0;font-family:"Segoe UI",Roboto,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:30px}
 button,input{font:inherit;color:inherit}button{cursor:pointer}
@@ -71,7 +71,7 @@ textarea{width:100%;font:inherit;padding:10px;border:1.5px solid #c9d2e3;border-
 .months{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .month>b{font-size:13px}.days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:11px;margin-top:4px}
 .days small{color:var(--mute);font-size:9px}.days span{padding:3px 0;color:#8b96a5}.days button{border:0;border-radius:6px;padding:3px 0;font-size:11px;font-weight:700;color:#fff}
-.d.W{background:var(--a)}.d.A{background:var(--a)}.d.Z{background:var(--z)}.d.AZ{background:linear-gradient(135deg,var(--a) 50%,var(--z) 50%)}.d.VS{background:#f7a62b}
+.d.W{background:var(--a)}.d.A{background:var(--a)}.d.Z{background:var(--z)}.d.K{background:var(--k)}.d.AZ{background:linear-gradient(135deg,var(--a) 50%,var(--z) 50%)}.d.VS{background:#f7a62b}
 .clash{margin-top:10px}.clash summary{font-weight:700;cursor:pointer}
 .cl{display:flex;gap:10px;width:100%;text-align:left;border:0;border-top:1px solid #eef1f7;background:none;padding:8px 0;font-size:13px}.cl>b{min-width:52px}.cx{display:block}
 @media print{.cal{box-shadow:none;border:0;padding:0;margin:6px 0}.months{grid-template-columns:repeat(5,1fr);gap:6px}.days{font-size:8px}.days button{font-size:8px;padding:1px 0}.days span{padding:1px 0}.clash{display:none}}
@@ -248,6 +248,7 @@ async function sync(){
 }
 const day=md=>new Date(2027,+md.slice(0,2)-1,+md.slice(3));
 const LOGO={W:["wierdapark-wapen.png","WP"]};
+LOGO.K=["netball-ball.png","WK"];
 function crest(s,cls){
   const d=$("div","crest "+(cls||"")),i=new Image();i.alt=S[s][0];i.src=LOGO[s][0];
   i.onerror=()=>{d.textContent="";d.append($("b",0,LOGO[s][1]))};d.append(i);return d;
@@ -354,7 +355,7 @@ function calendar(app){
   const monday=d=>plus(d,-((d.getDay()+6)%7));
   if(calStart===null)calStart=now>first&&now<=end?monday(now):first;
   const wrap=$("div","cal"),key=$("div","key");
-  (VS_?[[VS_,S[VS_][0]]]:[["A","Affies"],["Z","Zwartkop"],["AZ","Albei: rondhardloop"],["VS","Teen mekaar"]]).forEach(([c,n])=>{const k=$("span");k.append($("i","d "+c),document.createTextNode(n));key.append(k)});
+  (VS_?[[VS_,S[VS_][0]]]:[["A","Affies"],["Z","Zwartkop"],["K","Waterkloof"],["AZ","Albei: rondhardloop"],["VS","Teen mekaar"]]).forEach(([c,n])=>{const k=$("span");k.append($("i","d "+c),document.createTextNode(n));key.append(k)});
   wrap.append(key);
   const nav=$("div","mnav"),step=d=>{const t=plus(calStart,d);calStart=t<first?first:t>lastStart?lastStart:t;draw()};
   const prev=btn("chip","‹",()=>step(-28)),nxt=btn("chip","›",()=>step(28)),to=plus(calStart,27);
@@ -384,7 +385,7 @@ function calendar(app){
     box.append(g);grid.append(box);
   });
   wrap.append(grid);
-  const clash=Object.entries(DAYS).filter(([,l])=>both(l)).map(([k,l])=>({m:+k.split("-")[0],n:+k.split("-")[1],l})).sort((a,b)=>a.m-b.m||a.n-b.n);
+  const clash=Object.entries(DAYS).filter(([,l])=>both(l)).map(([k,l])=>({m:+k.split("-")[0],n:+k.split("-")[1],l:l.filter(e=>e.s!=="K")})).sort((a,b)=>a.m-b.m||a.n-b.n);
   const det=$("details","clash");det.append($("summary",0,"⚠️ "+clash.length+" dae waar albei speel"));
   clash.forEach(c=>{
     const r=btn("cl",null,()=>jump(c.l[0]));r.append($("b",0,c.n+" "+M[c.m].slice(0,3)));
@@ -432,6 +433,7 @@ function card(e,all,next){
 let users=[];
 const MINE=u=>u.see==="W";
 const SEES={W:"Wierdapark"};
+SEES.K="Net Waterkloof";
 const link=k=>location.origin+location.pathname+"#u="+k;
 const newKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(18)),b=>"abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b%55]).join("");
 async function saveUser(u){
@@ -496,7 +498,7 @@ function results(app,list,all){
 function draw(){
   const app=document.getElementById("app"),all=games();app.textContent="";
   const bar=$("div","bar");
-  (VS_?[]:[["","Almal"],["A","Affies"],["Z","Zwartkop"]]).forEach(([v,n])=>bar.append(btn("chip"+(school===v?" on":""),n,()=>{school=v;draw()})));
+  (VS_?[]:[["","Almal"],["A","Affies"],["Z","Zwartkop"],["K","Waterkloof"]]).forEach(([v,n])=>bar.append(btn("chip"+(school===v?" on":""),n,()=>{school=v;draw()})));
   if(K)bar.append(btn("chip"+(onlyScores?" on":""),"📊 Tellings",()=>{onlyScores=!onlyScores;draw()}));
   const up=EV.filter(e=>!school||e.s===school),today=new Date();today.setHours(0,0,0,0);
   if(U&&!me)return;

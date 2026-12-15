@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="netbal-logo-180.png">
 <link rel="icon" href="netbal-logo-180.png">
 <style>
-:root{--a:#e0408a;--z:#1446b4;--ink:#1d2b30;--mute:#6d7c82;--bg:#f4f6fb;--win:#2f9460;--lose:#c0392b}
+:root{--a:#e0408a;--z:#1446b4;--k:#0f8b8d;--ink:#1d2b30;--mute:#6d7c82;--bg:#f4f6fb;--win:#2f9460;--lose:#c0392b}
 *{box-sizing:border-box}
 body{margin:0;font-family:"Segoe UI",Roboto,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:30px}
 button,input{font:inherit;color:inherit}button{cursor:pointer}
@@ -71,7 +71,7 @@ textarea{width:100%;font:inherit;padding:10px;border:1.5px solid #c9d2e3;border-
 .months{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .month>b{font-size:13px}.days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:11px;margin-top:4px}
 .days small{color:var(--mute);font-size:9px}.days span{padding:3px 0;color:#8b96a5}.days button{border:0;border-radius:6px;padding:3px 0;font-size:11px;font-weight:700;color:#fff}
-.d.A{background:var(--a)}.d.Z{background:var(--z)}.d.AZ{background:linear-gradient(135deg,var(--a) 50%,var(--z) 50%)}.d.VS{background:#f7a62b}
+.d.A{background:var(--a)}.d.Z{background:var(--z)}.d.K{background:var(--k)}.d.AZ{background:linear-gradient(135deg,var(--a) 50%,var(--z) 50%)}.d.VS{background:#f7a62b}
 .clash{margin-top:10px}.clash summary{font-weight:700;cursor:pointer}
 .cl{display:flex;gap:10px;width:100%;text-align:left;border:0;border-top:1px solid #eef1f7;background:none;padding:8px 0;font-size:13px}.cl>b{min-width:52px}.cx{display:block}
 @media print{.cal{box-shadow:none;border:0;padding:0;margin:6px 0}.months{grid-template-columns:repeat(5,1fr);gap:6px}.days{font-size:8px}.days button{font-size:8px;padding:1px 0}.days span{padding:1px 0}.clash{display:none}}
@@ -112,7 +112,7 @@ select{font:inherit;padding:8px;border:1.5px solid #c9d2e3;border-radius:10px;ba
 </head>
 <body>
 <header>
-<div class="crests"><div class="crest" data-s="A"></div><div><h1>Netbal 2027</h1><span><img src="netbal-ball.png" alt="" style="width:18px;height:18px;vertical-align:-3px"> Affies &amp; Zwartkop</span></div><div class="crest" data-s="Z"></div></div>
+<div class="crests"><div class="crest" data-s="A"></div><div><h1>Netbal 2027</h1><span><img src="netbal-ball.png" alt="" style="width:18px;height:18px;vertical-align:-3px"> Affies, Zwartkop &amp; Waterkloof</span></div><div class="crest" data-s="Z"></div></div>
 <p id="sync">Laai…</p></header>
 <main id="app"></main>
 <script>
@@ -178,14 +178,71 @@ const ZWA=[
 ["09-04","","GSN Fast 5","",""],
 ["09-25","09-26","SASN Fast 5","",""]
 ];
-const S={A:["Affies","--a"],Z:["Zwartkop","--z"]};
-const EV=[...AFF.map(e=>["A",...e]),...ZWA.map(e=>["Z",...e])].map(([s,a,b,t,who,where,opp])=>({s,a,b,t,who,where,opp:opp||"",id:s+a+(t.replace(/[^a-z0-9]/gi,"").slice(0,12))})).sort((x,y)=>x.a.localeCompare(y.a)||x.s.localeCompare(y.s));
+const KLO=[
+["01-13","01-15","Finale proewe","",""],
+["01-16","","Finale proewe (ICR)","",""],
+["01-18","","Netbaloefeninge begin","",""],
+["01-26","","D4 AGM-vergadering","","Menlo Hoër"],
+["02-02","","Aansoek GSS-amptenare","",""],
+["02-06","","Vlak 1 skeidsregter-reëlbespreking","","Garsfontein"],
+["02-19","","Beginner-reëlbespreking / praktiese sessie","","Laerskool Doringkloof"],
+["02-25","","Kiesers-werkswinkel","","AHMP"],
+["02-26","","Ubuntu-proewe o/12–o/18","",""],
+["03-04","","Sone-proewe o/12–o/13","",""],
+["03-10","","Distriksproewe o/12–o/13","",""],
+["03-11","","Distriksproewe: ICR","",""],
+["03-12","","Distriksproewe: sekondêre skole o/14–o/18","",""],
+["03-12","","Distriksgradering","",""],
+["03-13","","Distriksproewe: sekondêre skole en gradering (ICR)","",""],
+["03-13","","Vriendskaplik","tuis","Kempton Park"],
+["03-17","","Interdistrik-proewe o/12–o/18","",""],
+["03-18","","Interdistrik-proewe (ICR)","",""],
+["03-19","03-23","Kloofees 2027","",""],
+["03-24","","Tshwane-proewe o/12–o/18","",""],
+["03-30","04-02","Paarl-toernooi, Paarl Gim: o/16","",""],
+["03-30","04-03","Paarl-toernooi, La Rochelle: eerstes","",""],
+["04-08","","Capping: eerstes","",""],
+["04-10","","Tshwane sekondêre liga begin","",""],
+["04-10","","Vriendskaplik: Nelspruit","tuis","Nelspruit"],
+["04-14","","Liga 1: Kloof teen Montana","tuis",""],
+["04-22","04-26","Wildeklawer, Kimberley: eerstes","",""],
+["04-23","04-26","Sentraal-toernooi, Bloemfontein (Top 9: o/14–o/17)","",""],
+["04-24","","Alle B-spanne teen Fatima","",""],
+["04-27","","GSN finale proewe","",""],
+["05-04","","Liga 2: Kloof teen Zwartkop (weg) en GSN-oefening","weg",""],
+["05-08","","Liga 3: Kloof teen Garsfontein","weg",""],
+["05-12","","Liga 4: Kloof teen Oos-Moot","tuis",""],
+["05-14","","Hemelvaart: geen sport!","",""],
+["05-15","","Liga 5: Kloof teen Menlopark en GSN-oefening","tuis",""],
+["05-21","","Liga 6: Kloof teen AHMP","weg",""],
+["05-23","","GSN-oefening","",""],
+["06-05","","Tshwane-uitspele (laerskole), Midstream College","",""],
+["06-06","","Tshwane-uitspele (hoërskole), Montana","",""],
+["06-13","06-14","GSN DStv Challenge o/19","",""],
+["06-15","06-16","Gauteng hoërskole o/14–o/17","",""],
+["06-20","","Kay Motsepe o/15","",""],
+["06-25","06-27","GSN-oefening","",""],
+["06-28","07-02","Alle ouderdomme (o/12–o/16)","",""],
+["07-06","07-10","Telkom o/17–o/19","",""],
+["07-24","07-25","DStv Champs o/19","",""],
+["07-31","08-01","SASN o/14–o/17","",""],
+["08-01","","SASN o/14–o/16","",""],
+["08-13","08-16","SASN Kay Motsepe o/15","",""],
+["08-19","","D4 AGM","",""],
+["08-20","","Netbal-afsluitingsfunksie","",""],
+["08-24","","Flash","",""],
+["09-04","","Voorseisoen begin","",""],
+["09-18","","GSN-toekennings","",""],
+["10-05","10-08","Proewe (Top 30)","",""]
+];
+const S={A:["Affies","--a"],Z:["Zwartkop","--z"],K:["Waterkloof","--k"]};
+const EV=[...AFF.map(e=>["A",...e]),...ZWA.map(e=>["Z",...e]),...KLO.map(e=>["K",...e])].map(([s,a,b,t,who,where,opp])=>({s,a,b,t,who,where,opp:opp||"",id:s+a+(t.replace(/[^a-z0-9]/gi,"").slice(0,12))})).sort((x,y)=>x.a.localeCompare(y.a)||x.s.localeCompare(y.s));
 // a view link (#v=A17, #v=Z14, #v=A) shows only that school and age group; no key, so no scores
 try{const a=localStorage.getItem("netadmin");if(a&&!/[uv]=/.test(location.hash))history.replaceState(null,"","#u="+a)}catch(e){}
 const U=(location.hash.match(/u=(\w+)/)||[])[1]||"";
 let me=null;try{if(U)me=JSON.parse(localStorage.getItem("netme:"+U)||"null")}catch(e){}
 if(me&&me.see==="W")location.replace("netbal-wp.html"+location.hash);
-const VIEW=(location.hash.match(/v=([AZ]?)(1[4-7](?:,1[4-7])*)?/)||[]),VS_=me?(me.see.length>1?"":me.see):VIEW[1]||"",VA=me?me.age:VIEW[2]||"";
+const VIEW=(location.hash.match(/v=([AZK]?)(1[4-7](?:,1[4-7])*)?/)||[]),VS_=me?(me.see.length>1?"":me.see):VIEW[1]||"",VA=me?me.age:VIEW[2]||"";
 if(U&&!me)EV.length=0;
 // the age groups an event names; none named means it applies to all
 const VAS=VA?VA.split(","):[],ageText=a=>a.split(",").map(v=>"o/"+v).join(" + ");
@@ -198,7 +255,7 @@ const ages=e=>{const t=e.t+" "+e.who,out=new Set(),add=(x,y)=>{for(let n=x;n<=Ma
   return out};
 if(VS_||VA){for(let i=EV.length-1;i>=0;i--){const e=EV[i];if((VS_&&e.s!==VS_)||(VA&&ages(e).size&&!VAS.some(v=>ages(e).has(+v))))EV.splice(i,1)}}
 const SCHOOLS=Object.entries(S).filter(([k])=>!VS_||k===VS_);
-const M=["Januarie","Februarie","Maart","April","Mei","Junie","Julie","Augustus","September"],DAY=["So","Ma","Di","Wo","Do","Vr","Sa"];
+const M=["Januarie","Februarie","Maart","April","Mei","Junie","Julie","Augustus","September","Oktober"],DAY=["So","Ma","Di","Wo","Do","Vr","Sa"];
 const KEY="netbal2027"+((location.hash.match(/u=(\w+)/)||[])[1]||"");
 const CAN=!U||!!(me&&me.score);
 const K=U?U:/v=/.test(location.hash)?"":(()=>{const m=location.hash.match(/k=([\w-]+)/);try{if(m)localStorage.setItem("moz2026k",m[1]);return m?m[1]:localStorage.getItem("moz2026k")||""}catch(e){return m?m[1]:""}})();
@@ -239,12 +296,13 @@ async function sync(){
 }
 const day=md=>new Date(2027,+md.slice(0,2)-1,+md.slice(3));
 const LOGO={A:["affies-embleem.png","AHMP"],Z:["zwartkop-embleem.png","HSZ"]};
+LOGO.K=["netball-ball.png","WK"];
 function crest(s,cls){
   const d=$("div","crest "+(cls||"")),i=new Image();i.alt=S[s][0];i.src=LOGO[s][0];
   i.onerror=()=>{d.textContent="";d.append($("b",0,LOGO[s][1]))};d.append(i);return d;
 }
 document.querySelectorAll("header .crest").forEach(h=>VS_&&h.dataset.s!==VS_?h.remove():h.replaceWith(crest(h.dataset.s)));
-if(VS_||VA){const x=document.querySelector("header");[...x.querySelectorAll("*")].forEach(n=>{if(n.tagName==="SPAN"&&n.textContent.includes("Affies & Zwartkop"))n.lastChild.textContent=(VS_?S[VS_][0]:"Affies & Zwartkop")+(VA?" · "+ageText(VA):"")})}
+if(VS_||VA){const x=document.querySelector("header");[...x.querySelectorAll("*")].forEach(n=>{if(n.tagName==="SPAN"&&n.textContent.includes("Affies, Zwartkop"))n.lastChild.textContent=(VS_?S[VS_][0]:"Affies, Zwartkop & Waterkloof")+(VA?" · "+ageText(VA):"")})}
 function hero(app,e){
   if(!e)return;
   const now=new Date();now.setHours(0,0,0,0);
@@ -344,7 +402,7 @@ function calendar(app){
   const monday=d=>plus(d,-((d.getDay()+6)%7));
   if(calStart===null)calStart=now>first&&now<=end?monday(now):first;
   const wrap=$("div","cal"),key=$("div","key");
-  (VS_?[[VS_,S[VS_][0]]]:[["A","Affies"],["Z","Zwartkop"],["AZ","Albei: rondhardloop"],["VS","Teen mekaar"]]).forEach(([c,n])=>{const k=$("span");k.append($("i","d "+c),document.createTextNode(n));key.append(k)});
+  (VS_?[[VS_,S[VS_][0]]]:[["A","Affies"],["Z","Zwartkop"],["K","Waterkloof"],["AZ","Albei: rondhardloop"],["VS","Teen mekaar"]]).forEach(([c,n])=>{const k=$("span");k.append($("i","d "+c),document.createTextNode(n));key.append(k)});
   wrap.append(key);
   const nav=$("div","mnav"),step=d=>{const t=plus(calStart,d);calStart=t<first?first:t>lastStart?lastStart:t;draw()};
   const prev=btn("chip","‹",()=>step(-28)),nxt=btn("chip","›",()=>step(28)),to=plus(calStart,27);
@@ -374,7 +432,7 @@ function calendar(app){
     box.append(g);grid.append(box);
   });
   wrap.append(grid);
-  const clash=Object.entries(DAYS).filter(([,l])=>both(l)).map(([k,l])=>({m:+k.split("-")[0],n:+k.split("-")[1],l})).sort((a,b)=>a.m-b.m||a.n-b.n);
+  const clash=Object.entries(DAYS).filter(([,l])=>both(l)).map(([k,l])=>({m:+k.split("-")[0],n:+k.split("-")[1],l:l.filter(e=>e.s!=="K")})).sort((a,b)=>a.m-b.m||a.n-b.n);
   const det=$("details","clash");det.append($("summary",0,"⚠️ "+clash.length+" dae waar albei speel"));
   clash.forEach(c=>{
     const r=btn("cl",null,()=>jump(c.l[0]));r.append($("b",0,c.n+" "+M[c.m].slice(0,3)));
@@ -422,6 +480,7 @@ function card(e,all,next){
 let users=[];
 const MINE=u=>u.see!=="W";
 const SEES={AZ:"Albei skole",A:"Net Affies",Z:"Net Zwartkop"};
+SEES.K="Net Waterkloof";
 const link=k=>location.origin+location.pathname+"#u="+k;
 const newKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(18)),b=>"abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b%55]).join("");
 async function saveUser(u){
@@ -486,7 +545,7 @@ function results(app,list,all){
 function draw(){
   const app=document.getElementById("app"),all=games();app.textContent="";
   const bar=$("div","bar");
-  (VS_?[]:[["","Almal"],["A","Affies"],["Z","Zwartkop"]]).forEach(([v,n])=>bar.append(btn("chip"+(school===v?" on":""),n,()=>{school=v;draw()})));
+  (VS_?[]:[["","Almal"],["A","Affies"],["Z","Zwartkop"],["K","Waterkloof"]]).forEach(([v,n])=>bar.append(btn("chip"+(school===v?" on":""),n,()=>{school=v;draw()})));
   if(K)bar.append(btn("chip"+(onlyScores?" on":""),"📊 Tellings",()=>{onlyScores=!onlyScores;draw()}));
   const up=EV.filter(e=>!school||e.s===school),today=new Date();today.setHours(0,0,0,0);
   if(U&&!me)return;
@@ -516,7 +575,7 @@ function draw(){
   else list.forEach(e=>{const m=M[day(e.a).getMonth()];if(m!==month){month=m;app.append($("h2",0,m+" 2027"))}app.append(card(e,all,next))});
   if(onlyScores&&!list.length)app.append($("p","note","Nog geen tellings nie. Hulle wys hier sodra iemand een insit."));
   app.append(btn("chip print","🖨️ Druk vir die muur",()=>window.print()));
-  app.append($("p","note",VS_==="A"||VS_==="Z"?"Datums is tentatief. Kyk vir veranderinge.":"Datums is tentatief, volgens die twee skole se programme. Kyk vir veranderinge."));
+  app.append($("p","note",VS_==="A"||VS_==="Z"?"Datums is tentatief. Kyk vir veranderinge.":"Datums is tentatief, volgens die skole se programme. Kyk vir veranderinge."));
 }
 draw();sync();
 addEventListener("hashchange",()=>location.reload());
