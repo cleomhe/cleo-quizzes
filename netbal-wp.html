@@ -256,7 +256,6 @@ async function sync(){
 }
 const day=md=>new Date(2027,+md.slice(0,2)-1,+md.slice(3));
 const LOGO={W:["wierdapark-wapen.png","WP"]};
-LOGO.K=["netbal-kloof-embleem.png","WK"];
 function crest(s,cls){
   const d=$("div","crest "+(cls||"")),i=new Image();i.alt=S[s][0];i.src=LOGO[s][0];
   i.onerror=()=>{d.textContent="";d.append($("b",0,LOGO[s][1]))};d.append(i);return d;
@@ -372,7 +371,7 @@ function calendar(app){
   const monday=d=>plus(d,-((d.getDay()+6)%7));
   if(calStart===null)calStart=now>first&&now<=end?monday(now):first;
   const wrap=$("div","cal"),key=$("div","key");
-  (VS_?[[VS_,S[VS_][0]]]:[["A","Affies"],["Z","Zwartkop"],["K","Waterkloof"],["AZ","Albei: rondhardloop"],["VS","Teen mekaar"]].filter(legendOk).filter(([c])=>picked(c))).forEach(([c,n])=>{const k=$("span");k.append($("i","d "+c),document.createTextNode(n));key.append(k)});
+  (VS_?[[VS_,S[VS_][0]]]:[["A","Affies"],["Z","Zwartkop"],["AZ","Albei: rondhardloop"],["VS","Teen mekaar"]].filter(legendOk).filter(([c])=>picked(c))).forEach(([c,n])=>{const k=$("span");k.append($("i","d "+c),document.createTextNode(n));key.append(k)});
   wrap.append(key);
   const nav=$("div","mnav"),step=d=>{const t=plus(calStart,d);calStart=t<first?first:t>lastStart?lastStart:t;draw()};
   const prev=btn("chip","‹",()=>step(-28)),nxt=btn("chip","›",()=>step(28)),to=plus(calStart,27);
@@ -450,7 +449,7 @@ function card(e,all,next){
 let users=[];
 const MINE=u=>u.see==="W";
 const SEES={W:"Wierdapark"};
-if(!SEES.W){Object.assign(SEES,{AZ:"Affies en Zwartkop",K:"Net Waterkloof",AK:"Affies en Waterkloof",ZK:"Zwartkop en Waterkloof",AZK:"Al drie skole"})}
+if(!SEES.W){Object.assign(SEES,{AZ:"Affies en Zwartkop"})}
 const link=k=>location.origin+location.pathname+"#u="+k;
 const newKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(18)),b=>"abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b%55]).join("");
 async function saveUser(u){
@@ -474,7 +473,7 @@ function admin(app){
   box.append($("strong",0,"👤 Wie sien wat ("+users.filter(MINE).length+")"));
   users.filter(MINE).forEach(u=>{
     const r=$("div","person"),t=$("div");
-    t.append($("strong",0,u.name+(u.pos?" · "+u.pos:"")),$("small",0,SEES[u.see]+(u.age?" · "+ageText(u.age):" · alle ouderdomme")+(u.score?" · mag tellings insit":" · net kyk")));
+    t.append($("strong",0,u.name+(u.pos?" · "+u.pos:"")),$("small",0,(SEES[u.see]||"Affies en Zwartkop")+(u.age?" · "+ageText(u.age):" · alle ouderdomme")+(u.score?" · mag tellings insit":" · net kyk")));
     r.append(t,btn("addb","Kopieer link",ev=>navigator.clipboard.writeText(link(u.key)).then(()=>ev.target.textContent="Gekopieer ✔").catch(()=>prompt("Kopieer die link",link(u.key)))),
       btn("addb","Verander",()=>{open="u:"+u.key;draft={adm:true};draw()}),
       btn("addb","Verwyder",ev=>{if(ev.target.dataset.sure)saveUser(Object.assign({},u,{removed:1}));else{ev.target.dataset.sure=1;ev.target.textContent="Seker?"}}));
@@ -516,7 +515,7 @@ function results(app,list,all){
 function draw(){
   const app=document.getElementById("app"),every=games(),all=onlyScores&&ageF?every.filter(g=>ageOf(g)===ageF):every;app.textContent="";
   const bar=$("div","bar");
-  (VS_?[]:[["","Almal"],["A","Affies"],["Z","Zwartkop"],["K","Waterkloof"]].filter(([v])=>!v||!VSET||VSET.includes(v))).forEach(([v,n])=>bar.append(btn("chip"+((v?school.includes(v):!school)?" on":""),n,()=>{
+  (VS_?[]:[["","Almal"],["A","Affies"],["Z","Zwartkop"]].filter(([v])=>!v||!VSET||VSET.includes(v))).forEach(([v,n])=>bar.append(btn("chip"+((v?school.includes(v):!school)?" on":""),n,()=>{
     school=!v?"":school.includes(v)?school.replace(v,""):school+v;
     if(SCHOOLS.every(([k])=>school.includes(k)))school="";draw()})));
   if(K)bar.append(btn("chip"+(onlyScores?" on":""),"📊 Tellings",()=>{onlyScores=!onlyScores;draw()}));

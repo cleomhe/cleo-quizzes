@@ -117,7 +117,7 @@ select{font:inherit;padding:8px;border:1.5px solid #c9d2e3;border-radius:10px;ba
 </head>
 <body>
 <header>
-<div class="crests"><div class="crest" data-s="A"></div><div><h1>Netbal 2027</h1><span><img src="netbal-ball.png" alt="" style="width:18px;height:18px;vertical-align:-3px"> Affies, Zwartkop &amp; Waterkloof</span></div><div class="crest" data-s="Z"></div></div>
+<div class="crests"><div class="crest" data-s="A"></div><div><h1>Netbal 2027</h1><span><img src="netbal-ball.png" alt="" style="width:18px;height:18px;vertical-align:-3px"> Affies &amp; Zwartkop</span></div><div class="crest" data-s="Z"></div></div>
 <p id="sync">Laai…</p></header>
 <main id="app"></main>
 <script>
@@ -183,70 +183,15 @@ const ZWA=[
 ["09-04","","GSN Fast 5","",""],
 ["09-25","09-26","SASN Fast 5","",""]
 ];
-const KLO=[
-["01-13","01-15","Finale proewe","",""],
-["01-16","","Finale proewe (ICR)","",""],
-["01-18","","Netbaloefeninge begin","",""],
-["01-26","","D4 AGM-vergadering","","Menlo Hoër"],
-["02-02","","Aansoek GSS-amptenare","",""],
-["02-06","","Vlak 1 skeidsregter-reëlbespreking","","Garsfontein"],
-["02-19","","Beginner-reëlbespreking / praktiese sessie","","Laerskool Doringkloof"],
-["02-25","","Kiesers-werkswinkel","","AHMP"],
-["02-26","","Ubuntu-proewe o/12–o/18","",""],
-["03-04","","Sone-proewe o/12–o/13","",""],
-["03-10","","Distriksproewe o/12–o/13","",""],
-["03-11","","Distriksproewe: ICR","",""],
-["03-12","","Distriksproewe: sekondêre skole o/14–o/18","",""],
-["03-12","","Distriksgradering","",""],
-["03-13","","Distriksproewe: sekondêre skole en gradering (ICR)","",""],
-["03-13","","Vriendskaplik","tuis","Kempton Park"],
-["03-17","","Interdistrik-proewe o/12–o/18","",""],
-["03-18","","Interdistrik-proewe (ICR)","",""],
-["03-19","03-23","Kloofees 2027","",""],
-["03-24","","Tshwane-proewe o/12–o/18","",""],
-["03-30","04-02","Paarl-toernooi, Paarl Gim: o/16","",""],
-["03-30","04-03","Paarl-toernooi, La Rochelle: eerstes","",""],
-["04-08","","Capping: eerstes","",""],
-["04-10","","Tshwane sekondêre liga begin","",""],
-["04-10","","Vriendskaplik: Nelspruit","tuis","Nelspruit"],
-["04-14","","Liga 1: Kloof teen Montana","tuis",""],
-["04-22","04-26","Wildeklawer, Kimberley: eerstes","",""],
-["04-23","04-26","Sentraal-toernooi, Bloemfontein (Top 9: o/14–o/17)","",""],
-["04-24","","Alle B-spanne teen Fatima","",""],
-["04-27","","GSN finale proewe","",""],
-["05-04","","Liga 2: Kloof teen Zwartkop (weg) en GSN-oefening","weg",""],
-["05-08","","Liga 3: Kloof teen Garsfontein","weg",""],
-["05-12","","Liga 4: Kloof teen Oos-Moot","tuis",""],
-["05-14","","Hemelvaart: geen sport!","",""],
-["05-15","","Liga 5: Kloof teen Menlopark en GSN-oefening","tuis",""],
-["05-21","","Liga 6: Kloof teen AHMP","weg",""],
-["05-23","","GSN-oefening","",""],
-["06-05","","Tshwane-uitspele (laerskole), Midstream College","",""],
-["06-06","","Tshwane-uitspele (hoërskole), Montana","",""],
-["06-13","06-14","GSN DStv Challenge o/19","",""],
-["06-15","06-16","Gauteng hoërskole o/14–o/17","",""],
-["06-20","","Kay Motsepe o/15","",""],
-["06-25","06-27","GSN-oefening","",""],
-["06-28","07-02","Alle ouderdomme (o/12–o/16)","",""],
-["07-06","07-10","Telkom o/17–o/19","",""],
-["07-24","07-25","DStv Champs o/19","",""],
-["07-31","08-01","SASN o/14–o/17","",""],
-["08-01","","SASN o/14–o/16","",""],
-["08-13","08-16","SASN Kay Motsepe o/15","",""],
-["08-19","","D4 AGM","",""],
-["08-20","","Netbal-afsluitingsfunksie","",""],
-["08-24","","Flash","",""],
-["09-04","","Voorseisoen begin","",""],
-["09-18","","GSN-toekennings","",""],
-["10-05","10-08","Proewe (Top 30)","",""]
-];
-const S={A:["Affies","--a"],Z:["Zwartkop","--z"],K:["Waterkloof","--k"]};
-const EV=[...AFF.map(e=>["A",...e]),...ZWA.map(e=>["Z",...e]),...KLO.map(e=>["K",...e])].map(([s,a,b,t,who,where,opp])=>({s,a,b,t,who,where,opp:opp||"",id:s+a+(t.replace(/[^a-z0-9]/gi,"").slice(0,12))})).sort((x,y)=>x.a.localeCompare(y.a)||x.s.localeCompare(y.s));
+const S={A:["Affies","--a"],Z:["Zwartkop","--z"]};
+const EV=[...AFF.map(e=>["A",...e]),...ZWA.map(e=>["Z",...e])].map(([s,a,b,t,who,where,opp])=>({s,a,b,t,who,where,opp:opp||"",id:s+a+(t.replace(/[^a-z0-9]/gi,"").slice(0,12))})).sort((x,y)=>x.a.localeCompare(y.a)||x.s.localeCompare(y.s));
 // a view link (#v=A17, #v=Z14, #v=A) shows only that school and age group; no key, so no scores
 try{const a=localStorage.getItem("netadmin");if(a&&!/[uv]=/.test(location.hash))history.replaceState(null,"","#u="+a)}catch(e){}
 const U=(location.hash.match(/u=(\w+)/)||[])[1]||"";
 let me=null;try{if(U)me=JSON.parse(localStorage.getItem("netme:"+U)||"null")}catch(e){}
 if(me&&me.see==="W")location.replace("netbal-wp.html"+location.hash);
+if(me&&me.see==="M")location.replace("netbal-mc.html"+location.hash);
+if(me&&me.see==="K")location.replace("netbal-wk.html"+location.hash);
 const VIEW=(location.hash.match(/v=([AZK]?)(1[4-7](?:,1[4-7])*)?/)||[]),VS_=me?(me.see.length>1?"":me.see):VIEW[1]||"",VA=me?me.age:VIEW[2]||"";
 if(U&&!me)EV.length=0;
 // a person may see one school, two, or all three; "AZK" (admin) and the family link see everything
@@ -304,7 +249,6 @@ async function sync(){
 }
 const day=md=>new Date(2027,+md.slice(0,2)-1,+md.slice(3));
 const LOGO={A:["affies-embleem.png","AHMP"],Z:["zwartkop-embleem.png","HSZ"]};
-LOGO.K=["netbal-kloof-embleem.png","WK"];
 function crest(s,cls){
   const d=$("div","crest "+(cls||"")),i=new Image();i.alt=S[s][0];i.src=LOGO[s][0];
   i.onerror=()=>{d.textContent="";d.append($("b",0,LOGO[s][1]))};d.append(i);return d;
@@ -313,7 +257,7 @@ function crest(s,cls){
 const SHOW=Object.keys(S).filter(k=>(!VS_||k===VS_)&&(!VSET||VSET.includes(k)));
 {const box=document.querySelector("header .crests");box.querySelectorAll(".crest").forEach(c=>c.remove());
   const [first,...rest]=SHOW;box.prepend(crest(first));rest.forEach(k=>box.append(crest(k)));box.classList.toggle("three",SHOW.length>2)}
-if(VS_||VA){const x=document.querySelector("header");[...x.querySelectorAll("*")].forEach(n=>{if(n.tagName==="SPAN"&&n.textContent.includes("Affies, Zwartkop"))n.lastChild.textContent=(VS_?S[VS_][0]:"Affies, Zwartkop & Waterkloof")+(VA?" · "+ageText(VA):"")})}
+if(VS_||VA){const x=document.querySelector("header");[...x.querySelectorAll("*")].forEach(n=>{if(n.tagName==="SPAN"&&n.textContent.includes("Affies & Zwartkop"))n.lastChild.textContent=(VS_?S[VS_][0]:"Affies & Zwartkop")+(VA?" · "+ageText(VA):"")})}
 if(VSET){const sp=document.querySelector("header .crests span");if(sp&&sp.lastChild)sp.lastChild.textContent=[...VSET].map(k=>S[k][0]).join(", ").replace(/, ([^,]*)$/," & $1")+(VA?" · "+ageText(VA):"")}
 function hero(app,e){
   if(!e)return;
@@ -419,7 +363,7 @@ function calendar(app){
   const monday=d=>plus(d,-((d.getDay()+6)%7));
   if(calStart===null)calStart=now>first&&now<=end?monday(now):first;
   const wrap=$("div","cal"),key=$("div","key");
-  (VS_?[[VS_,S[VS_][0]]]:[["A","Affies"],["Z","Zwartkop"],["K","Waterkloof"],["AZ","Albei: rondhardloop"],["VS","Teen mekaar"]].filter(legendOk).filter(([c])=>picked(c))).forEach(([c,n])=>{const k=$("span");k.append($("i","d "+c),document.createTextNode(n));key.append(k)});
+  (VS_?[[VS_,S[VS_][0]]]:[["A","Affies"],["Z","Zwartkop"],["AZ","Albei: rondhardloop"],["VS","Teen mekaar"]].filter(legendOk).filter(([c])=>picked(c))).forEach(([c,n])=>{const k=$("span");k.append($("i","d "+c),document.createTextNode(n));key.append(k)});
   wrap.append(key);
   const nav=$("div","mnav"),step=d=>{const t=plus(calStart,d);calStart=t<first?first:t>lastStart?lastStart:t;draw()};
   const prev=btn("chip","‹",()=>step(-28)),nxt=btn("chip","›",()=>step(28)),to=plus(calStart,27);
@@ -495,9 +439,9 @@ function card(e,all,next){
   return c;
 }
 let users=[];
-const MINE=u=>u.see!=="W";
+const MINE=u=>/^[AZ]/.test(u.see);
 const SEES={AZ:"Albei skole",A:"Net Affies",Z:"Net Zwartkop"};
-if(!SEES.W){Object.assign(SEES,{AZ:"Affies en Zwartkop",K:"Net Waterkloof",AK:"Affies en Waterkloof",ZK:"Zwartkop en Waterkloof",AZK:"Al drie skole"})}
+if(!SEES.W){Object.assign(SEES,{AZ:"Affies en Zwartkop"})}
 const link=k=>location.origin+location.pathname+"#u="+k;
 const newKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(18)),b=>"abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b%55]).join("");
 async function saveUser(u){
@@ -521,7 +465,7 @@ function admin(app){
   box.append($("strong",0,"👤 Wie sien wat ("+users.filter(MINE).length+")"));
   users.filter(MINE).forEach(u=>{
     const r=$("div","person"),t=$("div");
-    t.append($("strong",0,u.name+(u.pos?" · "+u.pos:"")),$("small",0,SEES[u.see]+(u.age?" · "+ageText(u.age):" · alle ouderdomme")+(u.score?" · mag tellings insit":" · net kyk")));
+    t.append($("strong",0,u.name+(u.pos?" · "+u.pos:"")),$("small",0,(SEES[u.see]||"Affies en Zwartkop")+(u.age?" · "+ageText(u.age):" · alle ouderdomme")+(u.score?" · mag tellings insit":" · net kyk")));
     r.append(t,btn("addb","Kopieer link",ev=>navigator.clipboard.writeText(link(u.key)).then(()=>ev.target.textContent="Gekopieer ✔").catch(()=>prompt("Kopieer die link",link(u.key)))),
       btn("addb","Verander",()=>{open="u:"+u.key;draft={adm:true};draw()}),
       btn("addb","Verwyder",ev=>{if(ev.target.dataset.sure)saveUser(Object.assign({},u,{removed:1}));else{ev.target.dataset.sure=1;ev.target.textContent="Seker?"}}));
@@ -563,7 +507,7 @@ function results(app,list,all){
 function draw(){
   const app=document.getElementById("app"),every=games(),all=onlyScores&&ageF?every.filter(g=>ageOf(g)===ageF):every;app.textContent="";
   const bar=$("div","bar");
-  (VS_?[]:[["","Almal"],["A","Affies"],["Z","Zwartkop"],["K","Waterkloof"]].filter(([v])=>!v||!VSET||VSET.includes(v))).forEach(([v,n])=>bar.append(btn("chip"+((v?school.includes(v):!school)?" on":""),n,()=>{
+  (VS_?[]:[["","Almal"],["A","Affies"],["Z","Zwartkop"]].filter(([v])=>!v||!VSET||VSET.includes(v))).forEach(([v,n])=>bar.append(btn("chip"+((v?school.includes(v):!school)?" on":""),n,()=>{
     school=!v?"":school.includes(v)?school.replace(v,""):school+v;
     if(SCHOOLS.every(([k])=>school.includes(k)))school="";draw()})));
   if(K)bar.append(btn("chip"+(onlyScores?" on":""),"📊 Tellings",()=>{onlyScores=!onlyScores;draw()}));

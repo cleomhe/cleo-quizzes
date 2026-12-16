@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="af">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Midstream Netbal 2027</title>
+<meta name="theme-color" content="#0d2a5e">
+<link rel="manifest" href="netbal-mc.webmanifest">
+<link rel="apple-touch-icon" href="netbal-mc-logo-180.png">
+<link rel="icon" href="netbal-mc-logo-180.png">
+<style>
+:root{--a:#9b0033;--z:#1446b4;--k:#0f8b8d;--ink:#1d2b30;--mute:#6d7c82;--bg:#f4f6fb;--win:#2f9460;--lose:#c0392b}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Roboto,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:30px}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+header{background:linear-gradient(135deg,#0d2a5e,#1446b4);color:#fff;text-align:center;padding:18px 12px}
+h1{margin:0;font-size:26px}header p{margin:4px 0 0;font-size:12px;opacity:.85}
+main{max-width:720px;margin:0 auto;padding:0 12px}
+.bar{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+.chip{border:1.5px solid #c9d2e3;background:#fff;border-radius:20px;padding:8px 14px;font-weight:600}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.tally{display:flex;gap:8px}.tally div{flex:1;background:#fff;border-radius:14px;padding:10px;text-align:center;border-top:5px solid var(--c);font-size:13px}
+.tally b{display:block;font-size:17px}
+h2{margin:20px 4px 8px;font-size:15px;text-transform:uppercase;letter-spacing:.8px;color:var(--mute)}
+.ev{background:#fff;border-radius:14px;padding:12px;margin:8px 0;border-left:6px solid var(--c);box-shadow:0 2px 8px #0000000d}
+.ev.past{opacity:.7}.ev.next{outline:2px solid #f7a62b}
+.top{display:flex;gap:12px;align-items:flex-start}
+.date{min-width:52px;text-align:center;line-height:1.1}.date b{font-size:20px;display:block}.date small{color:var(--mute);font-size:11px}
+.info{flex:1;min-width:0}.info strong{display:block;line-height:1.3}
+.info small{color:var(--mute);display:block;margin-top:2px}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:8px;padding:2px 8px;background:var(--c);color:#fff;margin-bottom:4px}
+.game{display:flex;gap:8px;align-items:center;margin-top:8px;padding:7px 10px;border-radius:10px;background:var(--bg)}
+.game span{flex:1;min-width:0}.game b{white-space:nowrap}
+.W b{color:var(--win)}.V b{color:var(--lose)}
+.del{border:0;background:none;color:#aab2bd;font-size:16px}
+.addb{margin-top:8px;border:1.5px dashed #b7c2d8;background:none;border-radius:10px;padding:7px 12px;font-weight:600;color:var(--z)}
+form,.form{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.form input{padding:10px;border:1.5px solid #c9d2e3;border-radius:10px}
+.form .opp{flex:1 1 100%}.form .n{flex:1;min-width:70px;text-align:center}
+.save{border:0;background:var(--z);color:#fff;border-radius:10px;padding:10px 18px;font-weight:700}
+.note{font-size:12px;color:var(--mute);margin:18px 4px}
+header{background:radial-gradient(circle at 50% -40%,#d0305f,#9b0033 45%,#3d0014);padding:20px 12px 34px;border-radius:0 0 28px 28px}
+.crests{display:flex;align-items:center;justify-content:center;gap:14px;max-width:720px;margin:0 auto}
+.crests h1{font-size:clamp(24px,7vw,40px);letter-spacing:.5px}.crests span{font-size:13px;opacity:.9}
+.crest{width:66px;height:66px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;flex:none;box-shadow:0 4px 14px #0006}
+.crest img{max-width:74%;max-height:80%}
+@media screen and (max-width:520px){.crests.three{gap:8px}.crests.three .crest{width:48px;height:48px}.crests.three h1{font-size:23px}}
+.crest b{font-size:14px;color:var(--a);line-height:1.1;text-align:center}
+.mini{width:42px;height:42px;box-shadow:0 1px 5px #0003}.mini b{font-size:9px}
+.hero{margin-top:-22px;background:#fff;border-radius:18px;box-shadow:0 8px 24px #0d2a5e22;padding:14px;display:flex;gap:14px;align-items:center}
+.hero .crest{width:58px;height:58px}.hero small{color:#e8603c;font-weight:800;letter-spacing:1px;font-size:11px}
+.hero strong{display:block;font-size:18px;line-height:1.25}.hero span{color:var(--mute);font-size:13px}
+.count{margin-left:auto;text-align:center;background:var(--ink);color:#fff;border-radius:14px;padding:8px 12px;min-width:66px}.count b{display:block;font-size:24px;line-height:1.1}.count em{font-style:normal;font-size:11px}
+h2{display:flex;align-items:center;gap:10px}h2:after{content:"";flex:1;height:2px;background:#dde3ef}
+@media print{
+ @page{size:A4;margin:9mm}
+ body{background:#fff;font-size:10px;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ header{padding:8px;border-radius:10px}header p,.bar,.addb,.del,.note,.hero,.tally,.form{display:none!important}
+ main{max-width:none;columns:2;column-gap:10px;padding:8px 0 0}.cal{column-span:all}
+ h2{margin:6px 0 3px;font-size:10px;break-after:avoid}
+ .ev{margin:3px 0;padding:4px 6px;box-shadow:none;border:1px solid #ddd;border-left:4px solid var(--c);break-inside:avoid;opacity:1!important;outline:0}
+ .ev .crest{display:none}.tag{margin:0;font-size:8px}.date b{font-size:13px}.date{min-width:34px}.info small{font-size:8px;margin:0}.game{margin-top:2px;padding:2px 6px}
+}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+textarea{width:100%;font:inherit;padding:10px;border:1.5px solid #c9d2e3;border-radius:10px}
+.edit{border:0;background:none;font-weight:800;white-space:nowrap}.W .edit{color:var(--win)}.V .edit{color:var(--lose)}
+.edit.todo{background:var(--z);color:#fff;border-radius:8px;padding:4px 10px;font-size:12px}
+@media print{.acts,.edit.todo{display:none!important}}
+.cal{background:#fff;border-radius:18px;padding:12px;margin-top:12px;box-shadow:0 2px 8px #0000000d}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;font-weight:600;margin-bottom:8px}.key i,.cx i,.cl i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.month>b{font-size:13px}.days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:11px;margin-top:4px}
+.days small{color:var(--mute);font-size:9px}.days span{padding:3px 0;color:#8b96a5}.days button{border:0;border-radius:6px;padding:3px 0;font-size:11px;font-weight:700;color:#fff}
+.d.M{background:var(--a)}.d.A{background:var(--a)}.d.Z{background:var(--z)}.d.K{background:var(--k)}.d.AZ{background:linear-gradient(135deg,var(--a) 50%,var(--z) 50%)}.d.VS{background:#f7a62b}
+.clash{margin-top:10px}.clash summary{font-weight:700;cursor:pointer}
+.cl{display:flex;gap:10px;width:100%;text-align:left;border:0;border-top:1px solid #eef1f7;background:none;padding:8px 0;font-size:13px}.cl>b{min-width:52px}.cx{display:block}
+@media print{.cal{box-shadow:none;border:0;padding:0;margin:6px 0}.months{grid-template-columns:repeat(5,1fr);gap:6px}.days{font-size:8px}.days button{font-size:8px;padding:1px 0}.days span{padding:1px 0}.clash{display:none}}
+.adm{background:#fff;border-radius:18px;padding:12px;margin-top:12px;box-shadow:0 2px 8px #0000000d}.adm summary{font-weight:800;cursor:pointer}
+.person{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-top:1px solid #eef1f7;padding:8px 0}.person>div{flex:1 1 180px}.person small{display:block;color:var(--mute)}
+select{font:inherit;padding:8px;border:1.5px solid #c9d2e3;border-radius:10px;background:#fff}.adm .form{margin-top:10px}
+@media print{.adm{display:none}}
+.live{border:2px solid var(--lose);border-radius:14px;padding:10px;margin-top:8px;text-align:center}.live>small{font-weight:800;color:var(--lose)}
+.lrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}.side span{display:block;font-weight:700;font-size:13px}.side>b{display:block;font-size:44px;line-height:1.1}
+.goal{display:block;width:100%;border:0;border-radius:12px;background:var(--c);color:#fff;font-weight:800;font-size:18px;padding:16px 0;touch-action:manipulation}.undo{border:0;background:none;color:var(--mute);padding:8px;font-size:13px}
+.live .acts{justify-content:center}.now{display:block;width:100%;margin-top:12px;border:0;border-radius:14px;background:var(--lose);color:#fff;font-weight:800;padding:12px}
+@media print{.now,.goal,.undo,.live .acts{display:none}}
+.ev.livetop{margin-top:12px}.tally+.hero,.tally~.hero,.cal+.hero{margin-top:12px}
+.hero,.cal,.adm,.tally,.bar,.ev.livetop{margin-top:18px!important}
+.tally>div{padding:14px 8px}.tally span{display:block}.cal{padding:16px}.hero{margin-bottom:0}
+.form select{flex:1 1 40%}
+.vs{display:block;font-style:normal;font-weight:800;color:var(--c)}
+.bar{flex-wrap:nowrap!important;overflow-x:auto;gap:6px!important}.bar .chip{white-space:nowrap;padding:8px 11px;font-size:13px}.bar{scrollbar-width:none}.chip.print{display:block;margin:18px auto 0}
+@media print{.chip.print{display:none}}
+/* only the scores can be printed, not the programme */
+@media print{body:not(.scores) main{display:none!important}body:not(.scores)::after{content:"Kies Tellings en dan Klaar gespeel om die uitslae te druk.";display:block;padding:20px}body.scores .tally{display:flex!important;flex-wrap:wrap;column-span:all}body.scores .tally div{min-width:22%}body.scores .res{break-inside:auto}body.scores .res .game{break-inside:avoid}}
+.res>strong{display:block;margin-top:4px}.res>small{color:var(--mute)}.res h3{margin:12px 0 2px;font-size:13px}.res h4{margin:10px 0 2px;font-size:12px;color:var(--c)}.res .game span{flex:1}
+.res{padding:14px 14px 10px;border-radius:16px;box-shadow:0 4px 16px #0d2a5e14;border-top:6px solid var(--c);border-left:0}
+.res>strong{font-size:17px}.res h3{margin:14px 0 4px;padding-bottom:3px;border-bottom:2px solid #e6ebf5;font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--mute)}
+.res h4{margin:12px 0 4px;font-size:14px}
+.res .game{border-left:5px solid #c9d2e3;background:#f7f9fd;padding:9px 10px;margin-top:6px;gap:10px}
+.res .game.W{border-left-color:var(--win);background:#eef8f2}.res .game.V{border-left-color:var(--lose);background:#fdf0ee}.res .game.G{border-left-color:#f7a62b;background:#fff7e8}
+.res .game i{font-style:normal;font-weight:800;font-size:11px;color:#fff;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;background:#8a96a6;flex:none}
+.res .game.W i{background:var(--win)}.res .game.V i{background:var(--lose)}.res .game.G i{background:#f7a62b}
+.res .game b{font-size:19px;background:#fff;border-radius:10px;padding:2px 12px;box-shadow:0 1px 4px #0001;letter-spacing:.5px}
+.res .game small{display:block;color:var(--mute);font-size:11px}
+.tally div{border-radius:16px;box-shadow:0 3px 12px #0d2a5e14;padding:12px 8px}.tally div>span:first-child{font-weight:700;font-size:14px}.tally b{font-size:20px;margin:4px 0}
+.tally .bar2{height:6px;border-radius:3px;background:var(--lose);overflow:hidden;margin:6px 8px 4px}.tally .bar2 i{display:block;height:100%;background:var(--win)}
+.tally div.bar2{padding:0;border:0;border-radius:3px;min-width:0;box-shadow:none}
+
+.boxes{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px}.boxes>span{flex:1 1 100%;color:var(--mute);font-size:12px}.boxes input{width:20px;height:20px;vertical-align:-5px}
+.dh{margin-top:12px;font-size:12px;font-weight:800;color:var(--mute)}.form small.opp{font-size:12px;color:var(--mute)}
+.mnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:14px}.mnav .chip{font-size:20px;line-height:1;padding:6px 18px}.mnav .chip:disabled{opacity:.3}
+@media screen{.months{display:none}.weeks{font-size:15px;gap:4px}.weeks small{font-size:12px}.weeks span,.weeks button{padding:11px 0;font-size:15px}}@media print{.mnav,.weeks{display:none}}
+/*desk*/@media screen and (min-width:1000px){main,.crests{max-width:1180px}main{display:grid;grid-template-columns:1fr 1fr;column-gap:16px;align-content:start;align-items:start}main>*{grid-column:1/-1;min-width:0}main>.ev:not(.livetop){grid-column:auto;align-self:stretch}.bar{overflow:visible;flex-wrap:wrap!important}.cal{width:100%;max-width:760px;justify-self:center}}
+</style>
+</head>
+<body>
+<header>
+<div class="crests"><div class="crest" data-s="M"></div><div><h1>Netbal 2027</h1><span id="who">Midstream College</span></div></div>
+<p id="sync">Laai…</p></header>
+<main id="app"></main>
+<script>
+const API="https://script.google.com/macros/s/AKfycbwyUHiDV48NtXZagsuHFMpcqI1RqaQIyYMtXaJO7ur--32_XB1guR7zN5L8tJve7F7u/exec";
+// [start, end, title, who, venue]
+const MCE=[
+["02-01","","Voorseisoen-oefening begin","Maandae en Woensdae 16:00–17:30","Netbalbane"],
+["02-28","","Voorseisoen-oefening eindig","",""],
+["03-01","03-04","Interne netbalproewe","Sien rooster op leerders se tablette","Netbalbane"],
+["03-06","","Vriendskaplike wedstryde teen Oos-Moot","","Midstream College"],
+["03-08","","Seisoen-oefeninge begin","","Netbalbane"],
+["03-08","","D4 distriksproewe","o/14 – o/18","14:30 · plek volg"],
+["03-10","","Randburg-derby","A–D spanne","Hoërskool Randburg"],
+["03-11","","D4 interdistrik-proewe","o/14 – o/18","14:30 · plek volg"],
+["03-12","03-14","100% Netball oefennaweek (2 nagte)","A-spanne","Raloka Netball Ranch, Brits"],
+["03-13","","Curro Serengeti-fees (TBC)","C & D spanne","Curro Serengeti"],
+["03-15","","Tshwane-proewe","o/14 – o/18","plek volg"],
+["03-15","03-16","100% Netball afrigtingskliniek (Elize Kotze)","B, C & D spanne","14:30 · Midstream College"],
+["03-19","03-20","Hoërskool Randburg-toernooi (1 nag)","B & C spanne","Randburg"],
+["03-22","03-24","AHMP Prestige-toernooi (2 nagte)","A-spanne","Affies"],
+["03-27","","GSN finale proewe","","Hoërskool Florida"],
+["04-13","","Skool heropen: normale spanoefeninge","","Netbalbane"],
+["04-17","","Derby: Northcliff","Alle spanne","weg"],
+["04-21","","Liga: Pretoria-Noord","","weg"],
+["04-27","","GSN finale proewe","",""],
+["05-01","","Liga: Eldoraigne","","weg"],
+["05-05","","Liga: Wonderboom","","tuis"],
+["05-12","","Liga: Cornwall Hill","","tuis"],
+["05-19","","Liga: Pretoria High School for Girls","","weg"],
+["05-26","","Liga: Centurion","","tuis"],
+["05-28","","o/15-toernooi","o/15","Midstream College"],
+["06-05","","Tshwane-uitspele","A-spanne","Hoërskool Montana"],
+["07-30","","Netbal-pretdag: ouers teen spelers (TBC)","","Netbalbane"],
+["09-04","","Fast 5 / Hoops","o/13, o/15 en o/17","Hoërskool Montana"],
+["09-06","","Voorseisoen begin","Maandae 16:15–17:30, Woensdae 17:00–18:15","Netbalbane"],
+["09-25","09-26","SASN Fast 5-toernooi","","plek volg"],
+["10-22","10-23","Triumph-toernooi (TBC)","o/14, o/15 en o/18 oefengroepe","Cornwall Hill College"],
+["11-06","","Netbalproewe vir o/13 (o/14 in 2027)","o/13","Netbalbane"],
+["11-24","","Voorseisoen-oefening eindig","",""]
+];
+const S={M:["Midstream","--a"]};
+const EV=MCE.map(([a,b,t,who,where,opp])=>({s:"M",a,b,t,who,where,opp:opp||"",id:"M"+a+(t.replace(/[^a-z0-9]/gi,"").slice(0,12))})).sort((x,y)=>x.a.localeCompare(y.a));
+// a view link (#v=A17, #v=Z14, #v=A) shows only that school and age group; no key, so no scores
+try{const a=localStorage.getItem("netadmin");if(a&&!/[uv]=/.test(location.hash))history.replaceState(null,"","#u="+a)}catch(e){}
+const U=(location.hash.match(/u=(\w+)/)||[])[1]||"";
+let me=null;try{if(U)me=JSON.parse(localStorage.getItem("netme:"+U)||"null")}catch(e){}
+const VS_="M",VA=me?me.age:"";
+if(U&&!me)EV.length=0;
+// a person may see one school, two, or all three; "AZK" (admin) and the family link see everything
+const VSET=me&&me.see.length>1&&me.see!=="AZK"?me.see:"";
+const legendOk=([c])=>!VSET||(c==="AZ"||c==="VS"?VSET.includes("A")&&VSET.includes("Z"):VSET.includes(c));
+// the age groups an event names; none named means it applies to all
+const VAS=VA?VA.split(","):[],ageText=a=>a.split(",").map(v=>"o/"+v).join(" + ");
+const ages=e=>{const t=e.t+" "+e.who,out=new Set(),add=(x,y)=>{for(let n=x;n<=Math.min(y,17);n++)out.add(n)};
+  t.replace(/o\/(\d\d)\s*[–-]\s*(?:o\/)?(\d\d)/g,(m,x,y)=>add(+x,+y));
+  t.replace(/(?:o\/|\b)(1[4-7])(?=\s?A\b|\b)/g,(m,x)=>add(+x,+x));
+  if(/o\/1[89]/.test(t)&&!out.size)out.add(18);
+  if(/gr ?8/i.test(t))add(14,14);
+  if(/eerstes|tweedes|1ste/i.test(t))add(17,17);
+  return out};
+if(VS_||VA||VSET){for(let i=EV.length-1;i>=0;i--){const e=EV[i];if((VS_&&e.s!==VS_)||(VSET&&!VSET.includes(e.s))||(VA&&ages(e).size&&!VAS.some(v=>ages(e).has(+v))))EV.splice(i,1)}}
+const SCHOOLS=Object.entries(S).filter(([k])=>(!VS_||k===VS_)&&(!VSET||VSET.includes(k)));
+const M=["Januarie","Februarie","Maart","April","Mei","Junie","Julie","Augustus","September","Oktober","November","Desember"],DAY=["So","Ma","Di","Wo","Do","Vr","Sa"];
+const KEY="netbalmc"+((location.hash.match(/u=(\w+)/)||[])[1]||"");
+const CAN=!U||!!(me&&me.score);
+const K=U;
+let srv={},Q={},busy=false,school="",open="",draft={};
+try{const c=JSON.parse(localStorage.getItem(KEY)||"{}");srv=c.srv||{};Q=c.Q||{}}catch(e){}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({srv,Q}))}catch(e){}};
+const $=(n,c,t)=>{const e=document.createElement(n);if(c)e.className=c;if(t!=null)e.textContent=t;return e};
+const btn=(c,t,f)=>{const b=$("button",c,t);b.type="button";b.onclick=f;return b};
+const status=t=>document.getElementById("sync").textContent=t;
+// a score is kept in the item name: net|event|time|us|them|opponent
+function games(){
+  if(!K)return [];
+  const fits=g=>!VA||!g.team||VAS.some(v=>g.team.startsWith("o/"+v));
+  const all=Object.assign({},srv,Q);
+  return Object.keys(all).filter(id=>id.startsWith("net|")&&all[id]).map(id=>{const p=id.split("|");return{id,ev:p[1],ts:p[2],us:+p[3],them:+p[4],opp:p[5]||"",time:p[6]||"",live:p[7]==="L",team:p[8]||"",day:p[9]||"",played:p[3]!==""}}).filter(fits).sort((a,b)=>a.day.localeCompare(b.day)||a.time.localeCompare(b.time)||a.ts.localeCompare(b.ts));
+}
+function put(id,v){Q[id]=v;keep();sync()}
+async function sync(){
+  if(!K){status(/v=/.test(location.hash)?"Net om te kyk":"⚠️ Gebruik die volle link om tellings te stoor");return}
+  if(busy)return;busy=true;
+  try{
+    const sent=Object.assign({},Q);
+    if(Object.keys(sent).length){const r=await fetch(API,{method:"POST",body:JSON.stringify({type:"moz",key:K,ops:sent})});if((await r.text())!=="ok")throw 0}
+    const d=await(await fetch(API+"?type=moz&key="+encodeURIComponent(K)+"&n="+Date.now())).json();
+    if(U&&d.error){localStorage.removeItem("netme:"+U);localStorage.removeItem("netbalwpc:"+U);localStorage.removeItem(KEY);document.getElementById("app").textContent="";status("Hierdie link werk nie meer nie. Vra Joe vir 'n nuwe een.");return}
+    if(!d.state)throw 0;
+    if(U&&d.me&&d.me.admin)localStorage.setItem("netadmin",U);
+    if(U&&d.me){const m=JSON.stringify(d.me);if(m!==JSON.stringify(me)){localStorage.setItem("netme:"+U,m);location.reload();return}}
+    if(U&&S.W){const k="netbalwpc:"+U,c=d.coach?JSON.stringify(d.coach):null;
+      if(localStorage.getItem(k)!==c){c?localStorage.setItem(k,c):localStorage.removeItem(k);if(localStorage.getItem(k)===c){location.reload();return}}}
+    if(d.users&&JSON.stringify(d.users)!==JSON.stringify(users)){users=d.users;if(!open)setTimeout(draw)}
+    const before=JSON.stringify(games());
+    srv=d.state;for(const id in sent)if(Q[id]===sent[id])delete Q[id];
+    keep();status("✔ Tellings word met almal gedeel");
+    if(JSON.stringify(games())!==before&&!open)draw();
+  }catch(e){status("📴 Nie gekoppel nie – tellings word later gestuur")}
+  busy=false;
+}
+const day=md=>new Date(2027,+md.slice(0,2)-1,+md.slice(3));
+const LOGO={M:["midstream-wapen.png","MC"]};
+function crest(s,cls){
+  const d=$("div","crest "+(cls||"")),i=new Image();i.alt=S[s][0];i.src=LOGO[s][0];
+  i.onerror=()=>{d.textContent="";d.append($("b",0,LOGO[s][1]))};d.append(i);return d;
+}
+// the header shows only the crests of the schools this person may see
+const SHOW=Object.keys(S).filter(k=>(!VS_||k===VS_)&&(!VSET||VSET.includes(k)));
+{const box=document.querySelector("header .crests");box.querySelectorAll(".crest").forEach(c=>c.remove());
+  const [first,...rest]=SHOW;box.prepend(crest(first));rest.forEach(k=>box.append(crest(k)));box.classList.toggle("three",SHOW.length>2)}
+if(VA)document.getElementById("who").textContent="Midstream College · "+ageText(VA);
+if(VSET){const sp=document.querySelector("header .crests span");if(sp&&sp.lastChild)sp.lastChild.textContent=[...VSET].map(k=>S[k][0]).join(", ").replace(/, ([^,]*)$/," & $1")+(VA?" · "+ageText(VA):"")}
+function hero(app,e){
+  if(!e)return;
+  const now=new Date();now.setHours(0,0,0,0);
+  const n=Math.round((day(e.a)-now)/864e5),h=$("div","hero"),t=$("div"),c=$("div","count");
+  t.append($("small",0,"VOLGENDE"),$("strong",0,e.t),$("span",0,day(e.a).getDate()+" "+M[day(e.a).getMonth()]+(e.opp&&!e.t.includes(e.opp)?" · teen "+e.opp:"")+(e.where?" · "+e.where:"")));
+  c.append($("b",0,n>0?n:"NOU"),$("em",0,n>1?"dae":n===1?"dag":"nou"));
+  h.append(crest(e.s),t,c);app.append(h);
+}
+const GAME=t=>/wedstr|toernooi|liga|derby|fees\b|uitspele|fast 5|pretdag/i.test(t)&&!/oefen|proewe|kliniek/i.test(t);
+const TOUR=/derby|vriendskap|toernooi|fees\b|kampioen|interskole|naweek|uitspele|challenge|fast 5|clash|festival|wildeklawer|championship|GSN|SASN|gauteng o|kay motsepe|^SA /i;
+// Waterkloof: only real matches get a score button (not trials, meetings, workshops or practices)
+const KGAME=/liga|vriendskap|toernooi|wildeklawer|kloofees|uitspele|challenge|champs|sasn|telkom|kay motsepe|hoërskole o\/14|alle ouderdomme|teen fatima/i;
+const NOGAME=e=>/proewe|uitdunne/i.test(e.t)||(e.s==="K"&&(!KGAME.test(e.t)||/begin/i.test(e.t)));
+const clean=v=>v.replace(/\|/g," ").trim().slice(0,60);
+const gid=(ev,ts,us,them,opp,time,live,team,dd)=>["net",ev,ts,us,them,clean(opp),time,live?"L":"",team||"",dd||""].join("|");
+const setGame=(g,us,them,live)=>{put(g.id,0);put(gid(g.ev,g.ts,us,them,g.opp,g.time,live,g.team,g.day),1);draw()};
+const md=d=>String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const onDay=(e,time,dd)=>{const now=new Date(),d=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  if(d<day(e.a)||d>day(e.b||e.a)||(dd&&md(d)!==dd))return false;
+  return !time||now.getHours()*60+now.getMinutes()>=+time.slice(0,2)*60+ +time.slice(3)-30};
+const teamOf=g=>S[g.ev[0]][0]+(g.team?" "+g.team:"");
+function teamPick(g,e){
+  const a=ages(e),def=(g&&g.team?g.team.split(" "):[]);
+  const age=sel("tage",{"":"Ouderdom","o/14":"o/14","o/15":"o/15","o/16":"o/16","o/17":"o/17","o/19":"o/19"},def[0]||(a.size===1?"o/"+[...a][0]:""));
+  const team=sel("tteam",Object.assign({"":"Span"},...["A","B","C","D","E","F","G","H"].map(x=>({[x]:x+"-span"}))),def[1]||"");
+  return {age,team,get value(){return age.value&&team.value?age.value+" "+team.value:""},ok(){if(!age.value){age.focus();return false}if(!team.value){team.focus();return false}return true}};
+}
+const dayName=dd=>DAY[day(dd).getDay()]+" "+day(dd).getDate()+" "+M[day(dd).getMonth()];
+// a day choice, only for events of more than one day
+function daySel(e,g){
+  if(!e.b)return {el:"",value:"",ok:()=>true};
+  const o={"":"Watter dag?"};for(const d=day(e.a),end=day(e.b);d<=end;d.setDate(d.getDate()+1))o[md(d)]=dayName(md(d));
+  const today=md(new Date()),x=sel("tday",o,(g&&g.day)||(o[today]?today:""));
+  return {el:x,get value(){return x.value},ok(){if(!x.value){x.focus();return false}return true}};
+}
+function liveBox(c,g){
+  const box=$("div","live"),row=$("div","lrow");
+  box.append($("small",0,"🔴 LEWENDIG"+(g.time?" · "+g.time:"")));
+  [[teamOf(g),g.us,0],[g.opp||"Hulle",g.them,1]].forEach(([n,v,side])=>{
+    const col=$("div","side");col.append($("span",0,n),$("b",0,v));
+    if(CAN){const add=d=>setGame(g,Math.max(0,g.us+(side?0:d)),Math.max(0,g.them+(side?d:0)),true);
+      col.append(btn("goal","+1 doel",()=>add(1)),btn("undo","− 1",()=>add(-1)))}
+    row.append(col);
+  });
+  box.append(row);
+  if(CAN){const acts=$("div","acts");
+    acts.append(btn("save","✔ Wedstryd klaar",ev=>{if(ev.target.dataset.sure)setGame(g,g.us,g.them,false);else{ev.target.dataset.sure=1;ev.target.textContent="Seker? Druk weer"}}));
+    acts.append(btn("addb","✕ Vee uit",ev=>{if(ev.target.dataset.sure){put(g.id,0);draw()}else{ev.target.dataset.sure=1;ev.target.textContent="Seker? Druk weer"}}));
+    box.append(acts)}
+  c.append(box);
+}
+const num=v=>v===""?"":Math.max(0,parseInt(v)||0);
+function field(k,cls,ph,isNum,def){const x=$("input",cls);x.placeholder=ph;if(isNum){x.type="number";x.min=0;x.inputMode="numeric"}x.value=draft[k]??(def||"");x.oninput=()=>draft[k]=x.value;return x}
+const close=()=>{open="";draft=draft.adm?{adm:true}:{};draw()};
+function scoreForm(c,e,g){
+  const f=$("div","form"),o=field("opp","opp","Teen wie? (span)",false,g?g.opp:e.opp),u=field("us","n","Ons",true,g&&g.played?g.us:""),t=field("them","n","Hulle",true,g&&g.played?g.them:"");
+  const who=teamPick(g,e),dag=daySel(e,g);
+  f.append(who.age,who.team,dag.el,o,u,t,btn("save","Stoor",()=>{
+    if(!who.ok()||!dag.ok())return;
+    if(!o.value.trim())return o.focus();
+    if(u.value===""||t.value==="")return;
+    if(g)put(g.id,0);
+    put(gid(e.id,g?g.ts:Date.now(),num(u.value),num(t.value),o.value,g?g.time:"",false,who.value,dag.value),1);close();
+  }));
+  if(onDay(e,g&&g.time,g&&g.day))f.append(btn("addb","🔴 Begin lewendig",()=>{
+    if(!who.ok()||!dag.ok())return;
+    if(!o.value.trim())return o.focus();
+    if(g)put(g.id,0);
+    put(gid(e.id,g?g.ts:Date.now(),0,0,o.value,g?g.time:"",true,who.value,dag.value),1);close();
+  }));
+  f.append(btn("addb","Kanselleer",close));
+  c.append(f);
+}
+function programForm(c,e){
+  const f=$("div","form"),x=$("textarea","opp");
+  x.rows=6;if(e.b)f.append($("small","opp","Sit een dag se wedstryde op, en doen dan die volgende dag."));x.placeholder="Een wedstryd per lyn, bv.\n08:00 Garsfontein\n09:30 Waterkloof baan 3";
+  x.value=draft.prog||"";x.oninput=()=>draft.prog=x.value;
+  const who=teamPick(null,e),dag=daySel(e,null);
+  f.append(who.age,who.team,dag.el,x,btn("save","Sit op program",()=>{
+    if(!who.ok()||!dag.ok())return;
+    const now=Date.now();
+    x.value.split("\n").map(l=>l.trim()).filter(Boolean).forEach((l,i)=>{
+      const m=l.match(/^(\d{1,2})[:h.](\d\d)\s*[-–]?\s*(.*)$/i);
+      put(gid(e.id,now+i,"","",m?m[3]:l,m?m[1].padStart(2,"0")+":"+m[2]:"",false,who.value,dag.value),1);
+    });
+    close();
+  }),btn("addb","Kanselleer",close));
+  c.append(f);
+}
+// which schools play on each date of the season
+let DAYS={};
+function fillDays(){DAYS={};EV.filter(e=>!school||school.includes(e.s)).forEach(e=>{for(const d=day(e.a),end=day(e.b||e.a);d<=end;d.setDate(d.getDate()+1)){const k=d.getMonth()+"-"+d.getDate();(DAYS[k]=DAYS[k]||[]).push(e)}})}
+const both=l=>l.some(e=>e.s==="A")&&l.some(e=>e.s==="Z");
+const versus=l=>l.some(e=>e.opp==="Zwartkop")&&l.some(e=>e.opp==="Affies");
+function jump(e){onlyScores=false;draw();const c=document.getElementById(e.id);if(c)c.scrollIntoView({behavior:"smooth",block:"center"})}
+// the calendar shows four weeks at a time; printing shows every month
+let calStart=null;
+function calendar(app){
+  fillDays();
+  const picked=c=>!school||(c==="AZ"||c==="VS"?school.includes("A")&&school.includes("Z"):school.includes(c));
+  const first=new Date(2026,11,28),end=new Date(2027,M.length,0),plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+  const lastStart=plus(first,Math.floor(Math.round((end-first)/864e5)/28)*28),now=new Date();
+  const monday=d=>plus(d,-((d.getDay()+6)%7));
+  if(calStart===null)calStart=now>first&&now<=end?monday(now):first;
+  const wrap=$("div","cal"),key=$("div","key");
+  (VS_?[[VS_,S[VS_][0]]]:[["A","Affies"],["Z","Zwartkop"],["AZ","Albei: rondhardloop"],["VS","Teen mekaar"]].filter(legendOk).filter(([c])=>picked(c))).forEach(([c,n])=>{const k=$("span");k.append($("i","d "+c),document.createTextNode(n));key.append(k)});
+  wrap.append(key);
+  const nav=$("div","mnav"),step=d=>{const t=plus(calStart,d);calStart=t<first?first:t>lastStart?lastStart:t;draw()};
+  const prev=btn("chip","‹",()=>step(-28)),nxt=btn("chip","›",()=>step(28)),to=plus(calStart,27);
+  prev.disabled=calStart<=first;nxt.disabled=calStart>=lastStart;prev.title="Vorige 4 weke";nxt.title="Volgende 4 weke";
+  const short=d=>d.getDate()+" "+(M[d.getMonth()]||"Desember").slice(0,3);
+  nav.append(prev,$("b",0,short(calStart.getFullYear()<2027?new Date(2027,0,1):calStart)+" – "+short(to)),nxt);wrap.append(nav);
+  const wk=$("div","days weeks");["M","D","W","D","V","S","S"].forEach(x=>wk.append($("small",0,x)));
+  for(let i=0;i<28;i++){
+    const d=plus(calStart,i),l=d.getFullYear()===2027?DAYS[d.getMonth()+"-"+d.getDate()]:null;
+    const txt=d.getFullYear()===2027&&(d.getDate()===1||i===0)?short(d):d.getDate();
+    if(d.getFullYear()!==2027){wk.append($("span"));continue}
+    if(!l){wk.append($("span",0,txt));continue}
+    const b=btn("d "+(versus(l)?"VS":both(l)?"AZ":l[0].s),txt,()=>jump(l[0]));b.title=l.map(e=>S[e.s][0]+": "+e.t).join("\n");wk.append(b);
+  }
+  wrap.append(wk);
+  const grid=$("div","months");
+  M.forEach((name,m)=>{
+    const box=$("div","month"),g=$("div","days");box.append($("b",0,name));
+    ["M","D","W","D","V","S","S"].forEach(x=>g.append($("small",0,x)));
+    for(let i=(new Date(2027,m,1).getDay()+6)%7;i>0;i--)g.append($("span"));
+    for(let n=1;n<=new Date(2027,m+1,0).getDate();n++){
+      const l=DAYS[m+"-"+n];
+      if(!l){g.append($("span",0,n));continue}
+      const cls=versus(l)?"VS":both(l)?"AZ":l[0].s;
+      const b=btn("d "+cls,n,()=>jump(l[0]));b.title=l.map(e=>S[e.s][0]+": "+e.t).join("\n");g.append(b);
+    }
+    box.append(g);grid.append(box);
+  });
+  wrap.append(grid);
+  const clash=Object.entries(DAYS).filter(([,l])=>both(l)).map(([k,l])=>({m:+k.split("-")[0],n:+k.split("-")[1],l:l.filter(e=>e.s!=="K")})).sort((a,b)=>a.m-b.m||a.n-b.n);
+  const det=$("details","clash");det.append($("summary",0,"⚠️ "+clash.length+" dae waar albei speel"));
+  clash.forEach(c=>{
+    const r=btn("cl",null,()=>jump(c.l[0]));r.append($("b",0,c.n+" "+M[c.m].slice(0,3)));
+    const t=$("span");c.l.forEach(e=>{const x=$("span","cx");x.append($("i","d "+e.s),document.createTextNode(e.t+(e.where?" ("+e.where+")":"")));t.append(x)});
+    r.append(t);det.append(r);
+  });
+  if(clash.length)wrap.append(det);app.append(wrap);
+}
+const atTop=g=>g.live&&EV.some(e=>e.id===g.ev&&onDay(e,null,g.day));
+function card(e,all,next){
+  const now=new Date();now.setHours(0,0,0,0);
+  const c=$("div","ev"+(day(e.b||e.a)<now?" past":"")+(e===next?" next":""));c.style.setProperty("--c","var("+S[e.s][1]+")");
+  c.id=e.id;
+  const top=$("div","top"),d=$("div","date"),i=$("div","info"),from=day(e.a);
+  d.append($("small",0,DAY[from.getDay()]),$("b",0,from.getDate()),$("small",0,e.b?"tot "+day(e.b).getDate()+" "+M[day(e.b).getMonth()].slice(0,3):M[from.getMonth()].slice(0,3)));
+  i.append($("span","tag",S[e.s][0]+(e===next?" · VOLGENDE":"")),$("strong",0,e.t));
+  if(e.opp&&!e.t.includes(e.opp))i.append($("em","vs","teen "+e.opp));
+  const sub=[e.who,e.where].filter(Boolean).join(" · ");if(sub)i.append($("small",0,sub));
+  if(e.note)i.append($("small",0,"👥 "+e.note));
+  top.append(d,i,crest(e.s,"mini"));c.append(top);
+  let lastDay="";
+  all.filter(g=>g.ev===e.id&&!atTop(g)).forEach(g=>{
+    if(g.day&&g.day!==lastDay){lastDay=g.day;c.append($("div","dh",dayName(g.day)))}
+    if(g.live){liveBox(c,g);return}
+    if(open===g.id){scoreForm(c,e,g);return}
+    const r=!g.played?"":g.us>g.them?"W":g.us<g.them?"V":"G",line=$("div","game "+r);
+    const name=(g.time?g.time+" · ":"")+teamOf(g)+(g.opp?" teen "+g.opp:"");
+    line.append($("span",0,name+(g.played?" · "+{W:"gewen",V:"verloor",G:"gelykop"}[r]:"")));
+    if(!CAN){line.append($("b",0,g.played?g.us+" – "+g.them:""));c.append(line);return}
+    line.append(g.played?btn("edit",g.us+" – "+g.them,()=>{open=g.id;draft={};draw()}):btn("edit todo","Telling",()=>{open=g.id;draft={};draw()}));
+    if(!g.played&&onDay(e,g.time,g.day))line.append(btn("edit todo start","▶ Begin",()=>setGame(g,0,0,true)));
+    line.append(btn("del","✕",ev=>{if(line.dataset.sure){put(g.id,0);draw()}else{line.dataset.sure=1;ev.target.textContent="Vee uit?"}}));
+    c.append(line);
+  });
+  if(open===e.id)scoreForm(c,e,null);
+  else if(open==="p"+e.id)programForm(c,e);
+  else if(K&&CAN&&GAME(e.t)){
+    const row=$("div","acts");
+    if(TOUR.test(e.t))row.append(btn("addb","📋 Sit toernooiprogram op",()=>{open="p"+e.id;draft={};draw()}));
+    row.append(btn("addb","➕ Telling",()=>{open=e.id;draft={};draw()}));
+    c.append(row);
+  }
+  return c;
+}
+let users=[];
+const MINE=u=>u.see==="M";
+const SEES={M:"Midstream"};
+if(!SEES.W&&!SEES.M){Object.assign(SEES,{AZ:"Affies en Zwartkop"})}
+const link=k=>location.origin+location.pathname+"#u="+k;
+const newKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(18)),b=>"abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b%55]).join("");
+async function saveUser(u){
+  status("Stoor…");
+  try{const r=await fetch(API,{method:"POST",body:JSON.stringify({type:"moz",key:K,ops:{},user:u})});if((await r.text())!=="ok")throw 0;
+    users=users.filter(x=>x.key!==u.key);if(!u.removed)users.push(u);close();sync()}
+  catch(e){status("⚠️ Kon nie stoor nie – probeer weer")}
+}
+function sel(k,opts,def){const x=$("select");Object.entries(opts).forEach(([v,n])=>{const o=$("option",0,n);o.value=v;x.append(o)});x.value=draft[k]??def;x.onchange=()=>draft[k]=x.value;return x}
+function ageBoxes(def){
+  const w=$("div","boxes"),now=()=>(draft.age??def).split(",").filter(Boolean);
+  w.append($("span",0,"Ouderdom (niks gemerk = alles):"));
+  ["14","15","16","17"].forEach(v=>{const l=$("label"),c=$("input");c.type="checkbox";c.checked=now().includes(v);
+    c.onchange=()=>{draft.age=(c.checked?[...now(),v]:now().filter(x=>x!==v)).sort().join(",");open=open||"u:new"};
+    l.append(c,document.createTextNode(" o/"+v));w.append(l)});
+  Object.defineProperty(w,"value",{get:()=>now().join(",")});
+  return w;
+}
+function admin(app){
+  const box=$("div","adm");
+  box.append($("strong",0,"👤 Wie sien wat ("+users.filter(MINE).length+")"));
+  users.filter(MINE).forEach(u=>{
+    const r=$("div","person"),t=$("div");
+    t.append($("strong",0,u.name+(u.pos?" · "+u.pos:"")),$("small",0,(SEES[u.see]||"Affies en Zwartkop")+(u.age?" · "+ageText(u.age):" · alle ouderdomme")+(u.score?" · mag tellings insit":" · net kyk")));
+    r.append(t,btn("addb","Kopieer link",ev=>navigator.clipboard.writeText(link(u.key)).then(()=>ev.target.textContent="Gekopieer ✔").catch(()=>prompt("Kopieer die link",link(u.key)))),
+      btn("addb","Verander",()=>{open="u:"+u.key;draft={adm:true};draw()}),
+      btn("addb","Verwyder",ev=>{if(ev.target.dataset.sure)saveUser(Object.assign({},u,{removed:1}));else{ev.target.dataset.sure=1;ev.target.textContent="Seker?"}}));
+    box.append(r);
+  });
+  const old=users.find(u=>open==="u:"+u.key),f=$("div","form"),n=field("name","opp","Naam",false,old&&old.name),pos=field("pos","opp","Posisie (afrigter, ouma …)",false,old&&old.pos);
+  const see=sel("see",SEES,"M"),ag=ageBoxes(old?old.age:""),can=sel("score",{"0":"Net kyk","1":"Mag tellings insit"},old?String(old.score):"0");
+  [n,pos].forEach(x=>x.addEventListener("focus",()=>open=open||"u:new"));
+  f.append(n,pos,see,ag,can,btn("save",old?"Stoor verandering":"Voeg persoon by",()=>{
+    if(!n.value.trim())return n.focus();
+    saveUser({key:old?old.key:newKey(),name:n.value.trim(),pos:pos.value.trim(),see:see.value,age:ag.value,score:+can.value,removed:0});
+  }));
+  if(old)f.append(btn("addb","Kanselleer",close));
+  box.append(f);app.append(box);
+}
+let onlyScores=false,ageF="",scoreTab="";
+const ageOf=g=>(g.team.match(/^o\/(\d+)/)||[])[1]||"";
+// which day of a tournament a game was entered on (empty if it was entered on another day)
+const gameDay=(e,g)=>{if(g.day)return day(g.day);const t=new Date(+g.ts),d=new Date(t.getFullYear(),t.getMonth(),t.getDate());return t.getFullYear()===2027&&d>=day(e.a)&&d<=day(e.b||e.a)?d:null};
+const fmt=d=>d.getDate()+" "+M[d.getMonth()];
+function results(app,list,all){
+  list.forEach(e=>{
+    const gs=all.filter(g=>g.ev===e.id&&(g.played||g.live));if(!gs.length)return;
+    const box=$("div","cal res");box.style.setProperty("--c","var("+S[e.s][1]+")");
+    box.append($("span","tag",S[e.s][0]),$("strong",0,e.t),$("small",0,fmt(day(e.a))+(e.b?" – "+fmt(day(e.b)):"")+" 2027"));
+    const days={};gs.forEach(g=>{const d=gameDay(e,g),k=e.b&&d?d.getTime():0;(days[k]=days[k]||[]).push(g)});
+    Object.keys(days).sort().forEach(k=>{
+      if(+k)box.append($("h3",0,DAY[new Date(+k).getDay()]+" "+fmt(new Date(+k))));
+      const ag={};days[k].forEach(g=>{const n=g.team||"Span onbekend";(ag[n]=ag[n]||[]).push(g)});
+      Object.keys(ag).sort().forEach(n=>{
+        box.append($("h4",0,n));
+        ag[n].forEach(g=>{const r=g.us>g.them?"W":g.us<g.them?"V":"G",l=$("div","game "+(g.live?"":r));
+          const sp=$("span");sp.append(document.createTextNode("teen "+(g.opp||"?")+(g.live?" · 🔴 lewendig":"")));if(g.time)sp.append($("small",0,g.time));l.append($("i",0,g.live?"•":r),sp,$("b",0,g.us+" – "+g.them));box.append(l)});
+      });
+    });
+    app.append(box);
+  });
+}
+function draw(){
+  const app=document.getElementById("app"),every=games(),all=onlyScores&&ageF?every.filter(g=>ageOf(g)===ageF):every;app.textContent="";
+  const bar=$("div","bar");
+  (VS_?[]:[["","Almal"],["A","Affies"],["Z","Zwartkop"]].filter(([v])=>!v||!VSET||VSET.includes(v))).forEach(([v,n])=>bar.append(btn("chip"+((v?school.includes(v):!school)?" on":""),n,()=>{
+    school=!v?"":school.includes(v)?school.replace(v,""):school+v;
+    if(SCHOOLS.every(([k])=>school.includes(k)))school="";draw()})));
+  if(K)bar.append(btn("chip"+(onlyScores?" on":""),"📊 Tellings",()=>{onlyScores=!onlyScores;draw()}));
+  const up=EV.filter(e=>!school||school.includes(e.s)),today=new Date();today.setHours(0,0,0,0);
+  if(U&&!me)return;
+  const tally=$("div","tally");
+  const groups={};
+  all.filter(x=>x.played&&!x.live&&EV.some(e=>e.id===x.ev&&(!school||school.includes(e.s)))).forEach(x=>{const n=teamOf(x);(groups[n]=groups[n]||{k:x.ev[0],g:[]}).g.push(x)});
+  Object.keys(groups).sort().forEach(n=>{
+    const {k,g}=groups[n],w=g.filter(x=>x.us>x.them).length,l=g.filter(x=>x.us<x.them).length,box=$("div");
+    box.style.setProperty("--c","var("+S[k][1]+")");box.append($("span",0,n),$("b",0,w+" W · "+l+" V · "+(g.length-w-l)+" G"),$("span",0,"Doele "+g.reduce((t,x)=>t+x.us,0)+" – "+g.reduce((t,x)=>t+x.them,0)));const br=$("div","bar2"),fl=$("i");fl.style.width=Math.round(100*w/g.length)+"%";br.append(fl);box.insertBefore(br,box.children[2]);tally.append(box);
+  });
+  const mine=all.filter(g=>EV.some(e=>e.id===g.ev&&(!school||school.includes(e.s))));
+  const liveNow=mine.filter(g=>g.live),tab=scoreTab||(liveNow.length?"L":"K");
+  const showLive=g=>{const e=EV.find(x=>x.id===g.ev),c=$("div","ev livetop");c.style.setProperty("--c","var("+S[e.s][1]+")");
+    c.append($("span","tag",S[e.s][0]),$("strong",0," "+e.t));liveBox(c,g);app.append(c)};
+  if(!onlyScores)mine.filter(atTop).forEach(showLive);
+  if(me&&me.admin)bar.prepend(btn("chip"+(draft.adm?" on":""),"⚙️ Admin",()=>{if(draft.adm)draft={},open="";else draft.adm=true;draw()}));
+  app.append(bar);
+  if(onlyScores){const tb=$("div","bar");[["L","🔴 Nou aan die gang ("+liveNow.length+")"],["K","✔ Klaar gespeel"]].forEach(([v,n])=>tb.append(btn("chip"+(tab===v?" on":""),n,()=>{scoreTab=v;draw()})));app.append(tb)}
+  if(onlyScores){const have=[...new Set(every.filter(g=>(g.played||g.live)&&EV.some(e=>e.id===g.ev&&(!school||school.includes(e.s)))).map(ageOf).filter(Boolean))].sort((a,b)=>a-b);
+    if(ageF&&!have.includes(ageF))have.push(ageF);
+    if(have.length){const ab=$("div","bar");[["","Alle ouderdomme"],...have.map(a=>[a,"o/"+a])].forEach(([v,n])=>ab.append(btn("chip"+(ageF===v?" on":""),n,()=>{ageF=v;draw()})));app.append(ab)}}
+  if(me&&me.admin&&draft.adm)admin(app);if(tally.children.length&&(!onlyScores||tab==="K"))app.append(tally);
+  const done=mine.filter(g=>g.played&&!g.live).sort((x,y)=>y.ts-x.ts).slice(0,onlyScores?0:4);
+  if(done.length){const box=$("div","cal");box.append($("b",0,"Jongste tellings"));
+    done.forEach(g=>{const e=EV.find(x=>x.id===g.ev),r=btn("cl",null,()=>jump(e)),t=$("span");
+      t.append($("i","d "+e.s),document.createTextNode(teamOf(g)+(g.opp?" teen "+g.opp:" · "+e.t)));r.append($("b",0,g.us+" – "+g.them),t);box.append(r)});
+    app.append(box)}
+  if(!onlyScores)hero(app,up.find(e=>day(e.b||e.a)>=today));
+  if(!onlyScores)calendar(app);
+  const list=EV.filter(e=>(!school||school.includes(e.s))&&(!onlyScores||all.some(g=>g.ev===e.id))),now=new Date();now.setHours(0,0,0,0);
+  const next=list.find(e=>day(e.b||e.a)>=now);
+  let month="";
+  if(onlyScores){if(tab==="L")liveNow.forEach(showLive);else results(app,list,all.filter(g=>!g.live));}
+  else list.forEach(e=>{const m=M[day(e.a).getMonth()];if(m!==month){month=m;app.append($("h2",0,m+" 2027"))}app.append(card(e,all,next))});
+  if(onlyScores&&tab==="L"&&!liveNow.length)app.append($("p","note","Geen wedstryde is nou aan die gang nie."));
+  if(onlyScores&&tab==="K"&&!mine.some(g=>g.played&&!g.live))app.append($("p","note","Nog geen klaar wedstryde nie. Hulle wys hier sodra een klaar is."));
+  const canPrint=onlyScores&&tab==="K"&&mine.some(g=>g.played&&!g.live);
+  document.body.classList.toggle("scores",canPrint);
+  if(canPrint)app.append(btn("chip print","🖨️ Druk of stoor tellings",()=>window.print()));
+  app.append($("p","note",VS_==="A"||VS_==="Z"?"Datums is tentatief. Kyk vir veranderinge.":"Datums is tentatief, volgens die skool se jaarbeplanning. Kyk vir veranderinge."));
+}
+draw();sync();
+addEventListener("hashchange",()=>location.reload());
+let ticks=0;
+setInterval(()=>{ticks++;if(!document.hidden&&(games().some(g=>g.live)||ticks%4===0))sync()},4000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()});
+</script>
+</body>
+</html>
