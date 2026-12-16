@@ -101,7 +101,7 @@ body.sub header{padding:12px 16px 30px}body.sub header p{font-size:11px;margin-t
 <footer>☀️🏖️ Ry veilig en geniet dit! 🦐🍹</footer>
 <nav id="nav"></nav>
 
-<template id="remind"><div class="card"><details><summary>⚠️ Maak eers hierdie reg</summary><ul><li><b>Tydelike invoerverklaring (TID):</b> die grenspos is nie ingevul nie. Vul in, teken en druk <b>2 kopieë</b>.</li><li><b>SARS Traveller Declaration:</b> doen dit aanlyn omtrent 24 uur voor julle ry.</li><li><b>Paspoorte:</b> al vier gesertifiseerde kopieë is in die dokumente-vouer. Kyk al vier se vervaldatums na.</li></ul></details></div></template>
+<template id="remind"><div class="card"><details><summary>🛂 Grens – Vrydag op pad</summary><ul><li><b>SARS-verklaring (aanlyn):</b> <a href="https://tools.sars.gov.za/sarsonlinequery/traveller" target="_blank" rel="noopener">maak hier oop</a>. Elkeen van die vier, ook die kinders, het sy eie een nodig met ’n e-pos. Vroegste 24 uur voor julle oorgaan, so doen dit Donderdagaand.</li><li><b>Noem daarin die elektronika:</b> met serienommers en waardes (kyk op die TID).</li><li><b>Bevestiging:</b> kom per e-pos. Stoor dit op die foon; druk is nie nodig nie.</li><li><b>Druk voor die tyd:</b> TID, 2 kopieë, geteken.</li><li><b>By die grens:</b> gaan na SA doeane om die goed vir terugbring te registreer; doen aan Mosambiek-kant die tydelike invoerpermit (TIP).</li></ul></details></div></template>
 
 <script>
 // "Item~hoeveelheid~status"  status: h = het dit, k = moet nog kry, i = voorstel
@@ -125,7 +125,7 @@ const D=[
 ["kos","🍖 Kos","Kruideniersware – kontroleer ook",["Lean mince, spagetti, kaas, tamatiepuree~~h","Koeldrank / ysies~~k","Koekies / beskuit~~k","Sout, peper, asyn, knoffel~~h","Langlewe / boksie melk~~h","Ontbytpap, jogurt, eiers, worsies~~k","Tamatie-, Worcester-, blatjang-, chilli-sous, mostert~~h","Tee / Milo~~h","Tuna~~k","Konfyt / Bovril / grondboontjiebotter~~h","Margarien / olyfolie~~h"]],
 ["kos","🍖 Kos","Drinkgoed (nog onseker)",["Water (5 L)~6~k","Koeldrank (Coke 2 L)~10~k","Drostdy-Hof Extra Light~2 × 2 L~k","Klipdrift Premium~2~k","Joe se sous~~h"]],
 ["huis","🧽 Huishoudelik","",["Waspoeier~1~k","Sunlight-skottelgoedseep~1~k","Swartsakke~1~h","Ziplock-sakke~1~h","Foelie~1~h","Houtskool / Blitz / hout","Kussing en komfy bersie (as nodig)","Koplig / flits~~h","Sambreel~~h"]],
-["elek","🔌 Elektronika","Op die TID-lys (wys by grens)",["ASUS laptop + laaier~~h","iPad + laaier~~h","Lenovo tablet + laaier~~h","National Luna yskas 45 L~~h","National Luna yskas 20 L~~h","Mobi-Volt 1000 W kragbron~~h"]],
+["elek","🔌 Elektronika","Op die TID-lys (wys by grens)",["ASUS laptop + laaier~~h","iPad + laaier~~h","Lenovo tablet + laaier~~h","National Luna yskas 45 L~~h","Canon-kamera~~h","National Luna yskas 20 L~~h","Mobi-Volt 1000 W kragbron~~h"]],
 ["elek","🔌 Elektronika","Ander",["Selfone en laaiers","Verlengkoord / 2-punt proppe"]],
 ["kers","🎄 Kersfees","",["Kersdekor~~h","Geskenk – een per persoon~~h","Dames geskenk (R250)~2~h","Mans geskenk (R250)~1~h","Lekkergoed-geskenkpakkie (R50)~1~h","Kershemp~~h","Kershoed / bykomstighede~~h","Eddie se pakkie vuurwerke (kyk of dit toegelaat word)"]],
 ["pret","🎲 Ekstras","",["Leesboek / paint by numbers / kaarte / bordspeletjies","Juwele / horlosie"]]
@@ -280,7 +280,7 @@ function home(app,all){
   });
   app.append(g);
   app.append(btn("btn docs","🐬 Dinge om te doen by Ponta Mamoli",()=>go("doen")));
-  const a=$("a","btn docs","📎 Dokumente (net familie met toegang)");a.href="https://1drv.ms/f/c/32397486564abbfa/IgBGnD5_EBiQRrZ5cWBNQxQeAVSEjiT1jrGl2G3DDzPMB38";a.target="_blank";a.rel="noopener";app.append(a);
+  const a=$("a","btn docs","📎 Dokumente (net familie met toegang)");a.href="https://1drv.ms/f/c/32397486564abbfa/IgBGnD5_EBiQRrZ5cWBNQxQeAVSEjiT1jrGl2G3DDzPMB38";a.target="_blank";a.rel="noopener";app.append(a);const sa=$("a","btn docs","🛂 SARS-reisigersverklaring (aanlyn)");sa.href="https://tools.sars.gov.za/sarsonlinequery/traveller";sa.target="_blank";sa.rel="noopener";app.append(sa);
   addBox(app);
   app.append(btn("btn ghost docs","🆘 Noodnommers",()=>go("nood")));
 }
