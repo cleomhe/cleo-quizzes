@@ -426,7 +426,7 @@ function scoreForm(c,e,g){
   // a + above each score box: one tap is one goal
   const goals=$("div","goals");
   [[u,"us",t,"them","Ons"],[t,"them",u,"us","Hulle"]].forEach(([x,k,other,ok,n])=>{const col=$("div");
-    col.append($("small",0,n),btn("plus","+",()=>{x.value=draft[k]=String((+x.value||0)+1);if(other.value==="")other.value=draft[ok]="0"}),x);col.children[1].setAttribute("aria-label",n+" plus 1 doel");goals.append(col)});
+    col.append($("small",0,n),x,btn("plus","+",()=>{x.value=draft[k]=String((+x.value||0)+1);if(other.value==="")other.value=draft[ok]="0"}));col.children[2].setAttribute("aria-label",n+" plus 1 doel");goals.append(col)});
   f.append(who.age,who.team,dag.el,o,goals,btn("save","Stoor",()=>{
     if(!who.ok()||!dag.ok())return;
     if(!o.value.trim())return o.focus();
