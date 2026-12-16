@@ -119,6 +119,10 @@ select{font:inherit;padding:8px;border:1.5px solid #c9d2e3;border-radius:10px;ba
 .ev.offC .stat{background:#fbdada;color:#a11818}.ev.offC strong{text-decoration:line-through;opacity:.55}
 .stbtn{border:0;background:transparent;color:var(--mute);font-size:12px;padding:8px 0 0;cursor:pointer}
 @media print{.share,.map,.stadm{display:none!important}}
+.mybar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;padding:10px 12px;border-radius:14px;background:#fff;border:2px solid transparent;color:#1f2a33;font-size:13px}
+.mybar.on{border-color:#e3a21a;background:#fff8e6}.mybar select{flex:1;min-width:110px;padding:8px;border-radius:10px;border:1px solid #ccd3dc;background:#fff;color:#1f2a33;font:inherit}
+.mybar small{flex-basis:100%;color:#667}
+@media print{.mybar{display:none}}
 </style>
 </head>
 <body>
@@ -223,7 +227,7 @@ const status=t=>document.getElementById("sync").textContent=t;
 // a score is kept in the item name: net|event|time|us|them|opponent
 function games(){
   if(!K)return [];
-  const fits=g=>!VA||!g.team||VAS.some(v=>g.team.startsWith("o/"+v));
+  const fits=g=>(!VA||!g.team||VAS.some(v=>g.team.startsWith("o/"+v)))&&myGame(g.team);
   const all=Object.assign({},srv,Q);
   return Object.keys(all).filter(id=>id.startsWith("net|")&&id.split("|")[2]!=="st"&&all[id]).map(id=>{const p=id.split("|");return{id,ev:p[1],ts:p[2],us:+p[3],them:+p[4],opp:p[5]||"",time:p[6]||"",live:p[7]==="L",team:p[8]||"",day:p[9]||"",played:p[3]!==""}}).filter(fits).sort((a,b)=>a.day.localeCompare(b.day)||a.time.localeCompare(b.time)||a.ts.localeCompare(b.ts));
 }
@@ -232,6 +236,38 @@ const STAT={P:"UITGESTEL",C:"GEKANSELLEER"},stId=(e,k)=>["net",e.id,"st","",k].j
 const statusOf=e=>{if(!K)return"";const all=Object.assign({},srv,Q);return["C","P"].find(k=>all[stId(e,k)])||""};
 const setStatus=(e,k)=>{["P","C"].forEach(x=>{if(x!==k&&statusOf(e))put(stId(e,x),0)});if(k)put(stId(e,k),1)};
 const statusList=()=>Object.entries(Object.assign({},srv,Q)).filter(([id,v])=>v&&id.split("|")[2]==="st").map(([id])=>id).sort().join();
+// "Kies my span": remembered on this phone; hides other teams' scores and events (the calendar still shows all)
+const MYKEY="netbalmy:"+location.pathname;
+let peek="";
+function my(){try{const v=JSON.parse(localStorage.getItem(MYKEY)||"[]");return[v[0]||"",v[1]||""]}catch(e){return["",""]}}
+const myGame=t=>{const [a,l]=my(),p=(t||"").split(" ");return !t||((!a||p[0]===a)&&(!l||!p[1]||p[1]===l))};
+function teamLetters(who){
+  const r=who.match(/\b([A-H])\s*[–-]\s*([A-H])\b/),out=new Set();
+  if(r){for(let c=r[1].charCodeAt(0);c<=r[2].charCodeAt(0);c++)out.add(String.fromCharCode(c))}
+  else if(/span/i.test(who))(who.match(/\b[A-H]\b/g)||[]).forEach(x=>out.add(x));
+  else if(/^o\. \d+A en o\. \d+A$/.test(who)||/^o[\/.] ?\d+A$/.test(who))out.add("A");
+  return out;
+}
+function fitsMy(e,all){
+  const [a,l]=my();if(!a&&!l)return true;
+  if(all.some(g=>g.ev===e.id&&g.team))return true;
+  if(a){const n=+a.slice(2),s=ages(e),text=e.t+" "+e.who;
+    if(s.size&&!new RegExp("o[/.] ?"+n+"(?!\\d)").test(text)&&!(n>=18?s.has(18)||/eerstes|1ste/i.test(text):s.has(n)))return false}
+  const t=teamLetters(e.who);
+  return !(l.length===1&&t.size&&!t.has(l));
+}
+function myBar(app){
+  const [a,l]=my(),tp=teamPick(null,{t:"",who:""}),bar=$("div","mybar"+(a||l?" on":""));
+  bar.append($("b",0,"⭐ My span"));
+  [[tp.age,a,"Alle ouderdomme",0],[tp.team,l,"Alle spanne",1]].forEach(([from,val,all,i])=>{
+    const x=from.cloneNode(true);x.options[0].textContent=all;
+    if(i===0&&VA)[...x.options].forEach(o=>{if(o.value&&!VAS.includes(o.value.slice(2)))o.remove()});
+    x.value=val;x.onchange=()=>{const v=my();v[i]=x.value;try{localStorage.setItem(MYKEY,JSON.stringify(v))}catch(e){}peek="";draft=draft.adm?{adm:true}:{};open="";draw()};
+    bar.append(x);
+  });
+  if(a||l)bar.append($("small",0,"Jy sien net wat vir jou span bedoel is. Die kalender wys steeds alles."));
+  app.append(bar);
+}
 // directions: a Google Maps search on the venue's name; nothing for home games or unknown venues
 const PLACE=o=>/affies|ahmp/i.test(o)?"Afrikaanse Hoër Meisieskool":/midstream/i.test(o)?"Midstream College":"Hoërskool "+o;
 const HOME={A:/ahmp|affies|meisies/i,Z:/zwartkop/i,K:/waterkloof/i,W:/wierdapark/i,M:/midstream/i};
@@ -303,7 +339,7 @@ const onDay=(e,time,dd)=>{const now=new Date(),d=new Date(now.getFullYear(),now.
   return !time||now.getHours()*60+now.getMinutes()>=+time.slice(0,2)*60+ +time.slice(3)-30};
 const teamOf=g=>S[g.ev[0]][0]+(g.team?" "+g.team:"");
 function teamPick(g,e){
-  const a=ages(e),def=(g&&g.team?g.team.split(" "):[]);
+  const a=ages(e),def=(g&&g.team?g.team.split(" "):my());
   const age=sel("tage",{"":"Ouderdom","o/14":"o/14","o/15":"o/15","o/16":"o/16","o/17":"o/17","o/19":"o/19"},def[0]||(a.size===1?"o/"+[...a][0]:""));
   const team=sel("tteam",Object.assign({"":"Span"},...["A","B","C","D","E","F","G","H"].map(x=>({[x]:x+"-span"}))),def[1]||"");
   return {age,team,get value(){return age.value&&team.value?age.value+" "+team.value:""},ok(){if(!age.value){age.focus();return false}if(!team.value){team.focus();return false}return true}};
@@ -376,7 +412,7 @@ let DAYS={};
 function fillDays(){DAYS={};EV.filter(e=>!school||school.includes(e.s)).forEach(e=>{for(const d=day(e.a),end=day(e.b||e.a);d<=end;d.setDate(d.getDate()+1)){const k=d.getMonth()+"-"+d.getDate();(DAYS[k]=DAYS[k]||[]).push(e)}})}
 const both=l=>l.some(e=>e.s==="A")&&l.some(e=>e.s==="Z");
 const versus=l=>l.some(e=>e.opp==="Zwartkop")&&l.some(e=>e.opp==="Affies");
-function jump(e){onlyScores=false;draw();const c=document.getElementById(e.id);if(c)c.scrollIntoView({behavior:"smooth",block:"center"})}
+function jump(e){onlyScores=false;peek=e.id;draw();const c=document.getElementById(e.id);if(c)c.scrollIntoView({behavior:"smooth",block:"center"})}
 // the calendar shows four weeks at a time; printing shows every month
 let calStart=null;
 function calendar(app){
@@ -546,7 +582,7 @@ function draw(){
     school=!v?"":school.includes(v)?school.replace(v,""):school+v;
     if(SCHOOLS.every(([k])=>school.includes(k)))school="";draw()})));
   if(K)bar.append(btn("chip"+(onlyScores?" on":""),"📊 Tellings",()=>{onlyScores=!onlyScores;draw()}));
-  const up=EV.filter(e=>!school||school.includes(e.s)),today=new Date();today.setHours(0,0,0,0);
+  const up=EV.filter(e=>(!school||school.includes(e.s))&&fitsMy(e,every)),today=new Date();today.setHours(0,0,0,0);
   if(U&&!me)return;
   const tally=$("div","tally");
   const groups={};
@@ -562,6 +598,7 @@ function draw(){
   if(!onlyScores)mine.filter(atTop).forEach(showLive);
   if(me&&me.admin)bar.prepend(btn("chip"+(draft.adm?" on":""),"⚙️ Admin",()=>{if(draft.adm)draft={},open="";else draft.adm=true;draw()}));
   app.append(bar);
+  myBar(app);
   if(onlyScores){const tb=$("div","bar");[["L","🔴 Nou aan die gang ("+liveNow.length+")"],["K","✔ Klaar gespeel"]].forEach(([v,n])=>tb.append(btn("chip"+(tab===v?" on":""),n,()=>{scoreTab=v;draw()})));app.append(tb)}
   if(onlyScores){const have=[...new Set(every.filter(g=>(g.played||g.live)&&EV.some(e=>e.id===g.ev&&(!school||school.includes(e.s)))).map(ageOf).filter(Boolean))].sort((a,b)=>a-b);
     if(ageF&&!have.includes(ageF))have.push(ageF);
@@ -574,7 +611,7 @@ function draw(){
     app.append(box)}
   if(!onlyScores)hero(app,up.find(e=>day(e.b||e.a)>=today&&statusOf(e)!=="C"));
   if(!onlyScores)calendar(app);
-  const list=EV.filter(e=>(!school||school.includes(e.s))&&(!onlyScores||all.some(g=>g.ev===e.id))),now=new Date();now.setHours(0,0,0,0);
+  const list=EV.filter(e=>(!school||school.includes(e.s))&&(fitsMy(e,every)||e.id===peek)&&(!onlyScores||all.some(g=>g.ev===e.id))),now=new Date();now.setHours(0,0,0,0);
   const next=list.find(e=>day(e.b||e.a)>=now&&statusOf(e)!=="C");
   let month="";
   if(onlyScores){if(tab==="L")liveNow.forEach(showLive);else results(app,list,all.filter(g=>!g.live));}
