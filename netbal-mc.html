@@ -113,6 +113,7 @@ select{font:inherit;padding:8px;border:1.5px solid #c9d2e3;border-radius:10px;ba
 .mnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:14px}.mnav .chip{font-size:20px;line-height:1;padding:6px 18px}.mnav .chip:disabled{opacity:.3}
 @media screen{.months{display:none}.weeks{font-size:15px;gap:4px}.weeks small{font-size:12px}.weeks span,.weeks button{padding:11px 0;font-size:15px}}@media print{.mnav,.weeks{display:none}}
 /*desk*/@media screen and (min-width:1000px){main,.crests{max-width:1180px}main{display:grid;grid-template-columns:1fr 1fr;column-gap:16px;align-content:start;align-items:start}main>*{grid-column:1/-1;min-width:0}main>.ev:not(.livetop){grid-column:auto;align-self:stretch}.bar{overflow:visible;flex-wrap:wrap!important}.cal{width:100%;max-width:760px;justify-self:center}}
+.prac summary{font-weight:700;cursor:pointer}.prac h4{margin:12px 0 4px;color:var(--a)}.prow{display:flex;gap:10px;margin:4px 0;font-size:13px}.prow b{white-space:nowrap;min-width:88px}.prac small{display:block;margin-top:10px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -454,6 +455,19 @@ function admin(app){
   if(old)f.append(btn("addb","Kanselleer",close));
   box.append(f);app.append(box);
 }
+const PRAC=[
+["Maandag",[["14:00–16:00","Laerskool op bane 1–5"],["15:30–17:00","o/15C & o/15D (baan 6)"]]],
+["Dinsdag",[["14:15–15:45","1ste span & o/16A · o/14A & o/14B · Meerkatte · o/14C & o/14D"],["15:45–17:00","o/15A & o/15B · o/17A & o/17B · o/16B & o/16C"]]],
+["Woensdag",[["14:15–15:00","Bio agility-sessie, verpligtend vir alle A–D spanne"],["15:00–16:15","1ste span · o/17A · o/16A · o/15A · o/14A · o/15C & o/15D"]]],
+["Donderdag",[["14:15–15:45","o/14A & o/15A · o/17A & o/17B · o/16A · o/16B & o/16C"],["15:45–17:00","1ste span · o/14B & o/15B · Meerkatte · o/14C & o/14D"]]],
+["Doelskiet (Maandag & Woensdag)",[["06:00–07:00","Verpligtend vir alle doelskieters, vanaf 1 Februarie"]]]
+];
+function practice(app){
+  const d=$("details","cal prac");d.open=!!draft.prac;d.ontoggle=()=>{draft.prac=d.open};
+  d.append($("summary",0,"🕒 Oefenrooster (in die seisoen)"));
+  PRAC.forEach(([day,rows])=>{d.append($("h4",0,day));rows.forEach(([t,w])=>{const r=$("div","prow");r.append($("b",0,t),$("span",0,w));d.append(r)})});
+  d.append($("small",0,"Onderhewig aan verandering."));app.append(d);
+}
 let onlyScores=false,ageF="",scoreTab="";
 const ageOf=g=>(g.team.match(/^o\/(\d+)/)||[])[1]||"";
 // which day of a tournament a game was entered on (empty if it was entered on another day)
@@ -511,7 +525,7 @@ function draw(){
       t.append($("i","d "+e.s),document.createTextNode(teamOf(g)+(g.opp?" teen "+g.opp:" · "+e.t)));r.append($("b",0,g.us+" – "+g.them),t);box.append(r)});
     app.append(box)}
   if(!onlyScores)hero(app,up.find(e=>day(e.b||e.a)>=today));
-  if(!onlyScores)calendar(app);
+  if(!onlyScores){calendar(app);practice(app)}
   const list=EV.filter(e=>(!school||school.includes(e.s))&&(!onlyScores||all.some(g=>g.ev===e.id))),now=new Date();now.setHours(0,0,0,0);
   const next=list.find(e=>day(e.b||e.a)>=now);
   let month="";
