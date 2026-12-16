@@ -255,8 +255,8 @@ const onDay=(e,time,dd)=>{const now=new Date(),d=new Date(now.getFullYear(),now.
 const teamOf=g=>S[g.ev[0]][0]+(g.team?" "+g.team:"");
 function teamPick(g,e){
   const a=ages(e),def=(g&&g.team?g.team.split(" "):[]);
-  const age=sel("tage",{"":"Ouderdom","o/14":"o/14","o/15":"o/15","o/16":"o/16","o/17":"o/17","o/19":"o/19"},def[0]||(a.size===1?"o/"+[...a][0]:""));
-  const team=sel("tteam",Object.assign({"":"Span"},...["A","B","C","D","E","F","G","H"].map(x=>({[x]:x+"-span"}))),def[1]||"");
+  const age=sel("tage",{"":"Ouderdom","o/13":"o/13","o/14":"o/14","o/15":"o/15","o/16":"o/16","o/17":"o/17","o/18":"o/18","o/19":"o/19"},def[0]||(a.size===1?"o/"+[...a][0]:""));
+  const team=sel("tteam",Object.assign({"":"Span"},...["A","B","C","D","E","F","G","H"].map(x=>({[x]:x+"-span"})),{"1ste":"1ste span","Meerkatte":"Meerkatte"}),def[1]||"");
   return {age,team,get value(){return age.value&&team.value?age.value+" "+team.value:""},ok(){if(!age.value){age.focus();return false}if(!team.value){team.focus();return false}return true}};
 }
 const dayName=dd=>DAY[day(dd).getDay()]+" "+day(dd).getDate()+" "+M[day(dd).getMonth()];
