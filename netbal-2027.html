@@ -528,7 +528,7 @@ function admin(app){
   if(old)f.append(btn("addb","Kanselleer",close));
   box.append(f);app.append(box);
 }
-let onlyScores=false,ageF="";
+let onlyScores=false,ageF="",scoreTab="";
 const ageOf=g=>(g.team.match(/^o\/(\d+)/)||[])[1]||"";
 // which day of a tournament a game was entered on (empty if it was entered on another day)
 const gameDay=(e,g)=>{if(g.day)return day(g.day);const t=new Date(+g.ts),d=new Date(t.getFullYear(),t.getMonth(),t.getDate());return t.getFullYear()===2027&&d>=day(e.a)&&d<=day(e.b||e.a)?d:null};
@@ -566,14 +566,17 @@ function draw(){
     box.style.setProperty("--c","var("+S[k][1]+")");box.append($("span",0,n),$("b",0,w+" W · "+l+" V · "+(g.length-w-l)+" G"),$("span",0,"Doele "+g.reduce((t,x)=>t+x.us,0)+" – "+g.reduce((t,x)=>t+x.them,0)));const br=$("div","bar2"),fl=$("i");fl.style.width=Math.round(100*w/g.length)+"%";br.append(fl);box.insertBefore(br,box.children[2]);tally.append(box);
   });
   const mine=all.filter(g=>EV.some(e=>e.id===g.ev&&(!school||e.s===school)));
-  mine.filter(atTop).forEach(g=>{const e=EV.find(x=>x.id===g.ev),c=$("div","ev livetop");c.style.setProperty("--c","var("+S[e.s][1]+")");
-    c.append($("span","tag",S[e.s][0]),$("strong",0," "+e.t));liveBox(c,g);app.append(c)});
+  const liveNow=mine.filter(g=>g.live),tab=scoreTab||(liveNow.length?"L":"K");
+  const showLive=g=>{const e=EV.find(x=>x.id===g.ev),c=$("div","ev livetop");c.style.setProperty("--c","var("+S[e.s][1]+")");
+    c.append($("span","tag",S[e.s][0]),$("strong",0," "+e.t));liveBox(c,g);app.append(c)};
+  if(!onlyScores)mine.filter(atTop).forEach(showLive);
   if(me&&me.admin)bar.prepend(btn("chip"+(draft.adm?" on":""),"⚙️ Admin",()=>{if(draft.adm)draft={},open="";else draft.adm=true;draw()}));
   app.append(bar);
+  if(onlyScores){const tb=$("div","bar");[["L","🔴 Nou aan die gang ("+liveNow.length+")"],["K","✔ Klaar gespeel"]].forEach(([v,n])=>tb.append(btn("chip"+(tab===v?" on":""),n,()=>{scoreTab=v;draw()})));app.append(tb)}
   if(onlyScores){const have=[...new Set(every.filter(g=>(g.played||g.live)&&EV.some(e=>e.id===g.ev&&(!school||e.s===school))).map(ageOf).filter(Boolean))].sort((a,b)=>a-b);
     if(ageF&&!have.includes(ageF))have.push(ageF);
     if(have.length){const ab=$("div","bar");[["","Alle ouderdomme"],...have.map(a=>[a,"o/"+a])].forEach(([v,n])=>ab.append(btn("chip"+(ageF===v?" on":""),n,()=>{ageF=v;draw()})));app.append(ab)}}
-  if(me&&me.admin&&draft.adm)admin(app);if(tally.children.length)app.append(tally);
+  if(me&&me.admin&&draft.adm)admin(app);if(tally.children.length&&(!onlyScores||tab==="K"))app.append(tally);
   const done=mine.filter(g=>g.played&&!g.live).sort((x,y)=>y.ts-x.ts).slice(0,onlyScores?0:4);
   if(done.length){const box=$("div","cal");box.append($("b",0,"Jongste tellings"));
     done.forEach(g=>{const e=EV.find(x=>x.id===g.ev),r=btn("cl",null,()=>jump(e)),t=$("span");
@@ -584,9 +587,10 @@ function draw(){
   const list=EV.filter(e=>(!school||e.s===school)&&(!onlyScores||all.some(g=>g.ev===e.id))),now=new Date();now.setHours(0,0,0,0);
   const next=list.find(e=>day(e.b||e.a)>=now);
   let month="";
-  if(onlyScores)results(app,list,all);
+  if(onlyScores){if(tab==="L")liveNow.forEach(showLive);else results(app,list,all.filter(g=>!g.live));}
   else list.forEach(e=>{const m=M[day(e.a).getMonth()];if(m!==month){month=m;app.append($("h2",0,m+" 2027"))}app.append(card(e,all,next))});
-  if(onlyScores&&!list.length)app.append($("p","note","Nog geen tellings nie. Hulle wys hier sodra iemand een insit."));
+  if(onlyScores&&tab==="L"&&!liveNow.length)app.append($("p","note","Geen wedstryde is nou aan die gang nie."));
+  if(onlyScores&&tab==="K"&&!mine.some(g=>g.played&&!g.live))app.append($("p","note","Nog geen klaar wedstryde nie. Hulle wys hier sodra een klaar is."));
   app.append(btn("chip print","🖨️ Druk vir die muur",()=>window.print()));
   app.append($("p","note",VS_==="A"||VS_==="Z"?"Datums is tentatief. Kyk vir veranderinge.":"Datums is tentatief, volgens die skole se programme. Kyk vir veranderinge."));
 }
