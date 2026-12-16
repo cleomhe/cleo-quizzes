@@ -316,7 +316,7 @@ function hero(app,e){
   c.append($("b",0,n>0?n:"NOU"),$("em",0,n>1?"dae":n===1?"dag":"nou"));
   h.append(crest(e.s),t,c);app.append(h);
 }
-const TOUR=/toernooi|kampioen|interskole|naweek|uitspele|challenge|fast 5|clash|festival|wildeklawer|championship|GSN|SASN|gauteng o|kay motsepe|^SA /i;
+const TOUR=/toernooi|fees\b|kampioen|interskole|naweek|uitspele|challenge|fast 5|clash|festival|wildeklawer|championship|GSN|SASN|gauteng o|kay motsepe|^SA /i;
 // Waterkloof: only real matches get a score button (not trials, meetings, workshops or practices)
 const KGAME=/liga|vriendskap|toernooi|wildeklawer|kloofees|uitspele|challenge|champs|sasn|telkom|kay motsepe|hoërskole o\/14|alle ouderdomme|teen fatima/i;
 const NOGAME=e=>/proewe|uitdunne/i.test(e.t)||(e.s==="K"&&(!KGAME.test(e.t)||/begin/i.test(e.t)));
