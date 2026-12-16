@@ -45,6 +45,7 @@ header{background:radial-gradient(circle at 50% -40%,#2fb39b,#0e7c6b 45%,#06352e
 .crests h1{font-size:clamp(24px,7vw,40px);letter-spacing:.5px}.crests span{font-size:13px;opacity:.9}
 .crest{width:66px;height:66px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;flex:none;box-shadow:0 4px 14px #0006}
 .crest img{max-width:74%;max-height:80%}
+@media screen and (max-width:520px){.crests.three{gap:8px}.crests.three .crest{width:48px;height:48px}.crests.three h1{font-size:23px}}
 .crest b{font-size:14px;color:var(--a);line-height:1.1;text-align:center}
 .mini{width:42px;height:42px;box-shadow:0 1px 5px #0003}.mini b{font-size:9px}
 .hero{margin-top:-22px;background:#fff;border-radius:18px;box-shadow:0 8px 24px #0d2a5e22;padding:14px;display:flex;gap:14px;align-items:center}
@@ -260,7 +261,10 @@ function crest(s,cls){
   const d=$("div","crest "+(cls||"")),i=new Image();i.alt=S[s][0];i.src=LOGO[s][0];
   i.onerror=()=>{d.textContent="";d.append($("b",0,LOGO[s][1]))};d.append(i);return d;
 }
-document.querySelectorAll("header .crest").forEach(h=>VS_&&h.dataset.s!==VS_?h.remove():h.replaceWith(crest(h.dataset.s)));
+// the header shows only the crests of the schools this person may see
+const SHOW=Object.keys(S).filter(k=>(!VS_||k===VS_)&&(!VSET||VSET.includes(k)));
+{const box=document.querySelector("header .crests");box.querySelectorAll(".crest").forEach(c=>c.remove());
+  const [first,...rest]=SHOW;box.prepend(crest(first));rest.forEach(k=>box.append(crest(k)));box.classList.toggle("three",SHOW.length>2)}
 if(VA)document.getElementById("who").textContent="Laerskool Wierdapark · "+ageText(VA);
 if(VSET){const sp=document.querySelector("header .crests span");if(sp&&sp.lastChild)sp.lastChild.textContent=[...VSET].map(k=>S[k][0]).join(", ").replace(/, ([^,]*)$/," & $1")+(VA?" · "+ageText(VA):"")}
 function hero(app,e){
