@@ -130,6 +130,7 @@ a.loglink{text-decoration:none;display:inline-block}
 @media print{.loglink{display:none}}
 .fotos{margin-top:8px}.foto{cursor:pointer;display:inline-block}.fwrap img{width:100%;border-radius:10px;margin-top:8px;display:block}
 @media print{.fotos{display:none}}
+.wbtn{display:block;width:100%;margin-top:10px;border:0;border-radius:10px;background:#eef1f8;color:#1f2a33;font-weight:700;padding:11px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -428,7 +429,7 @@ function scoreForm(c,e,g){
     if(!o.value.trim())return o.focus();
     if(u.value===""||t.value==="")return;
     if(g)put(g.id,0);
-    put(gid(e.id,g?g.ts:Date.now(),num(u.value),num(t.value),o.value,g?g.time:"",false,who.value,dag.value),1);close();
+    put(gid(e.id,g?g.ts:Date.now(),num(u.value),num(t.value),o.value,g?g.time:"",false,who.value,dag.value),1);shownEv.add(e.id);close();
   }));
   if(onDay(e,g&&g.time,g&&g.day))f.append(btn("addb","🔴 Begin lewendig",()=>{
     if(!who.ok()||!dag.ok())return;
@@ -460,7 +461,7 @@ let DAYS={};
 function fillDays(){DAYS={};EV.filter(e=>!school||school.includes(e.s)).forEach(e=>{for(const d=day(e.a),end=day(e.b||e.a);d<=end;d.setDate(d.getDate()+1)){const k=d.getMonth()+"-"+d.getDate();(DAYS[k]=DAYS[k]||[]).push(e)}})}
 const both=l=>l.some(e=>e.s==="A")&&l.some(e=>e.s==="Z");
 const versus=l=>l.some(e=>e.opp==="Zwartkop")&&l.some(e=>e.opp==="Affies");
-function jump(e){onlyScores=false;peek=e.id;draw();const c=document.getElementById(e.id);if(c)c.scrollIntoView({behavior:"smooth",block:"center"})}
+function jump(e){onlyScores=false;peek=e.id;shownEv.add(e.id);draw();const c=document.getElementById(e.id);if(c)c.scrollIntoView({behavior:"smooth",block:"center"})}
 // the calendar shows four weeks at a time; printing shows every month
 let calStart=null;
 function calendar(app){
@@ -511,6 +512,7 @@ function calendar(app){
   if(clash.length)wrap.append(det);app.append(wrap);
 }
 const atTop=g=>g.live&&EV.some(e=>e.id===g.ev&&onDay(e,null,g.day));
+const shownEv=new Set();
 function card(e,all,next){
   const now=new Date();now.setHours(0,0,0,0);
   const c=$("div","ev"+(day(e.b||e.a)<now?" past":"")+(e===next?" next":""));c.style.setProperty("--c","var("+S[e.s][1]+")");
@@ -527,7 +529,12 @@ function card(e,all,next){
   const q=NOGAME(e)||st==="C"||day(e.b||e.a)<now?"":mapQuery(e);
   if(q){const a=$("a","map","📍 Aanwysings");a.href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);a.target="_blank";a.rel="noopener";c.append(a)}
   let lastDay="";
-  all.filter(g=>g.ev===e.id&&!atTop(g)).forEach(g=>{
+  // a tournament's games open when its card is tapped
+  const gl=all.filter(g=>g.ev===e.id&&!atTop(g)),fold=(TOUR.test(e.t)&&gl.length>0)||gl.length>2,openG=shownEv.has(e.id);
+  if(fold){const flip=()=>{openG?shownEv.delete(e.id):shownEv.add(e.id);draw()};
+    top.style.cursor="pointer";top.onclick=flip;
+    c.append(btn("wbtn","📋 Wedstryde ("+gl.length+") "+(openG?"▴":"▾"),flip));}
+  (fold&&!openG?gl.filter(g=>g.live):gl).forEach(g=>{
     if(g.day&&g.day!==lastDay){lastDay=g.day;c.append($("div","dh",dayName(g.day)))}
     if(g.live){liveBox(c,g);return}
     if(open===g.id){scoreForm(c,e,g);return}
