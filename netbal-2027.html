@@ -123,6 +123,8 @@ select{font:inherit;padding:8px;border:1.5px solid #c9d2e3;border-radius:10px;ba
 .mybar.on{border-color:#e3a21a;background:#fff8e6}.mybar select{flex:1;min-width:110px;padding:8px;border-radius:10px;border:1px solid #ccd3dc;background:#fff;color:#1f2a33;font:inherit}
 .mybar small{flex-basis:100%;color:#667}
 @media print{.mybar{display:none}}
+a.loglink{text-decoration:none;display:inline-block}
+@media print{.loglink{display:none}}
 </style>
 </head>
 <body>
@@ -241,6 +243,8 @@ const statusOf=e=>{if(!K)return"";const all=Object.assign({},srv,Q);return["C","
 const setStatus=(e,k)=>{["P","C"].forEach(x=>{if(x!==k&&statusOf(e))put(stId(e,x),0)});if(k)put(stId(e,k),1)};
 const statusList=()=>Object.entries(Object.assign({},srv,Q)).filter(([id,v])=>v&&id.split("|")[2]==="st").map(([id])=>id).sort().join();
 // "Kies my span": remembered on this phone; hides other teams' scores and events (the calendar still shows all)
+// the league log lives on Checkelog (members only); we link to it, never copy it
+const LOGURL="https://www.checkelog.co.za/index.php/hs-netball-jubilee-a-league-teams-2026";
 const MYKEY="netbalmy:"+location.pathname;
 let peek="";
 function my(){try{const v=JSON.parse(localStorage.getItem(MYKEY)||"[]");return[v[0]||"",v[1]||""]}catch(e){return["",""]}}
@@ -601,6 +605,7 @@ function draw(){
     c.append($("span","tag",S[e.s][0]),$("strong",0," "+e.t));liveBox(c,g);app.append(c)};
   if(!onlyScores)mine.filter(atTop).forEach(showLive);
   if(me&&me.admin)bar.prepend(btn("chip"+(draft.adm?" on":""),"⚙️ Admin",()=>{if(draft.adm)draft={},open="";else draft.adm=true;draw()}));
+  const lg=$("a","chip loglink","🏆 Liga-log");lg.href=LOGURL;lg.target="_blank";lg.rel="noopener";bar.append(lg);
   app.append(bar);
   myBar(app);
   if(onlyScores){const tb=$("div","bar");[["L","🔴 Nou aan die gang ("+liveNow.length+")"],["K","✔ Klaar gespeel"]].forEach(([v,n])=>tb.append(btn("chip"+(tab===v?" on":""),n,()=>{scoreTab=v;draw()})));app.append(tb)}
