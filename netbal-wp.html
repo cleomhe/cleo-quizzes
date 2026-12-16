@@ -357,20 +357,22 @@ function programForm(c,e){
   c.append(f);
 }
 // which schools play on each date of the season
-const DAYS={};
-EV.forEach(e=>{for(const d=day(e.a),end=day(e.b||e.a);d<=end;d.setDate(d.getDate()+1)){const k=d.getMonth()+"-"+d.getDate();(DAYS[k]=DAYS[k]||[]).push(e)}});
+let DAYS={};
+function fillDays(){DAYS={};EV.filter(e=>!school||school.includes(e.s)).forEach(e=>{for(const d=day(e.a),end=day(e.b||e.a);d<=end;d.setDate(d.getDate()+1)){const k=d.getMonth()+"-"+d.getDate();(DAYS[k]=DAYS[k]||[]).push(e)}})}
 const both=l=>l.some(e=>e.s==="A")&&l.some(e=>e.s==="Z");
 const versus=l=>l.some(e=>e.opp==="Zwartkop")&&l.some(e=>e.opp==="Affies");
-function jump(e){school="";onlyScores=false;draw();const c=document.getElementById(e.id);if(c)c.scrollIntoView({behavior:"smooth",block:"center"})}
+function jump(e){onlyScores=false;draw();const c=document.getElementById(e.id);if(c)c.scrollIntoView({behavior:"smooth",block:"center"})}
 // the calendar shows four weeks at a time; printing shows every month
 let calStart=null;
 function calendar(app){
+  fillDays();
+  const picked=c=>!school||(c==="AZ"||c==="VS"?school.includes("A")&&school.includes("Z"):school.includes(c));
   const first=new Date(2026,11,28),end=new Date(2027,M.length,0),plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
   const lastStart=plus(first,Math.floor(Math.round((end-first)/864e5)/28)*28),now=new Date();
   const monday=d=>plus(d,-((d.getDay()+6)%7));
   if(calStart===null)calStart=now>first&&now<=end?monday(now):first;
   const wrap=$("div","cal"),key=$("div","key");
-  (VS_?[[VS_,S[VS_][0]]]:[["A","Affies"],["Z","Zwartkop"],["K","Waterkloof"],["AZ","Albei: rondhardloop"],["VS","Teen mekaar"]].filter(legendOk)).forEach(([c,n])=>{const k=$("span");k.append($("i","d "+c),document.createTextNode(n));key.append(k)});
+  (VS_?[[VS_,S[VS_][0]]]:[["A","Affies"],["Z","Zwartkop"],["K","Waterkloof"],["AZ","Albei: rondhardloop"],["VS","Teen mekaar"]].filter(legendOk).filter(([c])=>picked(c))).forEach(([c,n])=>{const k=$("span");k.append($("i","d "+c),document.createTextNode(n));key.append(k)});
   wrap.append(key);
   const nav=$("div","mnav"),step=d=>{const t=plus(calStart,d);calStart=t<first?first:t>lastStart?lastStart:t;draw()};
   const prev=btn("chip","‹",()=>step(-28)),nxt=btn("chip","›",()=>step(28)),to=plus(calStart,27);
@@ -514,18 +516,20 @@ function results(app,list,all){
 function draw(){
   const app=document.getElementById("app"),every=games(),all=onlyScores&&ageF?every.filter(g=>ageOf(g)===ageF):every;app.textContent="";
   const bar=$("div","bar");
-  (VS_?[]:[["","Almal"],["A","Affies"],["Z","Zwartkop"],["K","Waterkloof"]].filter(([v])=>!v||!VSET||VSET.includes(v))).forEach(([v,n])=>bar.append(btn("chip"+(school===v?" on":""),n,()=>{school=v;draw()})));
+  (VS_?[]:[["","Almal"],["A","Affies"],["Z","Zwartkop"],["K","Waterkloof"]].filter(([v])=>!v||!VSET||VSET.includes(v))).forEach(([v,n])=>bar.append(btn("chip"+((v?school.includes(v):!school)?" on":""),n,()=>{
+    school=!v?"":school.includes(v)?school.replace(v,""):school+v;
+    if(SCHOOLS.every(([k])=>school.includes(k)))school="";draw()})));
   if(K)bar.append(btn("chip"+(onlyScores?" on":""),"📊 Tellings",()=>{onlyScores=!onlyScores;draw()}));
-  const up=EV.filter(e=>!school||e.s===school),today=new Date();today.setHours(0,0,0,0);
+  const up=EV.filter(e=>!school||school.includes(e.s)),today=new Date();today.setHours(0,0,0,0);
   if(U&&!me)return;
   const tally=$("div","tally");
   const groups={};
-  all.filter(x=>x.played&&!x.live&&EV.some(e=>e.id===x.ev&&(!school||e.s===school))).forEach(x=>{const n=teamOf(x);(groups[n]=groups[n]||{k:x.ev[0],g:[]}).g.push(x)});
+  all.filter(x=>x.played&&!x.live&&EV.some(e=>e.id===x.ev&&(!school||school.includes(e.s)))).forEach(x=>{const n=teamOf(x);(groups[n]=groups[n]||{k:x.ev[0],g:[]}).g.push(x)});
   Object.keys(groups).sort().forEach(n=>{
     const {k,g}=groups[n],w=g.filter(x=>x.us>x.them).length,l=g.filter(x=>x.us<x.them).length,box=$("div");
     box.style.setProperty("--c","var("+S[k][1]+")");box.append($("span",0,n),$("b",0,w+" W · "+l+" V · "+(g.length-w-l)+" G"),$("span",0,"Doele "+g.reduce((t,x)=>t+x.us,0)+" – "+g.reduce((t,x)=>t+x.them,0)));const br=$("div","bar2"),fl=$("i");fl.style.width=Math.round(100*w/g.length)+"%";br.append(fl);box.insertBefore(br,box.children[2]);tally.append(box);
   });
-  const mine=all.filter(g=>EV.some(e=>e.id===g.ev&&(!school||e.s===school)));
+  const mine=all.filter(g=>EV.some(e=>e.id===g.ev&&(!school||school.includes(e.s))));
   const liveNow=mine.filter(g=>g.live),tab=scoreTab||(liveNow.length?"L":"K");
   const showLive=g=>{const e=EV.find(x=>x.id===g.ev),c=$("div","ev livetop");c.style.setProperty("--c","var("+S[e.s][1]+")");
     c.append($("span","tag",S[e.s][0]),$("strong",0," "+e.t));liveBox(c,g);app.append(c)};
@@ -533,7 +537,7 @@ function draw(){
   if(me&&me.admin)bar.prepend(btn("chip"+(draft.adm?" on":""),"⚙️ Admin",()=>{if(draft.adm)draft={},open="";else draft.adm=true;draw()}));
   app.append(bar);
   if(onlyScores){const tb=$("div","bar");[["L","🔴 Nou aan die gang ("+liveNow.length+")"],["K","✔ Klaar gespeel"]].forEach(([v,n])=>tb.append(btn("chip"+(tab===v?" on":""),n,()=>{scoreTab=v;draw()})));app.append(tb)}
-  if(onlyScores){const have=[...new Set(every.filter(g=>(g.played||g.live)&&EV.some(e=>e.id===g.ev&&(!school||e.s===school))).map(ageOf).filter(Boolean))].sort((a,b)=>a-b);
+  if(onlyScores){const have=[...new Set(every.filter(g=>(g.played||g.live)&&EV.some(e=>e.id===g.ev&&(!school||school.includes(e.s)))).map(ageOf).filter(Boolean))].sort((a,b)=>a-b);
     if(ageF&&!have.includes(ageF))have.push(ageF);
     if(have.length){const ab=$("div","bar");[["","Alle ouderdomme"],...have.map(a=>[a,"o/"+a])].forEach(([v,n])=>ab.append(btn("chip"+(ageF===v?" on":""),n,()=>{ageF=v;draw()})));app.append(ab)}}
   if(me&&me.admin&&draft.adm)admin(app);if(tally.children.length&&(!onlyScores||tab==="K"))app.append(tally);
@@ -544,7 +548,7 @@ function draw(){
     app.append(box)}
   if(!onlyScores)hero(app,up.find(e=>day(e.b||e.a)>=today));
   if(!onlyScores)calendar(app);
-  const list=EV.filter(e=>(!school||e.s===school)&&(!onlyScores||all.some(g=>g.ev===e.id))),now=new Date();now.setHours(0,0,0,0);
+  const list=EV.filter(e=>(!school||school.includes(e.s))&&(!onlyScores||all.some(g=>g.ev===e.id))),now=new Date();now.setHours(0,0,0,0);
   const next=list.find(e=>day(e.b||e.a)>=now);
   let month="";
   if(onlyScores){if(tab==="L")liveNow.forEach(showLive);else results(app,list,all.filter(g=>!g.live));}
