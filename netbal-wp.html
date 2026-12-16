@@ -91,6 +91,8 @@ select{font:inherit;padding:8px;border:1.5px solid #c9d2e3;border-radius:10px;ba
 .vs{display:block;font-style:normal;font-weight:800;color:var(--c)}
 .bar{flex-wrap:nowrap!important;overflow-x:auto;gap:6px!important}.bar .chip{white-space:nowrap;padding:8px 11px;font-size:13px}.bar{scrollbar-width:none}.chip.print{display:block;margin:18px auto 0}
 @media print{.chip.print{display:none}}
+/* only the scores can be printed, not the programme */
+@media print{body:not(.scores) main{display:none!important}body:not(.scores)::after{content:"Kies Tellings en dan Klaar gespeel om die uitslae te druk.";display:block;padding:20px}body.scores .tally{display:flex!important;flex-wrap:wrap;column-span:all}body.scores .tally div{min-width:22%}body.scores .res{break-inside:auto}body.scores .res .game{break-inside:avoid}}
 .res>strong{display:block;margin-top:4px}.res>small{color:var(--mute)}.res h3{margin:12px 0 2px;font-size:13px}.res h4{margin:10px 0 2px;font-size:12px;color:var(--c)}.res .game span{flex:1}
 .res{padding:14px 14px 10px;border-radius:16px;box-shadow:0 4px 16px #0d2a5e14;border-top:6px solid var(--c);border-left:0}
 .res>strong{font-size:17px}.res h3{margin:14px 0 4px;padding-bottom:3px;border-bottom:2px solid #e6ebf5;font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--mute)}
@@ -103,6 +105,7 @@ select{font:inherit;padding:8px;border:1.5px solid #c9d2e3;border-radius:10px;ba
 .res .game small{display:block;color:var(--mute);font-size:11px}
 .tally div{border-radius:16px;box-shadow:0 3px 12px #0d2a5e14;padding:12px 8px}.tally div>span:first-child{font-weight:700;font-size:14px}.tally b{font-size:20px;margin:4px 0}
 .tally .bar2{height:6px;border-radius:3px;background:var(--lose);overflow:hidden;margin:6px 8px 4px}.tally .bar2 i{display:block;height:100%;background:var(--win)}
+.tally div.bar2{padding:0;border:0;border-radius:3px;min-width:0;box-shadow:none}
 
 .boxes{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px}.boxes>span{flex:1 1 100%;color:var(--mute);font-size:12px}.boxes input{width:20px;height:20px;vertical-align:-5px}
 .dh{margin-top:12px;font-size:12px;font-weight:800;color:var(--mute)}.form small.opp{font-size:12px;color:var(--mute)}
@@ -544,7 +547,9 @@ function draw(){
   else list.forEach(e=>{const m=M[day(e.a).getMonth()];if(m!==month){month=m;app.append($("h2",0,m+" 2027"))}app.append(card(e,all,next))});
   if(onlyScores&&tab==="L"&&!liveNow.length)app.append($("p","note","Geen wedstryde is nou aan die gang nie."));
   if(onlyScores&&tab==="K"&&!mine.some(g=>g.played&&!g.live))app.append($("p","note","Nog geen klaar wedstryde nie. Hulle wys hier sodra een klaar is."));
-  app.append(btn("chip print","🖨️ Druk vir die muur",()=>window.print()));
+  const canPrint=onlyScores&&tab==="K"&&mine.some(g=>g.played&&!g.live);
+  document.body.classList.toggle("scores",canPrint);
+  if(canPrint)app.append(btn("chip print","🖨️ Druk of stoor tellings",()=>window.print()));
   app.append($("p","note",VS_==="A"||VS_==="Z"?"Datums is tentatief. Kyk vir veranderinge.":"Datums is tentatief, volgens die skool se program vir ouers. Kyk vir veranderinge."));
 }
 draw();sync();
