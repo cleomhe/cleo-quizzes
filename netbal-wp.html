@@ -481,7 +481,8 @@ function admin(app){
   if(old)f.append(btn("addb","Kanselleer",close));
   box.append(f);app.append(box);
 }
-let onlyScores=false;
+let onlyScores=false,ageF="";
+const ageOf=g=>(g.team.match(/^o\/(\d+)/)||[])[1]||"";
 // which day of a tournament a game was entered on (empty if it was entered on another day)
 const gameDay=(e,g)=>{if(g.day)return day(g.day);const t=new Date(+g.ts),d=new Date(t.getFullYear(),t.getMonth(),t.getDate());return t.getFullYear()===2027&&d>=day(e.a)&&d<=day(e.b||e.a)?d:null};
 const fmt=d=>d.getDate()+" "+M[d.getMonth()];
@@ -504,7 +505,7 @@ function results(app,list,all){
   });
 }
 function draw(){
-  const app=document.getElementById("app"),all=games();app.textContent="";
+  const app=document.getElementById("app"),every=games(),all=onlyScores&&ageF?every.filter(g=>ageOf(g)===ageF):every;app.textContent="";
   const bar=$("div","bar");
   (VS_?[]:[["","Almal"],["A","Affies"],["Z","Zwartkop"],["K","Waterkloof"]].filter(([v])=>!v||!VSET||VSET.includes(v))).forEach(([v,n])=>bar.append(btn("chip"+(school===v?" on":""),n,()=>{school=v;draw()})));
   if(K)bar.append(btn("chip"+(onlyScores?" on":""),"📊 Tellings",()=>{onlyScores=!onlyScores;draw()}));
@@ -521,7 +522,11 @@ function draw(){
   mine.filter(atTop).forEach(g=>{const e=EV.find(x=>x.id===g.ev),c=$("div","ev livetop");c.style.setProperty("--c","var("+S[e.s][1]+")");
     c.append($("span","tag",S[e.s][0]),$("strong",0," "+e.t));liveBox(c,g);app.append(c)});
   if(me&&me.admin)bar.prepend(btn("chip"+(draft.adm?" on":""),"⚙️ Admin",()=>{if(draft.adm)draft={},open="";else draft.adm=true;draw()}));
-  app.append(bar);if(me&&me.admin&&draft.adm)admin(app);if(tally.children.length)app.append(tally);
+  app.append(bar);
+  if(onlyScores){const have=[...new Set(every.filter(g=>(g.played||g.live)&&EV.some(e=>e.id===g.ev&&(!school||e.s===school))).map(ageOf).filter(Boolean))].sort((a,b)=>a-b);
+    if(ageF&&!have.includes(ageF))have.push(ageF);
+    if(have.length){const ab=$("div","bar");[["","Alle ouderdomme"],...have.map(a=>[a,"o/"+a])].forEach(([v,n])=>ab.append(btn("chip"+(ageF===v?" on":""),n,()=>{ageF=v;draw()})));app.append(ab)}}
+  if(me&&me.admin&&draft.adm)admin(app);if(tally.children.length)app.append(tally);
   const done=mine.filter(g=>g.played&&!g.live).sort((x,y)=>y.ts-x.ts).slice(0,onlyScores?0:4);
   if(done.length){const box=$("div","cal");box.append($("b",0,"Jongste tellings"));
     done.forEach(g=>{const e=EV.find(x=>x.id===g.ev),r=btn("cl",null,()=>jump(e)),t=$("span");
