@@ -38,6 +38,9 @@ h2{margin:20px 4px 8px;font-size:15px;text-transform:uppercase;letter-spacing:.8
 form,.form{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .form input{padding:10px;border:1.5px solid #c9d2e3;border-radius:10px}
 .form .opp{flex:1 1 100%}.form .n{flex:1;min-width:70px;text-align:center}
+.goals{display:flex;gap:6px;flex:1 1 100%}.goals>div{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}.goals .n{flex:none;width:100%;box-sizing:border-box;font-size:22px;font-weight:800}
+.goals small{text-align:center;font-weight:700;color:var(--mute)}
+.plus{border:0;border-radius:12px;background:var(--z);color:#fff;font-size:28px;font-weight:800;line-height:1;padding:12px;cursor:pointer;touch-action:manipulation;user-select:none}
 .save{border:0;background:var(--z);color:#fff;border-radius:10px;padding:10px 18px;font-weight:700}
 .note{font-size:12px;color:var(--mute);margin:18px 4px}
 header{background:radial-gradient(circle at 50% -40%,#d0305f,#9b0033 45%,#3d0014);padding:20px 12px 34px;border-radius:0 0 28px 28px}
@@ -125,6 +128,8 @@ select{font:inherit;padding:8px;border:1.5px solid #c9d2e3;border-radius:10px;ba
 @media print{.mybar{display:none}}
 a.loglink{text-decoration:none;display:inline-block}
 @media print{.loglink{display:none}}
+.fotos{margin-top:8px}.foto{cursor:pointer;display:inline-block}.fwrap img{width:100%;border-radius:10px;margin-top:8px;display:block}
+@media print{.fotos{display:none}}
 .prac summary{font-weight:700;cursor:pointer}.prac h4{margin:12px 0 4px;color:var(--a)}.prow{display:flex;gap:10px;margin:4px 0;font-size:13px}.prow b{white-space:nowrap;min-width:88px}.prac small{display:block;margin-top:10px;color:var(--mute)}
 </style>
 </head>
@@ -208,13 +213,13 @@ function games(){
   if(!K)return [];
   const fits=g=>(!VA||!g.team||VAS.some(v=>g.team.startsWith("o/"+v)))&&myGame(g.team);
   const all=Object.assign({},srv,Q);
-  return Object.keys(all).filter(id=>id.startsWith("net|")&&id.split("|")[2]!=="st"&&all[id]).map(id=>{const p=id.split("|");return{id,ev:p[1],ts:p[2],us:+p[3],them:+p[4],opp:p[5]||"",time:p[6]||"",live:p[7]==="L",team:p[8]||"",day:p[9]||"",played:p[3]!==""}}).filter(fits).sort((a,b)=>a.day.localeCompare(b.day)||a.time.localeCompare(b.time)||a.ts.localeCompare(b.ts));
+  return Object.keys(all).filter(id=>id.startsWith("net|")&&!/^(st|foto)$/.test(id.split("|")[2])&&all[id]).map(id=>{const p=id.split("|");return{id,ev:p[1],ts:p[2],us:+p[3],them:+p[4],opp:p[5]||"",time:p[6]||"",live:p[7]==="L",team:p[8]||"",day:p[9]||"",played:p[3]!==""}}).filter(fits).sort((a,b)=>a.day.localeCompare(b.day)||a.time.localeCompare(b.time)||a.ts.localeCompare(b.ts));
 }
 function put(id,v){Q[id]=v;keep();sync()}
 const STAT={P:"UITGESTEL",C:"GEKANSELLEER"},stId=(e,k)=>["net",e.id,"st","",k].join("|");
 const statusOf=e=>{if(!K)return"";const all=Object.assign({},srv,Q);return["C","P"].find(k=>all[stId(e,k)])||""};
 const setStatus=(e,k)=>{["P","C"].forEach(x=>{if(x!==k&&statusOf(e))put(stId(e,x),0)});if(k)put(stId(e,k),1)};
-const statusList=()=>Object.entries(Object.assign({},srv,Q)).filter(([id,v])=>v&&id.split("|")[2]==="st").map(([id])=>id).sort().join();
+const statusList=()=>Object.entries(Object.assign({},srv,Q)).filter(([id,v])=>v&&/^(st|foto)$/.test(id.split("|")[2])).map(([id])=>id).sort().join();
 // "Kies my span": remembered on this phone; hides other teams' scores and events (the calendar still shows all)
 // the league log lives on Checkelog (members only); we link to it, never copy it
 const LOGURL="https://www.checkelog.co.za/hs-netball-jubilee-b-league-teams-2026";
@@ -248,6 +253,41 @@ function myBar(app){
   });
   if(a||l)bar.append($("small",0,"Jy sien net wat vir jou span bedoel is. Die kalender wys steeds alles."));
   app.append(bar);
+}
+// photos of the log at a tournament: anyone with a link adds one, everyone on that school sees it
+const imgs={},shownF=new Set();
+const fotos=e=>Object.entries(Object.assign({},srv,Q)).filter(([id,v])=>{const p=id.split("|");return v&&p[1]===e.id&&p[2]==="foto"}).map(([id])=>id).sort();
+const fotoApi=f=>fetch(API,{method:"POST",body:JSON.stringify({type:"moz",key:K,ops:{},foto:f})}).then(r=>r.json()).then(d=>{if(d.error)throw d.error;return d});
+async function shrink(file){
+  const url=URL.createObjectURL(file),im=new Image();
+  try{await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=url});
+    let max=1600,q=.75,data;
+    do{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+      c.getContext("2d").drawImage(im,0,0,c.width,c.height);data=c.toDataURL("image/jpeg",q).split(",")[1];max*=.85;q-=.05}while(data.length>550000&&q>.3);
+    return data;
+  }finally{URL.revokeObjectURL(url)}
+}
+function fotoBox(c,e){
+  const list=fotos(e);if(!K||(!TOUR.test(e.t)&&!list.length))return;
+  const box=$("div","fotos"),row=$("div","acts"),up=$("label","addb foto","📷 Foto van die log"),inp=$("input");
+  inp.type="file";inp.accept="image/*";inp.hidden=true;
+  inp.onchange=async()=>{const file=inp.files[0];if(!file)return;up.firstChild.textContent="⏳ Laai op…";
+    try{const pid=String(Date.now());await fotoApi({ev:e.id,pid,data:await shrink(file)});
+      const id=["net",e.id,"foto","",pid].join("|");srv[id]=1;keep();shownF.add(id);draw()}
+    catch(x){up.firstChild.textContent="⚠️ Kon nie oplaai nie – probeer weer";inp.value=""}};
+  up.append(inp);row.append(up);
+  list.forEach((id,i)=>row.append(btn("addb"+(shownF.has(id)?" on":""),"🖼️ Foto "+(i+1),()=>{shownF.has(id)?shownF.delete(id):shownF.add(id);draw()})));
+  box.append(row);
+  list.filter(id=>shownF.has(id)).forEach(id=>{
+    const wrap=$("div","fwrap"),pid=id.split("|")[4];
+    const show=()=>{const im=$("img");im.src="data:image/jpeg;base64,"+imgs[id];im.alt="Foto van die log";wrap.prepend(im)};
+    if(imgs[id])show();else{const wait=$("small",0,"Laai foto…");wrap.append(wait);
+      fotoApi({ev:e.id,pid,get:1}).then(d=>{imgs[id]=d.data;wait.remove();show()}).catch(()=>wait.textContent="Kon nie die foto laai nie")}
+    if(me&&me.admin)wrap.append(btn("stbtn","✕ Vee foto uit",ev=>{if(!ev.target.dataset.sure){ev.target.dataset.sure=1;ev.target.textContent="Seker? Druk weer";return}
+      fotoApi({ev:e.id,pid,del:1}).then(()=>{delete srv[id];delete Q[id];shownF.delete(id);keep();draw()}).catch(()=>ev.target.textContent="Kon nie uitvee nie")}));
+    box.append(wrap);
+  });
+  c.append(box);
 }
 // directions: a Google Maps search on the venue's name; nothing for home games or unknown venues
 const PLACE=o=>/affies|ahmp/i.test(o)?"Afrikaanse Hoër Meisieskool":/midstream/i.test(o)?"Midstream College":"Hoërskool "+o;
@@ -357,7 +397,11 @@ const close=()=>{open="";draft=draft.adm?{adm:true}:{};draw()};
 function scoreForm(c,e,g){
   const f=$("div","form"),o=field("opp","opp","Teen wie? (span)",false,g?g.opp:e.opp),u=field("us","n","Ons",true,g&&g.played?g.us:""),t=field("them","n","Hulle",true,g&&g.played?g.them:"");
   const who=teamPick(g,e),dag=daySel(e,g);
-  f.append(who.age,who.team,dag.el,o,u,t,btn("save","Stoor",()=>{
+  // a + above each score box: one tap is one goal
+  const goals=$("div","goals");
+  [[u,"us",t,"them","Ons"],[t,"them",u,"us","Hulle"]].forEach(([x,k,other,ok,n])=>{const col=$("div");
+    col.append($("small",0,n),btn("plus","+",()=>{x.value=draft[k]=String((+x.value||0)+1);if(other.value==="")other.value=draft[ok]="0"}),x);col.children[1].setAttribute("aria-label",n+" plus 1 doel");goals.append(col)});
+  f.append(who.age,who.team,dag.el,o,goals,btn("save","Stoor",()=>{
     if(!who.ok()||!dag.ok())return;
     if(!o.value.trim())return o.focus();
     if(u.value===""||t.value==="")return;
@@ -483,6 +527,7 @@ function card(e,all,next){
     row.append(btn("addb","➕ Telling",()=>{open=e.id;draft={};draw()}));
     if(st!=="C")c.append(row);
   }
+  if(st!=="C")fotoBox(c,e);
   if(me&&me.admin&&day(e.b||e.a)>=now){
     const row=$("div","acts stadm");
     if(open==="s"+e.id)[["P","☔ Uitgestel"],["C","✕ Gekanselleer"],["","✔ Gaan voort"]].forEach(([k,n])=>row.append(btn("addb",n,()=>{setStatus(e,k);close()})));
