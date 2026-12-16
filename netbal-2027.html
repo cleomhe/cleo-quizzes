@@ -549,7 +549,6 @@ function card(e,all,next){
   else if(open==="p"+e.id)programForm(c,e);
   else if(K&&CAN&&!NOGAME(e)){
     const row=$("div","acts");
-    if(TOUR.test(e.t))row.append(btn("addb","📋 Sit toernooiprogram op",()=>{open="p"+e.id;draft={};draw()}));
     row.append(btn("addb","➕ Telling",()=>{open=e.id;draft={};draw()}));
     if(st!=="C")c.append(row);
   }

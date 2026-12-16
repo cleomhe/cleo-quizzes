@@ -302,7 +302,7 @@ async function shrink(file){
   }finally{URL.revokeObjectURL(url)}
 }
 function fotoBox(c,e){
-  const list=fotos(e);if(!K||(!TOUR.test(e.t)&&!list.length))return;
+  const list=fotos(e);if(!K||(!(TOUR.test(e.t)||/wedstr|vriendskap|super 12/i.test(e.t))&&!list.length))return;
   const box=$("div","fotos"),row=$("div","acts"),up=$("label","addb foto","📷 Foto van die program"),inp=$("input");
   inp.type="file";inp.accept="image/*";inp.hidden=true;
   inp.onchange=async()=>{const file=inp.files[0];if(!file)return;up.firstChild.textContent="⏳ Laai op…";
@@ -557,7 +557,6 @@ function card(e,all,next){
   else if(open==="p"+e.id)programForm(c,e);
   else if(K&&CAN&&GAME(e.t)){
     const row=$("div","acts");
-    if(TOUR.test(e.t)||/wedstr|vriendskap|super 12/i.test(e.t))row.append(btn("addb","📋 Sit toernooiprogram op",()=>{open="p"+e.id;draft={};draw()}));
     row.append(btn("addb","➕ Telling",()=>{open=e.id;draft={};draw()}));
     if(st!=="C")c.append(row);
   }
