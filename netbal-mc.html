@@ -113,6 +113,12 @@ select{font:inherit;padding:8px;border:1.5px solid #c9d2e3;border-radius:10px;ba
 .mnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:14px}.mnav .chip{font-size:20px;line-height:1;padding:6px 18px}.mnav .chip:disabled{opacity:.3}
 @media screen{.months{display:none}.weeks{font-size:15px;gap:4px}.weeks small{font-size:12px}.weeks span,.weeks button{padding:11px 0;font-size:15px}}@media print{.mnav,.weeks{display:none}}
 /*desk*/@media screen and (min-width:1000px){main,.crests{max-width:1180px}main{display:grid;grid-template-columns:1fr 1fr;column-gap:16px;align-content:start;align-items:start}main>*{grid-column:1/-1;min-width:0}main>.ev:not(.livetop){grid-column:auto;align-self:stretch}.bar{overflow:visible;flex-wrap:wrap!important}.cal{width:100%;max-width:760px;justify-self:center}}
+.share{border:0;background:transparent;font-size:16px;padding:4px 6px;cursor:pointer}.live .share{display:block;margin:6px auto 0}
+.map{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;color:var(--c);text-decoration:none}
+.stat{margin-top:8px;border-radius:10px;padding:8px;text-align:center;font-weight:800;font-size:13px;background:#fdecc8;color:#8a5a00}
+.ev.offC .stat{background:#fbdada;color:#a11818}.ev.offC strong{text-decoration:line-through;opacity:.55}
+.stbtn{border:0;background:transparent;color:var(--mute);font-size:12px;padding:8px 0 0;cursor:pointer}
+@media print{.share,.map,.stadm{display:none!important}}
 .prac summary{font-weight:700;cursor:pointer}.prac h4{margin:12px 0 4px;color:var(--a)}.prow{display:flex;gap:10px;margin:4px 0;font-size:13px}.prow b{white-space:nowrap;min-width:88px}.prac small{display:block;margin-top:10px;color:var(--mute)}
 </style>
 </head>
@@ -196,9 +202,30 @@ function games(){
   if(!K)return [];
   const fits=g=>!VA||!g.team||VAS.some(v=>g.team.startsWith("o/"+v));
   const all=Object.assign({},srv,Q);
-  return Object.keys(all).filter(id=>id.startsWith("net|")&&all[id]).map(id=>{const p=id.split("|");return{id,ev:p[1],ts:p[2],us:+p[3],them:+p[4],opp:p[5]||"",time:p[6]||"",live:p[7]==="L",team:p[8]||"",day:p[9]||"",played:p[3]!==""}}).filter(fits).sort((a,b)=>a.day.localeCompare(b.day)||a.time.localeCompare(b.time)||a.ts.localeCompare(b.ts));
+  return Object.keys(all).filter(id=>id.startsWith("net|")&&id.split("|")[2]!=="st"&&all[id]).map(id=>{const p=id.split("|");return{id,ev:p[1],ts:p[2],us:+p[3],them:+p[4],opp:p[5]||"",time:p[6]||"",live:p[7]==="L",team:p[8]||"",day:p[9]||"",played:p[3]!==""}}).filter(fits).sort((a,b)=>a.day.localeCompare(b.day)||a.time.localeCompare(b.time)||a.ts.localeCompare(b.ts));
 }
 function put(id,v){Q[id]=v;keep();sync()}
+const STAT={P:"UITGESTEL",C:"GEKANSELLEER"},stId=(e,k)=>["net",e.id,"st","",k].join("|");
+const statusOf=e=>{if(!K)return"";const all=Object.assign({},srv,Q);return["C","P"].find(k=>all[stId(e,k)])||""};
+const setStatus=(e,k)=>{["P","C"].forEach(x=>{if(x!==k&&statusOf(e))put(stId(e,x),0)});if(k)put(stId(e,k),1)};
+const statusList=()=>Object.entries(Object.assign({},srv,Q)).filter(([id,v])=>v&&id.split("|")[2]==="st").map(([id])=>id).sort().join();
+// directions: a Google Maps search on the venue's name; nothing for home games or unknown venues
+const PLACE=o=>/affies|ahmp/i.test(o)?"Afrikaanse Hoër Meisieskool":/midstream/i.test(o)?"Midstream College":"Hoërskool "+o;
+const HOME={A:/ahmp|affies|meisies/i,Z:/zwartkop/i,K:/waterkloof/i,W:/wierdapark/i,M:/midstream/i};
+function mapQuery(e){
+  let w=(e.where||"").trim();
+  if(/tuis|tbc|volg|deurgee|tablette/i.test(w))return"";
+  if(/\bweg\b/i.test(w))w=e.opp?PLACE(e.opp):w.replace(/\bweg\b/i,"").replace(/\(\s*\)/g,"");
+  w=w.replace(/\(.*?\)/g,"").replace(/^\d{1,2}[:h]\d\d\s*·\s*/,"").replace(/^H\/?s /,"Hoërskool ").replace(/^L\/s /,"Laerskool ").trim();
+  if(!w||/ \/ |^(netbalbane|hoofbaan|skoolsaal.*)$/i.test(w)||HOME[e.s].test(w))return"";
+  if(/^(ahmp(-bane)?|affies)$/i.test(w))return"Afrikaanse Hoër Meisieskool";
+  return /^randburg$/i.test(w)?"Hoërskool Randburg":w;
+}
+function share(e,g){
+  const r=g.live?"tans lewendig":g.us>g.them?"gewen":g.us<g.them?"verloor":"gelykop",d=gameDay(e,g);
+  const t=teamOf(g)+" "+g.us+" – "+g.them+" "+(g.opp||"teenstander")+" ("+r+")\n"+e.t+(d?" · "+fmt(d):"");
+  return btn("share","📤",()=>window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank"));
+}
 async function sync(){
   if(!K){status(/v=/.test(location.hash)?"Net om te kyk":"⚠️ Gebruik die volle link om tellings te stoor");return}
   if(busy)return;busy=true;
@@ -213,10 +240,10 @@ async function sync(){
     if(U&&S.W){const k="netbalwpc:"+U,c=d.coach?JSON.stringify(d.coach):null;
       if(localStorage.getItem(k)!==c){c?localStorage.setItem(k,c):localStorage.removeItem(k);if(localStorage.getItem(k)===c){location.reload();return}}}
     if(d.users&&JSON.stringify(d.users)!==JSON.stringify(users)){users=d.users;if(!open)setTimeout(draw)}
-    const before=JSON.stringify(games());
+    const before=JSON.stringify(games())+statusList();
     srv=d.state;for(const id in sent)if(Q[id]===sent[id])delete Q[id];
     keep();status("✔ Tellings word met almal gedeel");
-    if(JSON.stringify(games())!==before&&!open)draw();
+    if(JSON.stringify(games())+statusList()!==before&&!open)draw();
   }catch(e){status("📴 Nie gekoppel nie – tellings word later gestuur")}
   busy=false;
 }
@@ -236,7 +263,7 @@ function hero(app,e){
   if(!e)return;
   const now=new Date();now.setHours(0,0,0,0);
   const n=Math.round((day(e.a)-now)/864e5),h=$("div","hero"),t=$("div"),c=$("div","count");
-  t.append($("small",0,"VOLGENDE"),$("strong",0,e.t),$("span",0,day(e.a).getDate()+" "+M[day(e.a).getMonth()]+(e.opp&&!e.t.includes(e.opp)?" · teen "+e.opp:"")+(e.where?" · "+e.where:"")));
+  t.append($("small",0,statusOf(e)==="P"?"VOLGENDE · UITGESTEL":"VOLGENDE"),$("strong",0,e.t),$("span",0,day(e.a).getDate()+" "+M[day(e.a).getMonth()]+(e.opp&&!e.t.includes(e.opp)?" · teen "+e.opp:"")+(e.where?" · "+e.where:"")));
   c.append($("b",0,n>0?n:"NOU"),$("em",0,n>1?"dae":n===1?"dag":"nou"));
   h.append(crest(e.s),t,c);app.append(h);
 }
@@ -277,6 +304,7 @@ function liveBox(c,g){
     row.append(col);
   });
   box.append(row);
+  const ev=EV.find(x=>x.id===g.ev);if(ev)box.append(share(ev,g));
   if(CAN){const acts=$("div","acts");
     acts.append(btn("save","✔ Wedstryd klaar",ev=>{if(ev.target.dataset.sure)setGame(g,g.us,g.them,false);else{ev.target.dataset.sure=1;ev.target.textContent="Seker? Druk weer"}}));
     acts.append(btn("addb","✕ Vee uit",ev=>{if(ev.target.dataset.sure){put(g.id,0);draw()}else{ev.target.dataset.sure=1;ev.target.textContent="Seker? Druk weer"}}));
@@ -388,6 +416,10 @@ function card(e,all,next){
   const sub=[e.who,e.where].filter(Boolean).join(" · ");if(sub)i.append($("small",0,sub));
   if(e.note)i.append($("small",0,"👥 "+e.note));
   top.append(d,i,crest(e.s,"mini"));c.append(top);
+  const st=statusOf(e);
+  if(st){c.classList.add("off"+st);c.append($("div","stat",st==="P"?"☔ UITGESTEL":"✕ GEKANSELLEER"))}
+  const q=!GAME(e.t)||st==="C"||day(e.b||e.a)<now?"":mapQuery(e);
+  if(q){const a=$("a","map","📍 Aanwysings");a.href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);a.target="_blank";a.rel="noopener";c.append(a)}
   let lastDay="";
   all.filter(g=>g.ev===e.id&&!atTop(g)).forEach(g=>{
     if(g.day&&g.day!==lastDay){lastDay=g.day;c.append($("div","dh",dayName(g.day)))}
@@ -396,8 +428,9 @@ function card(e,all,next){
     const r=!g.played?"":g.us>g.them?"W":g.us<g.them?"V":"G",line=$("div","game "+r);
     const name=(g.time?g.time+" · ":"")+teamOf(g)+(g.opp?" teen "+g.opp:"");
     line.append($("span",0,name+(g.played?" · "+{W:"gewen",V:"verloor",G:"gelykop"}[r]:"")));
-    if(!CAN){line.append($("b",0,g.played?g.us+" – "+g.them:""));c.append(line);return}
+    if(!CAN){line.append($("b",0,g.played?g.us+" – "+g.them:""));if(g.played)line.append(share(e,g));c.append(line);return}
     line.append(g.played?btn("edit",g.us+" – "+g.them,()=>{open=g.id;draft={};draw()}):btn("edit todo","Telling",()=>{open=g.id;draft={};draw()}));
+    if(g.played)line.append(share(e,g));
     if(!g.played&&onDay(e,g.time,g.day))line.append(btn("edit todo start","▶ Begin",()=>setGame(g,0,0,true)));
     line.append(btn("del","✕",ev=>{if(line.dataset.sure){put(g.id,0);draw()}else{line.dataset.sure=1;ev.target.textContent="Vee uit?"}}));
     c.append(line);
@@ -408,6 +441,12 @@ function card(e,all,next){
     const row=$("div","acts");
     if(TOUR.test(e.t))row.append(btn("addb","📋 Sit toernooiprogram op",()=>{open="p"+e.id;draft={};draw()}));
     row.append(btn("addb","➕ Telling",()=>{open=e.id;draft={};draw()}));
+    if(st!=="C")c.append(row);
+  }
+  if(me&&me.admin&&day(e.b||e.a)>=now){
+    const row=$("div","acts stadm");
+    if(open==="s"+e.id)[["P","☔ Uitgestel"],["C","✕ Gekanselleer"],["","✔ Gaan voort"]].forEach(([k,n])=>row.append(btn("addb",n,()=>{setStatus(e,k);close()})));
+    else row.append(btn("stbtn","☔ Uitstel / kanselleer",()=>{open="s"+e.id;draft={adm:draft.adm};draw()}));
     c.append(row);
   }
   return c;
@@ -485,7 +524,7 @@ function results(app,list,all){
       Object.keys(ag).sort().forEach(n=>{
         box.append($("h4",0,n));
         ag[n].forEach(g=>{const r=g.us>g.them?"W":g.us<g.them?"V":"G",l=$("div","game "+(g.live?"":r));
-          const sp=$("span");sp.append(document.createTextNode("teen "+(g.opp||"?")+(g.live?" · 🔴 lewendig":"")));if(g.time)sp.append($("small",0,g.time));l.append($("i",0,g.live?"•":r),sp,$("b",0,g.us+" – "+g.them));box.append(l)});
+          const sp=$("span");sp.append(document.createTextNode("teen "+(g.opp||"?")+(g.live?" · 🔴 lewendig":"")));if(g.time)sp.append($("small",0,g.time));l.append($("i",0,g.live?"•":r),sp,$("b",0,g.us+" – "+g.them),share(e,g));box.append(l)});
       });
     });
     app.append(box);
@@ -524,10 +563,10 @@ function draw(){
     done.forEach(g=>{const e=EV.find(x=>x.id===g.ev),r=btn("cl",null,()=>jump(e)),t=$("span");
       t.append($("i","d "+e.s),document.createTextNode(teamOf(g)+(g.opp?" teen "+g.opp:" · "+e.t)));r.append($("b",0,g.us+" – "+g.them),t);box.append(r)});
     app.append(box)}
-  if(!onlyScores)hero(app,up.find(e=>day(e.b||e.a)>=today));
+  if(!onlyScores)hero(app,up.find(e=>day(e.b||e.a)>=today&&statusOf(e)!=="C"));
   if(!onlyScores){calendar(app);practice(app)}
   const list=EV.filter(e=>(!school||school.includes(e.s))&&(!onlyScores||all.some(g=>g.ev===e.id))),now=new Date();now.setHours(0,0,0,0);
-  const next=list.find(e=>day(e.b||e.a)>=now);
+  const next=list.find(e=>day(e.b||e.a)>=now&&statusOf(e)!=="C");
   let month="";
   if(onlyScores){if(tab==="L")liveNow.forEach(showLive);else results(app,list,all.filter(g=>!g.live));}
   else list.forEach(e=>{const m=M[day(e.a).getMonth()];if(m!==month){month=m;app.append($("h2",0,m+" 2027"))}app.append(card(e,all,next))});
